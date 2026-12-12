@@ -7,3 +7,5 @@ lecons/*.jpg
 lecons/*.png
 # - les réglages locaux
 .claude/
+# - le matériel pour fabriquer les vidéos
+videos-a-faire/
