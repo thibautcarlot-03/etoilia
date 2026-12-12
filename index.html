@@ -200,7 +200,7 @@ function dec(n){const s=String(n),p=[];for(let i=0;i<s.length;i++){const d=+s[i]
 
 /* =============== Sauvegarde (uniquement sur la tablette) =============== */
 const KEY='etoilia-v1';
-const DEFAULT={setup:false,name:'',palette:0,stars:0,sessions:0,streak:{last:null,count:0},badges:[],history:[],stats:{},help:[],cards:{},custom:[],pin:null,lessons:[],hiddenLessons:[],autoRead:true,rate:0.9,cardsReviewed:0,tried:[]};
+const DEFAULT={setup:false,name:'',palette:0,stars:0,sessions:0,streak:{last:null,count:0},badges:[],history:[],stats:{},help:[],cards:{},custom:[],pin:null,voice:null,lessons:[],hiddenLessons:[],autoRead:true,rate:0.9,cardsReviewed:0,tried:[]};
 const clone=o=>JSON.parse(JSON.stringify(o));
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));return Object.assign(clone(DEFAULT),s||{})}catch(e){return clone(DEFAULT)}}
 let S=load();
@@ -209,7 +209,9 @@ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catc
 
 /* =============== Voix (synthèse vocale de l'iPad, gratuite) =============== */
 let VOICE=null;
-function pickVoice(){if(!('speechSynthesis' in window))return;const vs=speechSynthesis.getVoices().filter(v=>(v.lang||'').toLowerCase().startsWith('fr'));VOICE=vs.find(v=>/Amélie|Audrey|Aurélie|Marie|Thomas/i.test(v.name)&&v.lang==='fr-FR')||vs.find(v=>v.lang==='fr-FR')||vs[0]||null}
+const frVoices=()=>('speechSynthesis' in window)?speechSynthesis.getVoices().filter(v=>(v.lang||'').toLowerCase().replace('_','-').startsWith('fr')):[];
+const vScore=v=>{const u=(v.voiceURI+' '+v.name).toLowerCase();let s=0;if(/premium/.test(u))s+=40;else if(/enhanced|améliorée|amelioree|natural|neural|online/.test(u))s+=30;if(/fr[-_]fr/.test((v.lang||'').toLowerCase()))s+=10;if(/amélie|amelie|audrey|aurélie|marie|thomas|denise|henri/.test(u))s+=5;if(/eloquence|grandma|grandpa|jacques|rocko|shelley|flo|reed|sandy|eddy|grand-m|grand-p/.test(u))s-=20;return s};
+function pickVoice(){const vs=frVoices();VOICE=vs.find(v=>v.voiceURI===S.voice)||vs.sort((a,b)=>vScore(b)-vScore(a))[0]||null}
 if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
 function say(t){if(!('speechSynthesis' in window)||!t)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';if(VOICE)u.voice=VOICE;u.rate=S.rate;u.pitch=1.1;speechSynthesis.speak(u)}
 function hush(){if('speechSynthesis' in window)speechSynthesis.cancel()}
@@ -755,6 +757,8 @@ function addCard(){const f=document.getElementById('cf').value.trim(),b=document
 function delCard(i){if(confirm('Supprimer cette carte ?')){delete S.cards[S.custom[i].id];S.custom.splice(i,1);save();rParent()}}
 function pSet(){return `<h2>Réglages</h2>
   <div class="toggle">Lire les questions à voix haute automatiquement<button class="btn ${S.autoRead?'green':'light'}" style="padding:8px 16px;font-size:17px" onclick="S.autoRead=!S.autoRead;save();rParent()">${S.autoRead?'Oui':'Non'}</button></div>
+  <div class="toggle">Voix<span class="row"><select class="field" style="font-size:16px;padding:8px 10px;width:auto;max-width:330px" onchange="S.voice=this.value||null;save();pickVoice();say('Bonjour, voici ma voix.')"><option value="">Automatique (la meilleure)</option>${frVoices().map(v=>`<option value="${esc(v.voiceURI)}" ${S.voice===v.voiceURI?'selected':''}>${esc(v.name)}${/premium/i.test(v.voiceURI)?' ⭐ premium':/enhanced/i.test(v.voiceURI)?' ⭐ améliorée':''}</option>`).join('')}</select><button class="btn light" style="padding:8px 14px;font-size:16px" onclick="say('Bonjour, voici ma voix.')">▶️ Tester</button></span></div>
+  <p class="small">Les voix « premium » ou « améliorées » sont les plus naturelles. Si la liste est vide ou courte, téléchargez-en une dans les Réglages de l’iPad (cherchez « Voix » avec la loupe des Réglages), puis relancez l’appli.</p>
   <div class="toggle">Vitesse de la voix<span class="row">${[[0.75,'Lente'],[0.9,'Normale'],[1,'Rapide']].map(r=>`<button class="btn ${S.rate===r[0]?'':'light'}" style="padding:8px 14px;font-size:16px" onclick="S.rate=${r[0]};save();rParent();say('Bonjour, je lis à cette vitesse.')">${r[1]}</button>`).join('')}</span></div>
   <div class="toggle">Prénom de l’alicorne<span class="row"><input id="rn" class="field" style="font-size:18px;width:200px;padding:8px 12px" value="${esc(S.name)}"><button class="btn light" style="padding:8px 14px;font-size:16px" onclick="const v=document.getElementById('rn').value.trim();if(v){S.name=v;save();toast('Prénom changé ✅')}">OK</button></span></div>
   ${hasImages()?'':`<div class="toggle">Couleurs de l’alicorne<span class="row">${PALETTES.map((p,i)=>`<button class="btn ${S.palette===i?'':'light'}" style="padding:8px 12px;font-size:15px" onclick="S.palette=${i};save();rParent()">${p.name}</button>`).join('')}</span></div>`}
