@@ -802,4 +802,477 @@ window.LECONS = [
     { q: 'Combien font 6 × 25 ?', r: '150', indices: ['4 × 25 = 100.', 'Ajoute encore 2 fois 25.'] }
   ]
 }
+,
+{
+  id: 'T1', v: 1, matiere: 'sciences',
+  titre: 'T1 – Le calendrier',
+  fiche: [
+    'Une journée dure 24 heures. Une heure dure 60 minutes.',
+    'Une semaine a 7 jours. Une année a 12 mois, environ 52 semaines, et 365 ou 366 jours.',
+    'Les mois ont 30 ou 31 jours, sauf février qui a 28 jours, ou 29 les années bissextiles.',
+    'Astuce des poings : on compte les mois sur les bosses (31 jours) et les creux (30 jours, ou février) des poings fermés. Juillet et août ont tous les deux 31 jours, comme décembre et janvier.',
+    'Un siècle dure 100 ans. Un millénaire dure 1 000 ans.',
+    'Notre calendrier compte les années à partir de la naissance de Jésus de Nazareth, en l’an 1. L’année commence le 1er janvier et se termine le 31 décembre.'
+  ],
+  cartes: [
+    { q: 'Combien d’heures dans une journée ?', r: '24 heures' },
+    { q: 'Combien de minutes dans une heure ?', r: '60 minutes' },
+    { q: 'Combien de jours dans une année ?', r: '365 (ou 366 les années bissextiles)' },
+    { q: 'Combien de semaines dans une année ?', r: 'Environ 52' },
+    { q: 'Quel mois a le moins de jours ?', r: 'Février (28 ou 29 jours)' },
+    { q: 'Les mois de 31 jours qui se suivent', r: 'Juillet et août, décembre et janvier' },
+    { q: 'Les mois de 30 jours', r: 'Avril, juin, septembre, novembre' },
+    { q: 'Comment appelle-t-on une année où février a 29 jours ?', r: 'Une année bissextile' },
+    { q: 'Un siècle = ?', r: '100 ans' },
+    { q: 'Un millénaire = ?', r: '1 000 ans' },
+    { q: 'À partir de quoi notre calendrier compte-t-il les années ?', r: 'De la naissance de Jésus de Nazareth, en l’an 1' }
+  ],
+  quiz: [
+    { q: 'Combien d’heures y a-t-il dans une journée ?', r: '24', indices: ['Pense au jour et à la nuit ensemble.', 'C’est 2 fois 12 heures.'] },
+    { q: 'Combien de minutes y a-t-il dans une heure ?', r: '60', indices: ['Regarde la grande aiguille faire le tour de l’horloge.', 'C’est 6 dizaines.'] },
+    { q: 'Combien de jours y a-t-il dans une semaine ?', r: '7', indices: ['Récite les jours : lundi, mardi…', 'Compte-les sur tes doigts.'] },
+    { q: 'Combien de mois y a-t-il dans une année ?', r: '12', indices: ['Récite les mois : janvier, février…', 'Compte-les sur tes doigts.'] },
+    { q: 'Combien de semaines y a-t-il environ dans une année ?', r: '52', indices: ['Il y en a un peu plus de 50.', 'C’est 5 dizaines et 2 unités.'] },
+    { q: 'Combien de jours y a-t-il dans une année normale ?', r: '365', indices: ['C’est un peu plus de 300.', 'Les années bissextiles ont 1 jour de plus : 366.'] },
+    { q: 'Quel est le dernier mois de l’année ?', ecrit: true, r: 'décembre', indices: ['C’est le mois de Noël.', 'Le premier mois est janvier.'] },
+    { q: 'Quel mois compte le moins de jours ?', ecrit: true, r: 'février', indices: ['Il a 28 ou 29 jours.', 'C’est le deuxième mois de l’année.'] },
+    { q: 'Combien de jours y a-t-il en juillet ?', r: '31', indices: ['Utilise l’astuce des poings.', 'Juillet est sur une bosse.'] },
+    { q: 'Lequel de ces mois a 30 jours ?', choix: ['avril', 'mai', 'août'], r: 'avril', indices: ['Utilise l’astuce des poings : les creux ont 30 jours.', 'Les mois de 30 jours sont avril, juin, septembre, novembre.'] },
+    { q: 'Lequel de ces mois a 31 jours ?', choix: ['mai', 'juin', 'septembre'], r: 'mai', indices: ['Utilise l’astuce des poings : les bosses ont 31 jours.', 'Juin, septembre et novembre ont 30 jours.'] },
+    { q: 'Quels mois de 31 jours se suivent ?', choix: ['juillet et août', 'janvier et février', 'mai et juin'], r: 'juillet et août', indices: ['Sur les poings, on passe d’un poing à l’autre sans creux.', 'Février n’a jamais 31 jours.'] },
+    { q: 'Quels autres mois de 31 jours se suivent ?', choix: ['décembre et janvier', 'octobre et novembre', 'mars et avril'], r: 'décembre et janvier', indices: ['On passe d’une année à la suivante.', 'Novembre et avril ont 30 jours.'] },
+    { q: 'Comment appelle-t-on une année où février compte 29 jours ?', ecrit: true, r: 'une année bissextile', ok: ['bissextile'], indices: ['C’est un mot spécial, qui commence par « bi ».', 'Elle revient tous les 4 ans.'] },
+    { q: 'Un siècle, c’est une suite de…', choix: ['100 années', '1 000 années', '10 années'], r: '100 années', indices: ['« siècle » et « cent » : pense au 100.', 'Le millénaire, lui, a 1 000 ans (« mille »).'] },
+    { q: 'Un millénaire, c’est une suite de…', choix: ['1 000 années', '100 années', '10 000 années'], r: '1 000 années', indices: ['« millénaire » ressemble à « mille ».', 'C’est 10 siècles.'] },
+    { q: 'Quelle est la durée la plus courte ?', choix: ['un jour', 'une semaine', 'un mois'], r: 'un jour', indices: ['Une semaine a 7 jours.', 'Un mois a environ 30 jours.'] },
+    { q: 'Quelle est la durée la plus longue ?', choix: ['un millénaire', 'un siècle', 'une année'], r: 'un millénaire', indices: ['Un siècle = 100 ans.', 'Un millénaire = 1 000 ans.'] },
+    { q: 'Quel ordre va de la plus courte à la plus longue durée ?', choix: ['jour – semaine – mois – année – siècle – millénaire', 'millénaire – siècle – année – mois – semaine – jour', 'jour – mois – semaine – année – millénaire – siècle'], r: 'jour – semaine – mois – année – siècle – millénaire',
+      indices: ['On commence par la plus courte : le jour.', 'Le millénaire est le plus long : il doit être à la fin.'] },
+    { q: 'L’année commence le…', ecrit: true, r: '1er janvier', ok: ['1 janvier', 'premier janvier', 'le 1er janvier'], indices: ['C’est le jour de l’an.', 'Le 1er septembre, c’est la rentrée, pas le début de l’année.'] },
+    { q: 'Notre calendrier compte les années à partir de…', choix: ['la naissance de Jésus de Nazareth', 'la naissance du roi Clovis', 'la construction de Paris'], r: 'la naissance de Jésus de Nazareth', indices: ['C’est l’an 1 de notre calendrier.', 'On parle aussi d’« avant Jésus-Christ » pour les années d’avant.'] }
+  ]
+},
+{
+  id: 'T2', v: 1, matiere: 'sciences',
+  titre: 'T2 – La frise chronologique',
+  fiche: [
+    'La frise chronologique représente le temps qui passe.',
+    'Le passé se trouve à gauche. Plus on va vers la droite, plus on se rapproche d’aujourd’hui.',
+    'À droite, la frise se termine par une flèche, pour montrer que le temps n’est pas fini.',
+    'Sur une frise, on peut placer des dates (un point) ou des périodes (une bande colorée).',
+    'Quelques repères : baptême de Clovis vers 505 ; couronnement d’Hugues Capet en 987 ; guerre de Cent Ans de 1337 à 1453 ; prise de la Bastille en 1789.',
+    'Le Moyen Âge est une période qui va d’environ 500 à 1500.'
+  ],
+  cartes: [
+    { q: 'Que représente la frise chronologique ?', r: 'Le temps qui passe' },
+    { q: 'De quel côté se trouve le passé ?', r: 'À gauche' },
+    { q: 'Pourquoi la frise se termine-t-elle par une flèche ?', r: 'Parce que le temps n’est pas fini' },
+    { q: 'Baptême de Clovis', r: 'Vers 505' },
+    { q: 'Couronnement d’Hugues Capet', r: '987' },
+    { q: 'Guerre de Cent Ans', r: 'De 1337 à 1453' },
+    { q: 'Prise de la Bastille', r: '1789' },
+    { q: 'Le Moyen Âge', r: 'D’environ 500 à 1500' }
+  ],
+  quiz: [
+    { q: 'Que représente une frise chronologique ?', choix: ['le temps qui passe', 'une carte du monde', 'une recette'], r: 'le temps qui passe', indices: ['« chrono » veut dire « temps ».', 'On y place des dates.'] },
+    { q: 'Sur une frise chronologique, de quel côté se trouve le passé ?', ecrit: true, r: 'à gauche', ok: ['gauche'], indices: ['La flèche, elle, montre l’avenir.', 'On lit la frise comme une ligne d’écriture.'] },
+    { q: 'Pourquoi la frise se termine-t-elle à droite par une flèche ?', choix: ['Parce que le temps n’est pas fini', 'Pour faire joli', 'Parce que le passé est à droite'], r: 'Parce que le temps n’est pas fini', indices: ['La flèche montre que ça continue…', 'Après aujourd’hui, il y a encore demain.'] },
+    { q: 'En quelle année a eu lieu la prise de la Bastille ?', r: '1789', indices: ['C’est à la fin du 18e siècle.', 'On la fête le 14 juillet.'] },
+    { q: 'En quelle année Hugues Capet a-t-il été couronné ?', r: '987', indices: ['C’est un peu avant l’an 1000.', 'Ce nombre a 3 chiffres.'] },
+    { q: 'En quelle année a commencé la guerre de Cent Ans ?', r: '1337', indices: ['Elle s’est terminée en 1453.', 'C’est au 14e siècle.'] },
+    { q: 'En quelle année s’est terminée la guerre de Cent Ans ?', r: '1453', indices: ['Elle a commencé en 1337.', 'Elle a duré plus de 100 ans !'] },
+    { q: 'Vers quelle année a eu lieu le baptême de Clovis ?', choix: ['505', '1505', '1789'], r: '505', indices: ['C’est l’événement le plus ancien de la frise.', 'C’est au début du Moyen Âge.'] },
+    { q: 'Le baptême de Clovis a eu lieu… la guerre de Cent Ans.', choix: ['avant', 'après'], r: 'avant', indices: ['Clovis : vers 505. Guerre de Cent Ans : 1337.', 'Le plus petit nombre est le plus ancien.'] },
+    { q: 'La prise de la Bastille a eu lieu… la guerre de Cent Ans.', choix: ['après', 'avant'], r: 'après', indices: ['Bastille : 1789. Guerre de Cent Ans : 1337-1453.', 'Le plus grand nombre est le plus récent.'] },
+    { q: 'Qui a été roi en premier ?', choix: ['Clovis', 'Hugues Capet'], r: 'Clovis', indices: ['Clovis : vers 505. Hugues Capet : 987.', 'Le plus ancien est à gauche sur la frise.'] },
+    { q: 'Le Moyen Âge va environ…', choix: ['de 500 à 1500', 'de 1 à 500', 'de 1500 à 2000'], r: 'de 500 à 1500', indices: ['C’est l’époque des châteaux forts et des chevaliers.', 'Il commence à peu près à l’époque de Clovis.'] },
+    { q: 'Sur une frise, que montre une bande colorée ?', choix: ['une période', 'une seule date', 'le futur'], r: 'une période', indices: ['La guerre de Cent Ans a duré longtemps.', 'Une date seule se marque par un point.'] },
+    { q: 'Quelle date est la plus ancienne ?', choix: ['125', '632', '1125'], r: '125', indices: ['La plus ancienne est la plus à gauche.', 'C’est le plus petit nombre.'] },
+    { q: 'Quelle date est la plus récente ?', choix: ['1848', '1515', '800'], r: '1848', indices: ['La plus récente est la plus à droite.', 'C’est le plus grand nombre.'] }
+  ]
+},
+{
+  id: 'T3', v: 1, matiere: 'sciences',
+  titre: 'T3 – Compter le temps : chiffres romains et siècles',
+  fiche: [
+    'Pour écrire les siècles et les noms des rois, on utilise les chiffres romains : Louis XIV, le XXIe siècle.',
+    'Les chiffres romains de base : I = 1, V = 5, X = 10.',
+    'On additionne les chiffres : VI = 5 + 1 = 6, XII = 10 + 2 = 12, XX = 10 + 10 = 20.',
+    'Un I placé AVANT un V ou un X s’enlève : IV = 5 − 1 = 4, IX = 10 − 1 = 9, XIX = 10 + 9 = 19.',
+    'Un siècle dure 100 ans. Le Ier siècle va de l’an 1 à l’an 100, le IIe de 101 à 200, le XXe de 1901 à 2000, le XXIe de 2001 à 2100.',
+    'Astuce : pour trouver le siècle d’une date, on prend le nombre de centaines et on ajoute 1. 1789 → 17 centaines + 1 = XVIIIe siècle.',
+    'Nous vivons au XXIe siècle.'
+  ],
+  cartes: [
+    { q: 'I, V, X en chiffres « arabes »', r: '1, 5, 10' },
+    { q: 'IV = ?', r: '4' },
+    { q: 'IX = ?', r: '9' },
+    { q: 'XIX = ?', r: '19' },
+    { q: 'XXI = ?', r: '21' },
+    { q: '14 en chiffres romains', r: 'XIV' },
+    { q: '22 en chiffres romains', r: 'XXII' },
+    { q: 'Comment trouver le siècle d’une date ?', r: 'Nombre de centaines + 1 (1789 → XVIIIe)' },
+    { q: 'Le XXe siècle va de…', r: '1901 à 2000' },
+    { q: 'Dans quel siècle vivons-nous ?', r: 'Le XXIe siècle' }
+  ],
+  quiz: [
+    { q: 'Combien vaut XV ?', r: '15', indices: ['X = 10, V = 5.', 'On additionne : 10 + 5.'] },
+    { q: 'Combien vaut XVII ?', r: '17', indices: ['X = 10, V = 5, I = 1.', '10 + 5 + 1 + 1.'] },
+    { q: 'Combien vaut IV ?', r: '4', indices: ['Le I est placé AVANT le V.', 'Un I avant un V s’enlève : 5 − 1.'] },
+    { q: 'Combien vaut IX ?', r: '9', indices: ['Le I est placé AVANT le X.', 'Un I avant un X s’enlève : 10 − 1.'] },
+    { q: 'Combien vaut XIV ?', r: '14', indices: ['Sépare : X et IV.', '10 + 4.'] },
+    { q: 'Combien vaut XIX ?', r: '19', indices: ['Sépare : X et IX.', '10 + 9.'] },
+    { q: 'Combien vaut XXI ?', r: '21', indices: ['XX = 20.', 'Et on ajoute I.'] },
+    { q: 'Combien vaut XVIII ?', r: '18', indices: ['X = 10, V = 5.', '10 + 5 + 3.'] },
+    { q: 'Comment écrit-on 4 en chiffres romains ?', choix: ['IV', 'IIII', 'VI'], r: 'IV', indices: ['C’est 5 − 1.', 'Le I se place AVANT le V pour enlever.'] },
+    { q: 'Comment écrit-on 9 en chiffres romains ?', ecrit: true, r: 'IX', indices: ['C’est 10 − 1.', 'XI vaut 11 : le I est après, il s’ajoute.'] },
+    { q: 'Comment écrit-on 19 en chiffres romains ?', ecrit: true, r: 'XIX', indices: ['19 = 10 + 9.', '10 = X, 9 = IX.'] },
+    { q: 'Comment écrit-on 22 en chiffres romains ?', ecrit: true, r: 'XXII', indices: ['22 = 20 + 2.', '20 = XX, 2 = II.'] },
+    { q: 'Comment écrit-on 14 en chiffres romains ?', choix: ['XIV', 'XVI', 'IVX'], r: 'XIV', indices: ['14 = 10 + 4.', '4 = IV.'] },
+    { q: 'Le Ier siècle se termine en…', r: '100', indices: ['Un siècle dure 100 ans.', 'Il commence en l’an 1.'] },
+    { q: 'Le IIe siècle se termine en…', r: '200', indices: ['Il commence en 101.', '101 + 99.'] },
+    { q: 'Le IIIe siècle commence en…', r: '201', indices: ['Le IIe siècle se termine en 200.', 'L’année d’après…'] },
+    { q: 'Le XXe siècle commence en…', r: '1901', indices: ['Le XXe siècle se termine en 2000.', 'Il commence 99 ans avant : juste après 1900.'] },
+    { q: 'Le XXe siècle se termine en…', r: '2000', indices: ['Les siècles se terminent par une année « ronde ».', 'Le XXIe siècle commence en 2001.'] },
+    { q: 'À quel siècle appartient 1789 ?', choix: ['XVIIIe', 'XVIIe', 'XIXe'], r: 'XVIIIe', indices: ['Combien de centaines dans 1789 ? 17.', 'Ajoute 1 : 17 + 1.'] },
+    { q: 'À quel siècle appartient 1848 ?', choix: ['XIXe', 'XVIIIe', 'XXe'], r: 'XIXe', indices: ['Combien de centaines dans 1848 ? 18.', 'Ajoute 1 : 18 + 1 = 19.'] },
+    { q: 'À quel siècle appartient 632 ?', choix: ['VIIe', 'VIe', 'XVIe'], r: 'VIIe', indices: ['Combien de centaines dans 632 ? 6.', 'Ajoute 1 : 6 + 1 = 7.'] },
+    { q: 'À quel siècle appartient 1944 ?', choix: ['XXe', 'XIXe', 'XXIe'], r: 'XXe', indices: ['Combien de centaines dans 1944 ? 19.', 'Ajoute 1 : 19 + 1 = 20.'] },
+    { q: 'À quel siècle appartient 1492 ?', choix: ['XVe', 'XIVe', 'XVIe'], r: 'XVe', indices: ['Combien de centaines dans 1492 ? 14.', 'Ajoute 1 : 14 + 1 = 15.'] },
+    { q: 'Dans quel siècle vivons-nous ?', choix: ['XXIe', 'XXe', 'XIXe'], r: 'XXIe', indices: ['Nous sommes après l’an 2000.', 'Le XXIe siècle va de 2001 à 2100.'] },
+    { q: 'Quelle année appartient au XIIIe siècle ?', choix: ['1247', '1347', '1147'], r: '1247', indices: ['Le XIIIe siècle va de 1201 à 1300.', 'Il faut 12 centaines.'] }
+  ]
+},
+{
+  id: 'T4', v: 1, matiere: 'sciences',
+  titre: 'T4 – Les traces du passé',
+  fiche: [
+    'Les femmes et les hommes du passé ont construit des bâtiments, fabriqué des objets, créé des œuvres d’art. Ce qui existe encore aujourd’hui s’appelle des vestiges.',
+    'Exemple : un lavoir du XIXe siècle. Autrefois, il n’y avait ni robinet ni machine à laver : on allait chercher l’eau à la fontaine et on lavait le linge au lavoir, dans l’eau froide de la rivière.',
+    'Il y a trois types de sources pour découvrir le passé.',
+    'Les vestiges : un monument, une église, un vieux pont, une maison ancienne…',
+    'Les sources orales : les récits des grands-parents, leurs histoires, leurs photos.',
+    'Les textes d’époque : des lettres, des journaux, des lois, ou des textes très anciens comme celui de Plutarque sur les enfants de Sparte, en Grèce, il y a 2 000 ans.'
+  ],
+  cartes: [
+    { q: 'Qu’est-ce qu’un vestige ?', r: 'Une trace du passé qui existe encore (bâtiment, objet…)' },
+    { q: 'Les 3 types de sources pour découvrir le passé', r: 'Les vestiges, les sources orales, les textes d’époque' },
+    { q: 'Un exemple de source orale', r: 'Les récits des grands-parents' },
+    { q: 'Un exemple de texte d’époque', r: 'Une lettre, un journal, une loi ancienne' },
+    { q: 'À quoi servait un lavoir ?', r: 'À laver le linge, quand il n’y avait pas de machine à laver' },
+    { q: 'Comment vivaient les enfants de Sparte ?', r: 'Durement : ils devaient obéir, dormaient sur des branchages…' }
+  ],
+  quiz: [
+    { q: 'Comment appelle-t-on les traces du passé qui existent encore aujourd’hui ?', ecrit: true, r: 'des vestiges', ok: ['vestige'], indices: ['C’est un mot de la leçon qui commence par « v ».', 'Un vieux pont ou une église ancienne en sont.'] },
+    { q: 'Lequel est un vestige ?', choix: ['un vieux pont de pierre', 'une tablette neuve', 'un immeuble construit hier'], r: 'un vieux pont de pierre', indices: ['Un vestige vient du passé.', 'Cherche ce qui est ancien.'] },
+    { q: 'Autrefois, sans robinet, comment avait-on de l’eau ?', choix: ['On allait à la fontaine', 'On l’achetait au supermarché', 'On attendait la pluie dans la maison'], r: 'On allait à la fontaine', indices: ['Il fallait se déplacer pour en chercher.', 'Pense à ce qu’on trouve sur la place du village.'] },
+    { q: 'Sans machine à laver, où lavait-on le linge ?', ecrit: true, r: 'au lavoir', indices: ['Le mot ressemble à « laver ».', 'C’est le bâtiment de la photo de la leçon.'] },
+    { q: 'Pourquoi les lavoirs étaient-ils abrités par un toit ?', choix: ['Pour laver même quand il pleuvait', 'Pour garder l’eau chaude', 'Pour cacher le linge'], r: 'Pour laver même quand il pleuvait', indices: ['Pense au mauvais temps.', 'Un toit protège de quoi ?'] },
+    { q: 'Pourquoi laver le linge était-il dur en hiver ?', choix: ['L’eau de la rivière était glacée', 'Il n’y avait pas de savon', 'Le lavoir était fermé'], r: 'L’eau de la rivière était glacée', indices: ['L’eau venait de la rivière.', 'En hiver, il fait très froid.'] },
+    { q: 'Les récits des grands-parents sont des…', choix: ['sources orales', 'vestiges', 'textes d’époque'], r: 'sources orales', indices: ['« oral » veut dire « qu’on dit avec la bouche ».', 'On les écoute.'] },
+    { q: 'Une lettre écrite il y a 100 ans est…', choix: ['un texte d’époque', 'une source orale', 'un vestige de pierre'], r: 'un texte d’époque', indices: ['Elle est écrite.', 'Elle date de l’époque qu’on étudie.'] },
+    { q: 'Pour connaître la vie de tes grands-parents enfants, tu peux…', choix: ['leur poser des questions', 'voyager dans le passé', 'fouiller dans leurs affaires'], r: 'leur poser des questions', indices: ['C’est une source orale.', 'Voyager dans le passé, c’est impossible !'] },
+    { q: 'Combien y a-t-il de types de sources pour découvrir le passé ?', r: '3', indices: ['Les vestiges, les sources orales…', '… et les textes d’époque.'] },
+    { q: 'Le texte de Plutarque sur les enfants de Sparte a été écrit il y a…', choix: ['plus de 2 000 ans', '20 ans', 'on ne sait pas'], r: 'plus de 2 000 ans', indices: ['C’est écrit à la fin du texte.', 'C’est très, très ancien.'] },
+    { q: 'Dans quel pays se trouvait Sparte ?', choix: ['en Grèce', 'en France', 'en Chine'], r: 'en Grèce', indices: ['C’est écrit dans la première phrase du texte.', 'C’est un pays au bord de la Méditerranée.'] },
+    { q: 'Comment était la vie des enfants de Sparte ?', choix: ['difficile', 'heureuse', 'facile'], r: 'difficile', indices: ['Ils dormaient sur des branchages.', 'Ils étaient battus s’ils se faisaient prendre en train de voler.'] }
+  ]
+},
+{
+  id: 'T5', v: 1, matiere: 'sciences',
+  titre: 'T5 – Se loger à différentes époques',
+  fiche: [
+    'Il y a 30 000 ans, on construisait des huttes en branchages : rapides à construire, mais pas très solides.',
+    'Il y a 2 000 ans, on construisait des maisons en pierre. Aujourd’hui, il n’en reste souvent que des ruines.',
+    'Il y a 1 000 ans, on construisait des maisons à colombages, avec peu d’étages : un « squelette » en bois, rempli de terre et de paille.',
+    'Depuis 200 ans, on construit des immeubles avec de nombreux étages. Les plus récents sont en métal et en béton.',
+    'Autrefois, la plupart des gens vivaient dans une seule pièce, qui servait à la fois de chambre, de cuisine et de salle à manger.',
+    'Les maisons étaient moins confortables : il n’y avait ni eau courante, ni chauffage, ni électricité. On se chauffait avec un feu dans la cheminée, on s’éclairait à la bougie, et on allait chercher l’eau au puits ou à la fontaine.'
+  ],
+  cartes: [
+    { q: 'Il y a 30 000 ans, on habitait…', r: 'des huttes en branchages' },
+    { q: 'Il y a 2 000 ans, on construisait…', r: 'des maisons en pierre' },
+    { q: 'Il y a 1 000 ans, on construisait…', r: 'des maisons à colombages, avec peu d’étages' },
+    { q: 'Depuis 200 ans, on construit…', r: 'des immeubles avec beaucoup d’étages' },
+    { q: 'Les immeubles récents sont en…', r: 'métal et béton' },
+    { q: 'Autrefois, combien de pièces avaient la plupart des maisons ?', r: 'Une seule pièce' },
+    { q: 'Autrefois, comment se chauffait-on ?', r: 'Avec un feu dans la cheminée' },
+    { q: 'Autrefois, comment s’éclairait-on ?', r: 'Avec des bougies ou des lampes à huile' }
+  ],
+  quiz: [
+    { q: 'Il y a 30 000 ans, quelles habitations construisait-on ?', choix: ['des huttes en branchages', 'des immeubles', 'des châteaux forts'], r: 'des huttes en branchages', indices: ['C’était il y a très, très longtemps.', 'On utilisait ce qu’on trouvait dans la forêt.'] },
+    { q: 'Quelle habitation était rapide à construire mais pas très solide ?', choix: ['la hutte en branchages', 'la maison en pierre', 'l’immeuble en béton'], r: 'la hutte en branchages', indices: ['Des branches, ça casse facilement.', 'C’est la plus ancienne.'] },
+    { q: 'Il y a 2 000 ans, en quoi construisait-on les maisons ?', choix: ['en pierre', 'en béton', 'en plastique'], r: 'en pierre', indices: ['Il en reste aujourd’hui des ruines.', 'C’est un matériau très solide qu’on trouve dans la nature.'] },
+    { q: 'Les maisons dont il ne reste que des ruines datent d’il y a environ…', choix: ['2 000 ans', '20 ans', '200 ans'], r: '2 000 ans', indices: ['Elles sont très anciennes.', 'Ce sont les maisons en pierre.'] },
+    { q: 'Comment appelle-t-on une maison avec un « squelette » en bois rempli de terre et de paille ?', ecrit: true, r: 'une maison à colombages', ok: ['colombages', 'colombage'], indices: ['On voit les poutres de bois sur la façade.', 'On en construisait il y a 1 000 ans.'] },
+    { q: 'Depuis combien de temps construit-on des immeubles avec beaucoup d’étages ?', choix: ['200 ans', '2 000 ans', '30 000 ans'], r: '200 ans', indices: ['C’est assez récent.', 'Les autres durées sont bien trop anciennes.'] },
+    { q: 'En quoi sont construits les bâtiments les plus récents ?', choix: ['en métal et en béton', 'en branchages', 'en terre et en paille'], r: 'en métal et en béton', indices: ['Ce sont des matériaux modernes.', 'Les grands immeubles des villes en sont faits.'] },
+    { q: 'Autrefois, la plupart des gens vivaient dans…', choix: ['une seule pièce', 'dix pièces', 'des immeubles'], r: 'une seule pièce', indices: ['Elle servait de chambre, de cuisine…', 'Regarde l’image de la maison du XIXe siècle.'] },
+    { q: 'Autrefois, sans chauffage, comment chauffait-on la maison ?', choix: ['avec un feu dans la cheminée', 'avec un radiateur', 'avec la climatisation'], r: 'avec un feu dans la cheminée', indices: ['Il n’y avait pas d’électricité.', 'On brûlait du bois.'] },
+    { q: 'Autrefois, sans électricité, comment s’éclairait-on ?', choix: ['avec des bougies', 'avec des lampes électriques', 'avec un écran'], r: 'avec des bougies', indices: ['Il faut une petite flamme.', 'On les allume avec une allumette.'] },
+    { q: 'Autrefois, sans robinet, où trouvait-on l’eau ?', choix: ['au puits ou à la fontaine', 'dans le réfrigérateur', 'dans la cheminée'], r: 'au puits ou à la fontaine', indices: ['Il fallait aller la chercher dehors.', 'Pense à la leçon sur le lavoir.'] },
+    { q: 'Comment étaient les maisons d’autrefois par rapport à aujourd’hui ?', choix: ['moins solides et moins hautes', 'plus hautes', 'plus confortables'], r: 'moins solides et moins hautes', indices: ['Elles n’avaient qu’un ou deux étages.', 'Il n’y avait ni eau, ni chauffage, ni électricité.'] }
+  ]
+},
+{
+  id: 'T6', v: 1, matiere: 'sciences',
+  titre: 'T6 – Se nourrir à différentes époques',
+  fiche: [
+    'Avant le XVIe siècle, les Français mangeaient surtout du pain et des céréales, des lentilles et des pois, et des légumes : carottes, navets, betteraves, fèves, choux, salades… Ils mangeaient rarement de la viande, du poisson ou des œufs.',
+    'Le maïs, la pomme de terre, la tomate, le chocolat et la vanille viennent d’Amérique : on ne les connaît en France qu’à partir du XVIe siècle.',
+    'Avant les réfrigérateurs, on conservait difficilement les aliments : la viande, le poisson, le lait devaient être mangés rapidement.',
+    'En France, les familles ont commencé à avoir des réfrigérateurs en 1952.',
+    'Les couverts ont été inventés petit à petit : d’abord la cuillère (une cuillère en os de 15 000 ans avant Jésus-Christ), puis le couteau (couteau en fer du Ve siècle), et enfin la fourchette (au XVIe siècle).',
+    'Avant l’invention de la fourchette, on mangeait avec les mains.'
+  ],
+  cartes: [
+    { q: 'Aliments connus avant le XVIe siècle', r: 'Pain, céréales, lentilles, carottes, navets, choux, salades…' },
+    { q: 'Aliments arrivés d’Amérique au XVIe siècle', r: 'Maïs, pomme de terre, tomate, chocolat, vanille' },
+    { q: 'En quelle année les familles françaises ont-elles commencé à avoir un réfrigérateur ?', r: '1952' },
+    { q: 'Ordre d’invention des couverts', r: 'Cuillère, puis couteau, puis fourchette' },
+    { q: 'Avant la fourchette, on mangeait…', r: 'avec les mains' },
+    { q: 'D’où viennent la tomate et la pomme de terre ?', r: 'D’Amérique' }
+  ],
+  quiz: [
+    { q: 'Quel aliment mangeait-on déjà en France avant le XVIe siècle ?', choix: ['le pain', 'la tomate', 'le chocolat'], r: 'le pain', indices: ['On mangeait surtout des céréales.', 'La tomate et le chocolat viennent d’Amérique.'] },
+    { q: 'Lequel de ces légumes était connu avant le XVIe siècle ?', choix: ['la carotte', 'la pomme de terre', 'le maïs'], r: 'la carotte', indices: ['La pomme de terre et le maïs viennent d’Amérique.', 'Relis la liste des légumes de la fiche.'] },
+    { q: 'Lequel de ces aliments n’est arrivé en France qu’à partir du XVIe siècle ?', choix: ['la tomate', 'le navet', 'la salade'], r: 'la tomate', indices: ['Cherche celui qui vient d’Amérique.', 'Navets et salades étaient connus depuis longtemps.'] },
+    { q: 'D’où viennent la pomme de terre, le maïs et le chocolat ?', choix: ['d’Amérique', 'de France', 'de Grèce'], r: 'd’Amérique', indices: ['Ils sont arrivés au XVIe siècle, par bateau.', 'C’est un continent de l’autre côté de l’océan.'] },
+    { q: 'Avant le XVIe siècle, mangeait-on souvent de la viande ?', choix: ['Non, rarement', 'Oui, tous les jours', 'Non, jamais'], r: 'Non, rarement', indices: ['Relis la fin de la première phrase de la fiche.', 'On en mangeait, mais pas souvent.'] },
+    { q: 'En quelle année les familles françaises ont-elles commencé à avoir un réfrigérateur ?', r: '1952', indices: ['C’est au XXe siècle.', 'C’est un peu après 1950.'] },
+    { q: 'Quel aliment fallait-il manger vite avant les réfrigérateurs ?', choix: ['la viande', 'les lentilles sèches', 'le pain sec'], r: 'la viande', indices: ['Il s’abîme vite s’il n’est pas au froid.', 'Les aliments secs se gardent longtemps.'] },
+    { q: 'Quel couvert a été inventé en premier ?', choix: ['la cuillère', 'le couteau', 'la fourchette'], r: 'la cuillère', indices: ['On en a retrouvé une en os de 15 000 ans avant Jésus-Christ.', 'C’est la plus ancienne des trois.'] },
+    { q: 'Quel couvert a été inventé en dernier ?', ecrit: true, r: 'la fourchette', ok: ['fourchette'], indices: ['Elle date du XVIe siècle.', 'Avant elle, on mangeait avec les mains.'] },
+    { q: 'Dans quel ordre les couverts ont-ils été inventés ?', choix: ['cuillère, couteau, fourchette', 'fourchette, couteau, cuillère', 'couteau, fourchette, cuillère'], r: 'cuillère, couteau, fourchette', indices: ['La cuillère en os est la plus ancienne.', 'La fourchette date seulement de 1595 environ.'] },
+    { q: 'Avant l’invention de la fourchette, comment mangeait-on ?', choix: ['avec les mains', 'avec des baguettes', 'avec une paille'], r: 'avec les mains', indices: ['C’est écrit dans le « Je retiens ».', 'On utilisait ses doigts.'] },
+    { q: 'Avant l’invention de la cuillère, qu’était-il difficile de manger ?', choix: ['de la soupe', 'une pomme', 'du pain'], r: 'de la soupe', indices: ['Pense à un aliment liquide.', 'On ne peut pas le prendre avec les doigts.'] }
+  ]
+}
+,
+{
+  id: 'E1', v: 1, matiere: 'sciences',
+  titre: 'E1 – Lire un plan ou une carte',
+  fiche: [
+    'Sur une carte ou un plan, il faut toujours 3 éléments.',
+    'Un TITRE, pour savoir quel lieu est représenté.',
+    'Une ORIENTATION (la rose des vents), pour savoir où se trouve le nord.',
+    'Une LÉGENDE, pour comprendre les couleurs et les signes utilisés.',
+    'Les 4 points cardinaux : le nord (en haut), le sud (en bas), l’ouest (à gauche), l’est (à droite).',
+    'Le nord est en face du sud, l’ouest est en face de l’est.'
+  ],
+  cartes: [
+    { q: 'Les 3 éléments indispensables d’une carte', r: 'Le titre, l’orientation, la légende' },
+    { q: 'À quoi sert le titre ?', r: 'À savoir quel lieu est représenté' },
+    { q: 'À quoi sert l’orientation ?', r: 'À savoir où se trouve le nord' },
+    { q: 'À quoi sert la légende ?', r: 'À comprendre les couleurs et les signes' },
+    { q: 'Les 4 points cardinaux', r: 'Nord, sud, est, ouest' },
+    { q: 'Sur une carte, où sont le nord, le sud, l’ouest, l’est ?', r: 'Nord en haut, sud en bas, ouest à gauche, est à droite' }
+  ],
+  quiz: [
+    { q: 'Sur une carte, qu’est-ce qui permet de savoir quel lieu est représenté ?', ecrit: true, r: 'le titre', ok: ['titre'], indices: ['On le lit en premier, tout en haut.', 'Un livre en a un aussi, sur sa couverture.'] },
+    { q: 'Qu’est-ce qui explique les couleurs et les signes d’une carte ?', ecrit: true, r: 'la légende', ok: ['legende'], indices: ['C’est souvent un petit cadre en bas de la carte.', 'Ce mot commence par « lé ».'] },
+    { q: 'Qu’est-ce qui permet de savoir où se trouve le nord ?', ecrit: true, r: 'l’orientation', ok: ['orientation', 'la rose des vents', 'rose des vents'], indices: ['C’est une étoile avec des flèches.', 'Ce mot commence par « orien… ».'] },
+    { q: 'Comment appelle-t-on l’étoile qui montre les points cardinaux ?', choix: ['la rose des vents', 'la légende', 'le titre'], r: 'la rose des vents', indices: ['Son nom contient le nom d’une fleur.', 'Elle montre le nord, le sud, l’est et l’ouest.'] },
+    { q: 'Combien y a-t-il de points cardinaux ?', r: '4', indices: ['Nord, sud…', '… est et ouest.'] },
+    { q: 'Sur une carte, le nord se trouve…', ecrit: true, r: 'en haut', ok: ['haut'], indices: ['La flèche N de la rose des vents pointe vers lui.', 'C’est le contraire de « en bas ».'] },
+    { q: 'Sur une carte, le sud se trouve…', choix: ['en bas', 'en haut', 'à droite'], r: 'en bas', indices: ['Le sud est en face du nord.', 'Le nord est en haut.'] },
+    { q: 'Sur une carte, l’ouest se trouve…', choix: ['à gauche', 'à droite', 'en haut'], r: 'à gauche', indices: ['Ouest et est sont sur les côtés.', 'L’est est à droite.'] },
+    { q: 'Sur une carte, l’est se trouve…', ecrit: true, r: 'à droite', ok: ['droite'], indices: ['L’ouest est à gauche.', 'L’est est en face de l’ouest.'] },
+    { q: 'Quel point cardinal est en face de l’ouest ?', ecrit: true, r: 'l’est', ok: ['est'], indices: ['L’ouest est à gauche : regarde de l’autre côté.', 'Ce mot n’a que 3 lettres.'] },
+    { q: 'Quel point cardinal est en face du nord ?', ecrit: true, r: 'le sud', ok: ['sud'], indices: ['Le nord est en haut : regarde en bas.', 'Ce mot a 3 lettres.'] },
+    { q: 'Quels sont les 3 éléments indispensables d’une carte ?', choix: ['le titre, l’orientation, la légende', 'le titre, les couleurs, les dessins', 'la date, le nom, la signature'], r: 'le titre, l’orientation, la légende', indices: ['Un élément dit quel lieu est représenté.', 'Un autre dit où est le nord.'] },
+    { q: 'Sur une carte, une église est dessinée par un triangle rouge. Où vérifies-tu ce que veut dire ce signe ?', choix: ['dans la légende', 'dans le titre', 'dans la rose des vents'], r: 'dans la légende', indices: ['C’est elle qui explique les signes.', 'C’est un cadre avec des petits dessins et des mots.'] },
+    { q: 'Sur une carte, en général, quelle couleur représente l’eau (rivière, mer) ?', choix: ['le bleu', 'le jaune', 'le rouge'], r: 'le bleu', indices: ['Pense à la couleur de la mer.', 'Vérifie toujours dans la légende !'] }
+  ]
+},
+{
+  id: 'E2', v: 1, matiere: 'sciences',
+  titre: 'E2 – Trouver son chemin avec un plan',
+  fiche: [
+    'Un plan est souvent découpé en cases : c’est un quadrillage. Les colonnes ont une lettre (A, B, C…), les lignes ont un numéro (1, 2, 3…).',
+    'Pour trouver la case B4, on cherche la colonne B, puis la ligne 4 : la case est là où elles se croisent.',
+    'Entre les 4 points cardinaux, il y a 4 directions intermédiaires : le nord-est, le nord-ouest, le sud-est et le sud-ouest.',
+    'Pour dire où se trouve un lieu par rapport à un autre, on utilise les points cardinaux : « La ville est à l’est du village » veut dire qu’elle est à sa droite sur la carte.',
+    'Pour suivre un itinéraire, on suit les routes avec le doigt et on note où il faut tourner à droite ou à gauche.'
+  ],
+  cartes: [
+    { q: 'Qu’est-ce qu’un quadrillage ?', r: 'Un découpage du plan en cases (colonnes avec lettres, lignes avec numéros)' },
+    { q: 'Comment trouver la case B4 ?', r: 'Colonne B, puis ligne 4 : là où elles se croisent' },
+    { q: 'Les 4 directions intermédiaires', r: 'Nord-est, nord-ouest, sud-est, sud-ouest' },
+    { q: 'Un lieu à droite d’un autre sur la carte est…', r: 'à l’est de cet autre lieu' },
+    { q: 'Un lieu à gauche d’un autre sur la carte est…', r: 'à l’ouest de cet autre lieu' }
+  ],
+  quiz: [
+    { q: 'Dans la case B4, que désigne la lettre B ?', choix: ['la colonne', 'la ligne', 'le nord'], r: 'la colonne', indices: ['Les lettres sont écrites en haut du plan.', 'Une colonne va de haut en bas.'] },
+    { q: 'Dans la case C3, quel est le numéro de la ligne ?', r: '3', indices: ['La lettre, c’est la colonne.', 'Le numéro, c’est la ligne.'] },
+    { q: 'Comment appelle-t-on le découpage d’un plan en cases ?', ecrit: true, r: 'un quadrillage', ok: ['quadrillage'], indices: ['Le mot ressemble à « quadrillé », comme un cahier.', 'Il commence par « quadri… ».'] },
+    { q: 'Sur la carte, la ville A est à droite de la ville B. La ville A est donc à l’___ de la ville B.', ecrit: true, r: 'est', indices: ['Sur une carte, quel point cardinal est à droite ?', 'Ce n’est pas l’ouest : l’ouest est à gauche.'] },
+    { q: 'Sur la carte, l’église est à gauche de la ville. L’église est donc à l’___ de la ville.', ecrit: true, r: 'ouest', indices: ['Sur une carte, quel point cardinal est à gauche ?', 'Ce n’est pas l’est : l’est est à droite.'] },
+    { q: 'Sur la carte, la plage est en bas du village. La plage est donc au ___ du village.', ecrit: true, r: 'sud', indices: ['Le nord est en haut.', 'En bas, c’est le contraire du nord.'] },
+    { q: 'Quelle direction est entre le nord et l’est ?', ecrit: true, r: 'le nord-est', ok: ['nord est', 'nord-est'], indices: ['On colle les deux mots.', 'On commence toujours par nord ou sud.'] },
+    { q: 'Quelle direction est entre le sud et l’ouest ?', choix: ['le sud-ouest', 'le nord-ouest', 'le sud-est'], r: 'le sud-ouest', indices: ['On colle les deux mots.', 'Il faut le mot « sud » et le mot « ouest ».'] },
+    { q: 'Sur une carte, le nord-ouest se trouve…', choix: ['en haut à gauche', 'en haut à droite', 'en bas à gauche'], r: 'en haut à gauche', indices: ['Le nord est en haut.', 'L’ouest est à gauche.'] },
+    { q: 'Sur une carte, le sud-est se trouve…', choix: ['en bas à droite', 'en bas à gauche', 'en haut à droite'], r: 'en bas à droite', indices: ['Le sud est en bas.', 'L’est est à droite.'] },
+    { q: 'Tu marches vers le nord et tu tournes à droite. Vers quel point cardinal vas-tu ?', ecrit: true, r: 'l’est', ok: ['est'], indices: ['Tiens ta carte le nord devant toi.', 'Sur la carte, la droite, c’est…'] },
+    { q: 'Tu marches vers le nord et tu tournes à gauche. Vers quel point cardinal vas-tu ?', choix: ['l’ouest', 'l’est', 'le sud'], r: 'l’ouest', indices: ['Tiens ta carte le nord devant toi.', 'Sur la carte, la gauche, c’est…'] },
+    { q: 'Tu es sur une plage tout au sud de la carte, face à la mer. Vers quel point cardinal regardes-tu ?', choix: ['le sud', 'le nord', 'l’est'], r: 'le sud', indices: ['La mer est en bas de la carte.', 'En bas, c’est…'] },
+    { q: 'Pour suivre un itinéraire sur un plan, on suit…', choix: ['les routes', 'les cases au hasard', 'les couleurs de la légende'], r: 'les routes', indices: ['C’est par là qu’on se déplace.', 'On peut les suivre avec le doigt.'] }
+  ]
+},
+{
+  id: 'E3', v: 1, matiere: 'sciences',
+  titre: 'E3 – Le globe et le planisphère',
+  fiche: [
+    'Une image satellite est comme une photo de la Terre prise depuis l’espace. On y voit que la Terre est ronde.',
+    'On appelle la Terre la « planète bleue » car elle est couverte en grande partie d’eau : les mers et les océans.',
+    'Le globe terrestre est une maquette ronde de la Terre (une sphère).',
+    'Le planisphère est une carte à plat de toute la Terre : on y voit toutes les régions du monde en même temps, et on peut le ranger dans un cartable.',
+    'Les pôles sont les deux extrémités de la Terre : le pôle Nord (tout en haut) et le pôle Sud (tout en bas).',
+    'L’équateur est un cercle imaginaire qui partage la Terre en deux hémisphères : l’hémisphère Nord et l’hémisphère Sud. Sur le planisphère, c’est une ligne.'
+  ],
+  cartes: [
+    { q: 'Qu’est-ce qu’une image satellite ?', r: 'Une photo de la Terre prise depuis l’espace' },
+    { q: 'Pourquoi la Terre est-elle la « planète bleue » ?', r: 'Parce qu’elle est couverte en grande partie d’eau (mers et océans)' },
+    { q: 'Le globe terrestre', r: 'Une maquette ronde de la Terre' },
+    { q: 'Le planisphère', r: 'Une carte à plat de toute la Terre' },
+    { q: 'Les pôles', r: 'Les deux extrémités de la Terre : pôle Nord et pôle Sud' },
+    { q: 'L’équateur', r: 'Un cercle imaginaire qui partage la Terre en deux hémisphères' },
+    { q: 'Les deux hémisphères', r: 'L’hémisphère Nord et l’hémisphère Sud' }
+  ],
+  quiz: [
+    { q: 'D’où une image satellite montre-t-elle la Terre ?', choix: ['depuis l’espace', 'depuis un avion', 'depuis une montagne'], r: 'depuis l’espace', indices: ['Un satellite tourne autour de la Terre.', 'C’est très, très loin de la Terre.'] },
+    { q: 'Quelle est la forme de la Terre ?', choix: ['ronde', 'plate', 'carrée'], r: 'ronde', indices: ['Regarde une image satellite.', 'Pense à la forme du globe.'] },
+    { q: 'Pourquoi appelle-t-on la Terre la « planète bleue » ?', choix: ['parce qu’elle est couverte en grande partie d’eau', 'parce que le ciel est bleu', 'parce qu’elle est froide'], r: 'parce qu’elle est couverte en grande partie d’eau', indices: ['Que représente le bleu sur une carte ?', 'Pense aux mers et aux océans.'] },
+    { q: 'Comment s’appelle la maquette ronde de la Terre ?', ecrit: true, r: 'le globe terrestre', ok: ['globe', 'un globe', 'globe terrestre'], indices: ['On peut le faire tourner.', 'Ça commence par « glo… ».'] },
+    { q: 'Comment s’appelle la carte à plat de toute la Terre ?', ecrit: true, r: 'le planisphère', ok: ['planisphere'], indices: ['« plan » comme « à plat ».', 'Il commence par « plani… ».'] },
+    { q: 'Lequel permet de voir toutes les régions du monde en même temps ?', choix: ['le planisphère', 'le globe terrestre'], r: 'le planisphère', indices: ['Sur le globe, tu vois seulement le côté tourné vers toi.', 'Sur une carte à plat, tout est visible d’un coup.'] },
+    { q: 'Lequel montre la Terre comme une sphère (une boule) ?', choix: ['le globe terrestre', 'le planisphère'], r: 'le globe terrestre', indices: ['Une sphère est ronde comme un ballon.', 'Le planisphère, lui, est à plat.'] },
+    { q: 'Lequel peut-on ranger dans son cartable ?', choix: ['le planisphère', 'le globe terrestre'], r: 'le planisphère', indices: ['Une feuille se range facilement.', 'Une boule, c’est encombrant !'] },
+    { q: 'Comment appelle-t-on les deux extrémités de la Terre ?', ecrit: true, r: 'les pôles', ok: ['poles', 'pole', 'le pôle nord et le pôle sud'], indices: ['Il y a celui du Nord et celui du Sud.', 'Le mot commence par « pô ».'] },
+    { q: 'Le point le plus au nord du globe s’appelle…', ecrit: true, r: 'le pôle Nord', ok: ['pole nord'], indices: ['C’est là que vit l’ours polaire.', 'Il y a un pôle Nord et un pôle Sud.'] },
+    { q: 'Comment s’appelle le cercle imaginaire qui partage la Terre en deux ?', ecrit: true, r: 'l’équateur', ok: ['equateur'], indices: ['Sur le planisphère, c’est une ligne au milieu.', 'Ça commence par « équa… », comme « égal ».'] },
+    { q: 'L’équateur partage la Terre en deux…', ecrit: true, r: 'hémisphères', ok: ['hemispheres', 'hémisphère'], indices: ['« hémi » veut dire « moitié ».', 'Il y a celui du Nord et celui du Sud.'] },
+    { q: 'La France se trouve dans l’hémisphère…', choix: ['Nord', 'Sud'], r: 'Nord', indices: ['Elle est au-dessus de l’équateur.', 'Sur le planisphère, l’Europe est en haut.'] }
+  ]
+},
+{
+  id: 'E4', v: 1, matiere: 'sciences',
+  titre: 'E4 – Les océans et les continents',
+  fiche: [
+    'Un océan est une gigantesque étendue d’eau salée qui SÉPARE les continents.',
+    'Une mer est une étendue d’eau salée plus petite, qui BORDE les continents.',
+    'Notre planète compte 3 grands océans : l’océan Pacifique (le plus grand), l’océan Atlantique (le plus proche de la France) et l’océan Indien.',
+    'Sur le planisphère, l’océan Pacifique est écrit deux fois : la Terre est ronde, mais la carte est à plat, alors le Pacifique est coupé en deux, à gauche et à droite.',
+    'Notre planète compte 6 continents : l’Amérique, l’Europe, l’Afrique, l’Asie, l’Océanie et l’Antarctique.',
+    'L’Amérique est entre le Pacifique et l’Atlantique. L’Afrique est au sud de l’Europe. L’Asie est à l’est de l’Europe. L’Océanie est formée d’une immense île (l’Australie) et de ses voisines. L’Antarctique est au pôle Sud.'
+  ],
+  cartes: [
+    { q: 'Un océan', r: 'Une gigantesque étendue d’eau salée qui sépare les continents' },
+    { q: 'Une mer', r: 'Une étendue d’eau salée plus petite qui borde les continents' },
+    { q: 'Les 3 grands océans', r: 'Pacifique, Atlantique, Indien' },
+    { q: 'L’océan le plus proche de la France', r: 'L’océan Atlantique' },
+    { q: 'Les 6 continents', r: 'Amérique, Europe, Afrique, Asie, Océanie, Antarctique' },
+    { q: 'Le continent du pôle Sud', r: 'L’Antarctique' },
+    { q: 'Pourquoi le Pacifique est-il écrit deux fois sur le planisphère ?', r: 'La Terre est ronde : sur la carte à plat, il est coupé en deux' }
+  ],
+  quiz: [
+    { q: 'Qu’est-ce qui est le plus grand ?', choix: ['un océan', 'une mer'], r: 'un océan', indices: ['L’un est « gigantesque ».', 'L’autre est « de taille moyenne ».'] },
+    { q: 'Un océan ___ les continents, alors qu’une mer les borde.', ecrit: true, r: 'sépare', ok: ['separe'], indices: ['L’océan est entre les continents.', 'Il les met à part, loin l’un de l’autre.'] },
+    { q: 'Une mer ___ les continents.', choix: ['borde', 'sépare', 'traverse'], r: 'borde', indices: ['Elle est au bord des terres.', 'C’est l’océan qui sépare les continents.'] },
+    { q: 'Combien y a-t-il de grands océans sur la Terre ?', r: '3', indices: ['Pacifique, Atlantique…', '… et Indien.'] },
+    { q: 'Quel est l’océan le plus proche de la France ?', ecrit: true, r: 'l’océan Atlantique', ok: ['atlantique', 'l’atlantique'], indices: ['Il borde l’ouest de la France.', 'Il commence par « Atlan… ».'] },
+    { q: 'Quel océan se trouve entre l’Afrique et l’Australie ?', ecrit: true, r: 'l’océan Indien', ok: ['indien'], indices: ['Il porte le nom d’un pays d’Asie : l’Inde.', 'Il est au sud de l’Asie.'] },
+    { q: 'Quel est le plus grand océan, écrit deux fois sur le planisphère ?', ecrit: true, r: 'l’océan Pacifique', ok: ['pacifique', 'le pacifique'], indices: ['On le voit à gauche ET à droite de la carte.', 'Il commence par « Paci… ».'] },
+    { q: 'Pourquoi l’océan Pacifique est-il écrit deux fois sur le planisphère ?', choix: ['parce que la Terre est ronde et que la carte est à plat', 'parce qu’il y a deux océans Pacifique', 'parce que c’est une erreur'], r: 'parce que la Terre est ronde et que la carte est à plat', indices: ['Imagine qu’on enroule la carte en tube.', 'Les deux bords de la carte se touchent alors.'] },
+    { q: 'Combien y a-t-il de continents sur la Terre ?', r: '6', indices: ['Amérique, Europe, Afrique…', '… Asie, Océanie, Antarctique.'] },
+    { q: 'Quel continent se trouve au pôle Sud ?', ecrit: true, r: 'l’Antarctique', ok: ['antarctique'], indices: ['C’est un continent couvert de glace.', 'Attention, il y a un « c » caché : Antar-c-tique.'] },
+    { q: 'Quel continent se trouve au sud de l’Europe ?', ecrit: true, r: 'l’Afrique', ok: ['afrique'], indices: ['Il est traversé par l’équateur.', 'Il est juste en dessous de l’Europe, de l’autre côté de la Méditerranée.'] },
+    { q: 'Quel continent se trouve à l’est de l’Europe ?', choix: ['l’Asie', 'l’Amérique', 'l’Afrique'], r: 'l’Asie', indices: ['L’est est à droite sur la carte.', 'C’est le plus grand continent.'] },
+    { q: 'Quel continent se trouve entre l’océan Pacifique et l’océan Atlantique ?', ecrit: true, r: 'l’Amérique', ok: ['amerique'], indices: ['Il est à gauche sur le planisphère.', 'Il y a celle du Nord et celle du Sud.'] },
+    { q: 'Sur quel continent se trouve la France ?', ecrit: true, r: 'l’Europe', ok: ['europe', 'en europe'], indices: ['La France est dans l’hémisphère Nord.', 'C’est un petit continent, à côté de l’Asie.'] },
+    { q: 'Quel continent est formé d’une immense île et de ses voisines dans le Pacifique ?', choix: ['l’Océanie', 'l’Asie', 'l’Antarctique'], r: 'l’Océanie', indices: ['L’immense île s’appelle l’Australie.', 'Son nom ressemble à « océan ».'] }
+  ]
+},
+{
+  id: 'E5', v: 1, matiere: 'sciences',
+  titre: 'E5 – Situer quelques pays',
+  fiche: [
+    'En Amérique : les États-Unis sont en Amérique du Nord, le Mexique est au sud des États-Unis, le Brésil est à l’est de l’Amérique du Sud.',
+    'En Afrique : l’Algérie est le plus vaste pays du nord de l’Afrique, la République démocratique du Congo (RDC) le plus vaste d’Afrique centrale.',
+    'En Asie : l’Inde forme une pointe dans l’océan Indien ; c’est le pays le plus peuplé du monde. La Chine est au nord-est de l’Inde. Le Japon est une série d’îles au nord-est de la Chine.',
+    'La Russie est à l’est de l’Europe et au nord de l’Asie : c’est le plus vaste pays du monde, à cheval sur l’Europe et l’Asie.',
+    'L’Australie est une immense île d’Océanie.',
+    'En Europe : en Italie, on a inventé les pizzas et les pâtes ; au Royaume-Uni, on parle anglais ; en Espagne, on parle espagnol ; l’Allemagne est le pays le plus peuplé de l’Union européenne.',
+    'Les drapeaux : France bleu, blanc, rouge ; Italie vert, blanc, rouge ; Allemagne noir, rouge, jaune ; Union européenne bleu avec un cercle d’étoiles jaunes.'
+  ],
+  cartes: [
+    { q: 'Le plus vaste pays du monde', r: 'La Russie (à cheval sur l’Europe et l’Asie)' },
+    { q: 'Le pays le plus peuplé du monde', r: 'L’Inde' },
+    { q: 'Une immense île d’Océanie', r: 'L’Australie' },
+    { q: 'Le pays au sud des États-Unis', r: 'Le Mexique' },
+    { q: 'Le grand pays à l’est de l’Amérique du Sud', r: 'Le Brésil' },
+    { q: 'La Chine est… de l’Inde', r: 'au nord-est' },
+    { q: 'Pays où l’on a inventé les pizzas et les pâtes', r: 'L’Italie' },
+    { q: 'Drapeau de l’Italie', r: 'Vert, blanc, rouge' },
+    { q: 'Drapeau de l’Allemagne', r: 'Noir, rouge, jaune' }
+  ],
+  quiz: [
+    { q: 'Quel est le plus vaste pays du monde ?', ecrit: true, r: 'la Russie', ok: ['russie'], indices: ['Il est à cheval sur l’Europe et l’Asie.', 'Ce n’est pas la Chine : elle est grande, mais moins.'] },
+    { q: 'Quel est le pays le plus peuplé du monde ?', choix: ['l’Inde', 'la Chine', 'la RDC'], r: 'l’Inde', indices: ['Il forme une pointe dans l’océan Indien.', 'L’océan qui le borde porte presque son nom.'] },
+    { q: 'Lequel de ces pays est une île ?', choix: ['l’Australie', 'l’Inde', 'la Chine', 'le Brésil'], r: 'l’Australie', indices: ['Une île est entourée d’eau de tous les côtés.', 'Elle se trouve en Océanie.'] },
+    { q: 'Quel pays se trouve juste au sud des États-Unis ?', ecrit: true, r: 'le Mexique', ok: ['mexique'], indices: ['Son nom commence par « M ».', 'On y parle espagnol.'] },
+    { q: 'Sur quel continent se trouvent les États-Unis ?', choix: ['en Amérique du Nord', 'en Amérique du Sud', 'en Europe'], r: 'en Amérique du Nord', indices: ['Ils sont au nord du Mexique.', 'C’est de l’autre côté de l’océan Atlantique.'] },
+    { q: 'Quel grand pays se trouve à l’est de l’Amérique du Sud ?', ecrit: true, r: 'le Brésil', ok: ['bresil'], indices: ['Son nom commence par « B ».', 'C’est le pays du carnaval de Rio.'] },
+    { q: 'Quel est le plus vaste pays du nord de l’Afrique ?', choix: ['l’Algérie', 'la RDC', 'le Brésil'], r: 'l’Algérie', indices: ['Il est juste en face de la France, de l’autre côté de la Méditerranée.', 'La RDC est au centre de l’Afrique.'] },
+    { q: 'La Chine se trouve… de l’Inde.', choix: ['au nord-est', 'au sud-ouest', 'à l’ouest'], r: 'au nord-est', indices: ['La Chine est en haut et à droite de l’Inde sur la carte.', 'En haut, c’est le nord ; à droite, c’est l’est.'] },
+    { q: 'Quel pays est formé d’une série d’îles au nord-est de la Chine ?', ecrit: true, r: 'le Japon', ok: ['japon'], indices: ['Son nom commence par « J ».', 'Son drapeau est blanc avec un rond rouge.'] },
+    { q: 'Lequel de ces pays se trouve en Europe ?', choix: ['la France', 'la Chine', 'l’Algérie'], r: 'la France', indices: ['C’est le pays où tu habites !', 'L’Algérie est en Afrique.'] },
+    { q: 'Lesquels de ces pays sont en Asie ?', choix: ['l’Inde, la Chine et le Japon', 'la France, le Mexique et l’Australie', 'le Brésil, l’Algérie et l’Inde'], r: 'l’Inde, la Chine et le Japon', indices: ['Le Mexique et le Brésil sont en Amérique.', 'L’Algérie est en Afrique.'] },
+    { q: 'Dans quel pays a-t-on inventé les pizzas et les pâtes ?', ecrit: true, r: 'l’Italie', ok: ['italie', 'en italie'], indices: ['C’est un pays en forme de botte.', 'Il est voisin de la France, au sud-est.'] },
+    { q: 'Dans quel pays parle-t-on anglais ?', choix: ['le Royaume-Uni', 'l’Espagne', 'l’Italie'], r: 'le Royaume-Uni', indices: ['Sa capitale est Londres.', 'Il est de l’autre côté de la Manche.'] },
+    { q: 'Quel est le pays le plus peuplé de l’Union européenne ?', choix: ['l’Allemagne', 'l’Italie', 'l’Espagne'], r: 'l’Allemagne', indices: ['Son drapeau est noir, rouge et jaune.', 'Sa capitale est Berlin.'] },
+    { q: 'Quelles sont les couleurs du drapeau de l’Italie ?', choix: ['vert, blanc, rouge', 'bleu, blanc, rouge', 'noir, rouge, jaune'], r: 'vert, blanc, rouge', indices: ['Il ressemble au drapeau français…', '… mais le bleu est remplacé par une autre couleur.'] },
+    { q: 'Quelles sont les couleurs du drapeau de l’Allemagne ?', choix: ['noir, rouge, jaune', 'vert, blanc, rouge', 'bleu et jaune'], r: 'noir, rouge, jaune', indices: ['Ses bandes sont horizontales.', 'La bande du haut est très foncée.'] },
+    { q: 'Comment est le drapeau de l’Union européenne ?', choix: ['bleu avec un cercle d’étoiles jaunes', 'rouge avec une étoile jaune', 'bleu, blanc, rouge'], r: 'bleu avec un cercle d’étoiles jaunes', indices: ['Il y a des étoiles.', 'Le fond est de la couleur du ciel.'] }
+  ]
+},
+{
+  id: 'E6', v: 1, matiere: 'sciences',
+  titre: 'E6 – J’habite en France',
+  fiche: [
+    'La partie de la France qui se trouve en Europe s’appelle la métropole.',
+    'La France a aussi des territoires ailleurs dans le monde : c’est l’outre-mer. Par exemple : la Guadeloupe, la Martinique, la Guyane (en Amérique du Sud), La Réunion et Mayotte (dans l’océan Indien), la Nouvelle-Calédonie et la Polynésie française (dans le Pacifique).',
+    'La France métropolitaine est bordée par une mer et un océan à l’ouest et au nord : la Manche, la mer du Nord et l’océan Atlantique ; et au sud-est par la mer Méditerranée.',
+    'Les pays voisins de la France : la Belgique, le Luxembourg, l’Allemagne, la Suisse, l’Italie et l’Espagne (et les tout petits pays Andorre et Monaco). Le Royaume-Uni est de l’autre côté de la Manche.',
+    'La métropole est découpée en 13 régions, comme la Bretagne, la Normandie ou l’Île-de-France (où se trouve Paris, la capitale). La Corse est une île dans la Méditerranée.'
+  ],
+  cartes: [
+    { q: 'La métropole', r: 'La partie de la France qui se trouve en Europe' },
+    { q: 'L’outre-mer', r: 'Les territoires français ailleurs dans le monde' },
+    { q: 'Mers et océan qui bordent la France', r: 'La Manche, la mer du Nord, l’océan Atlantique, la mer Méditerranée' },
+    { q: 'Les pays voisins de la France', r: 'Belgique, Luxembourg, Allemagne, Suisse, Italie, Espagne (+ Andorre, Monaco)' },
+    { q: 'Combien de régions en métropole ?', r: '13' },
+    { q: 'Région de Paris', r: 'L’Île-de-France' },
+    { q: 'Deux territoires d’outre-mer dans l’océan Indien', r: 'La Réunion et Mayotte' }
+  ],
+  quiz: [
+    { q: 'Comment appelle-t-on la partie de la France qui se trouve en Europe ?', ecrit: true, r: 'la métropole', ok: ['metropole', 'la france metropolitaine'], indices: ['Ça commence par « mé… ».', 'L’autre partie s’appelle l’outre-mer.'] },
+    { q: 'Comment appelle-t-on les territoires français situés ailleurs dans le monde ?', ecrit: true, r: 'l’outre-mer', ok: ['outre mer', 'outremer'], indices: ['Ils sont « de l’autre côté de la mer ».', 'Ça commence par « outre ».'] },
+    { q: 'Lequel de ces territoires fait partie de l’outre-mer ?', choix: ['La Réunion', 'la Bretagne', 'la Corse'], r: 'La Réunion', indices: ['Il est loin de l’Europe, dans l’océan Indien.', 'La Bretagne et la Corse sont en métropole.'] },
+    { q: 'Où se trouve la Guyane ?', choix: ['en Amérique du Sud', 'en Afrique', 'en Europe'], r: 'en Amérique du Sud', indices: ['Elle est au nord du Brésil.', 'C’est de l’autre côté de l’océan Atlantique.'] },
+    { q: 'Quelle mer sépare la France du Royaume-Uni ?', ecrit: true, r: 'la Manche', ok: ['manche'], indices: ['Elle porte le nom d’une partie d’un vêtement.', 'Elle est au nord-ouest de la France.'] },
+    { q: 'Quel océan borde l’ouest de la France ?', ecrit: true, r: 'l’océan Atlantique', ok: ['atlantique', 'l’atlantique'], indices: ['C’est le seul océan qui touche la métropole.', 'Il commence par « Atlan… ».'] },
+    { q: 'Quelle mer borde le sud-est de la France ?', ecrit: true, r: 'la mer Méditerranée', ok: ['mediterranee', 'la mediterranee'], indices: ['La Corse est dedans.', 'Ça commence par « Médi… ». Attention : 2 « r » et 2 « e » à la fin !'] },
+    { q: 'Quelle mer borde le nord de la France, près de la Belgique ?', choix: ['la mer du Nord', 'la mer Méditerranée', 'la Manche'], r: 'la mer du Nord', indices: ['Son nom donne sa direction.', 'Elle est tout en haut de la carte.'] },
+    { q: 'Quel pays voisin est au nord de la France, tout en haut ?', ecrit: true, r: 'la Belgique', ok: ['belgique'], indices: ['Attention : la Bretagne est une région, pas un pays !', 'Sa capitale est Bruxelles. Ça commence par « Bel… ».'] },
+    { q: 'La Bretagne est…', choix: ['une région de France', 'un pays voisin', 'une mer'], r: 'une région de France', indices: ['Elle est à l’ouest de la France, au bord de la mer.', 'Elle fait partie de la France.'] },
+    { q: 'Quel pays voisin est à l’est de la France, et parle allemand ?', ecrit: true, r: 'l’Allemagne', ok: ['allemagne'], indices: ['Sa capitale est Berlin.', 'Attention : il y a 2 « l » : A-ll-emagne.'] },
+    { q: 'Quel pays voisin est au sud-ouest de la France, derrière les Pyrénées ?', ecrit: true, r: 'l’Espagne', ok: ['espagne'], indices: ['On y parle espagnol.', 'Sa capitale est Madrid.'] },
+    { q: 'Quel pays voisin est en forme de botte, au sud-est de la France ?', choix: ['l’Italie', 'la Suisse', 'l’Espagne'], r: 'l’Italie', indices: ['On y a inventé les pizzas.', 'Son drapeau est vert, blanc, rouge.'] },
+    { q: 'Lequel n’est PAS un pays voisin de la France ?', choix: ['la Chine', 'la Suisse', 'la Belgique'], r: 'la Chine', indices: ['Un pays voisin touche la France.', 'Lequel est très loin, en Asie ?'] },
+    { q: 'Combien de régions compte la France métropolitaine ?', r: '13', indices: ['C’est un peu plus de 10.', 'C’est 1 dizaine et 3 unités.'] },
+    { q: 'Dans quelle région se trouve Paris, la capitale ?', choix: ['l’Île-de-France', 'la Normandie', 'la Bretagne'], r: 'l’Île-de-France', indices: ['Le nom de la région contient « France ».', 'Elle est au centre-nord de la France.'] },
+    { q: 'Quelle région de France est une île dans la mer Méditerranée ?', ecrit: true, r: 'la Corse', ok: ['corse'], indices: ['Elle est au sud-est, dans la mer.', 'Son nom a 5 lettres.'] }
+  ]
+}
 ];
