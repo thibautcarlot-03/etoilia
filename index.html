@@ -240,8 +240,8 @@ label.lbl{display:block;font-weight:800;margin:12px 0 6px}
 <body>
 <div id="app"></div>
 <div id="toast"></div>
-<script src="lecons/lecons.js?v=2026-12-13j"></script>
-<script src="exercices.js?v=2026-12-13j"></script>
+<script src="lecons/lecons.js?v=2026-12-13k"></script>
+<script src="exercices.js?v=2026-12-13k"></script>
 <script>
 'use strict';
 /* =============== Utilitaires =============== */
@@ -276,7 +276,7 @@ function dec(n){const s=String(n),p=[];for(let i=0;i<s.length;i++){const d=+s[i]
 /* =============== Sauvegarde (uniquement sur la tablette) =============== */
 const KEY='etoilia-v1';
 /* Mise à jour automatique : si une nouvelle version est en ligne, on recharge (sauf en plein exercice) */
-const APP_V='2026-12-13j';
+const APP_V='2026-12-13k';
 function checkUpdate(){if(location.protocol==='file:')return;fetch('index.html?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const APP_V='([^']+)'/.exec(t);
   if(m&&m[1]!==APP_V&&!['quiz','flash'].includes(VIEW.name)&&sessionStorage.getItem('etoilia-upd')!==m[1]){sessionStorage.setItem('etoilia-upd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setTimeout(checkUpdate,4000);
@@ -758,7 +758,7 @@ function addStars(n){const before=stageOf(S.stars);S.stars+=n;S.play.peps+=n;con
 /* Vidéo plein écran (éclosion…) : si le fichier manque ou ne se lance pas, on passe simplement */
 function playVideo(src){return new Promise(res=>{const m=document.createElement('div');m.className='vmodal';
   m.innerHTML=`<video playsinline muted autoplay preload="auto" src="${src}"></video><button class="btn light vskip">Passer ⏭</button>`;
-  const v=m.querySelector('video');let done=false;const end=()=>{if(done)return;done=true;clearTimeout(t);m.classList.add('out');setTimeout(()=>m.remove(),400);res()};
+  const v=m.querySelector('video');let done=false,ok=false;v.onplaying=()=>{ok=true};const end=()=>{if(done)return;done=true;clearTimeout(t);m.classList.add('out');setTimeout(()=>m.remove(),400);res(ok)};
   const t=setTimeout(()=>{if(v.readyState<2)end()},6000);v.onended=end;v.onerror=end;m.querySelector('.vskip').onclick=end;document.body.appendChild(m);
   const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{})})}
 async function showEvolution(st){const STAGES=STG();const hk=S.cycle+':'+S.cycleBase;S.hv=S.hv||{};
@@ -1292,7 +1292,10 @@ function pTest(){const b=(l,f,cl='light')=>`<button class="btn ${cl}" style="pad
    <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:8px">${b('🪙 +100 pépites','S.play.peps+=100')}${b('⏳ Sablier plein (30 min)','S.play.sec=S.playCfg.stock*60')}${b('🏰 Remplir le sanctuaire','tAllSanct()')}${b('🔄 Nouvelle journée','S.play.day=null;S.play.wish=null')}</div>
    <p class="small" style="margin-top:8px">« Tout effacer » (en bas) permet de repartir de zéro.</p>
    <button class="btn light" onclick="setTest(false)">Désactiver le mode test</button></div>`}
-function pSet(){pickVoice();return `<h2>Réglages</h2>${pTest()}${pSanct()}
+async function seeVideo(id){hush();const ok=await playVideo('img/video/eclosion-'+id+'.mp4');if(!ok)toast('🎬 Cette vidéo n’a pas encore été ajoutée')}
+function pVideos(){return `<div class="sect"><h2>🎬 Vidéos d’éclosion</h2><p class="small">Pour regarder les vidéos, sans rien changer à la progression.</p>
+  <div class="row" style="flex-wrap:wrap;gap:8px">${CREATURES.map(C=>`<button class="btn light" style="padding:8px 14px;font-size:16px" onclick="seeVideo('${C.id}')">▶ ${C.nom}</button>`).join('')}</div></div>`}
+function pSet(){pickVoice();return `<h2>Réglages</h2>${pTest()}${pVideos()}${pSanct()}
   <div class="toggle">Lire les questions à voix haute automatiquement<button class="btn ${S.autoRead?'green':'light'}" style="padding:8px 16px;font-size:17px" onclick="S.autoRead=!S.autoRead;save();rParent()">${S.autoRead?'Oui':'Non'}</button></div>
   <div class="toggle">Voix<span class="row"><select class="field" style="font-size:16px;padding:8px 10px;width:auto;max-width:330px" onchange="S.voice=this.value||null;save();pickVoice();say('Bonjour, voici ma voix.')"><option value="">Automatique (la meilleure)</option>${frVoices().map(v=>`<option value="${esc(v.voiceURI)}" ${S.voice===v.voiceURI?'selected':''}>${esc(v.name)}${/premium/i.test(v.voiceURI)?' ⭐ premium':/enhanced/i.test(v.voiceURI)?' ⭐ améliorée':''}</option>`).join('')}</select><button class="btn light" style="padding:8px 14px;font-size:16px" onclick="say('Bonjour, voici ma voix.')">▶️ Tester</button></span></div>
   <p class="small"><b>Voix utilisée : ${VOICE?esc(VOICE.name):'voix par défaut de l’iPad'}</b> (${frVoices().length} voix françaises disponibles pour l’appli)</p>
