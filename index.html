@@ -177,8 +177,8 @@ label.lbl{display:block;font-weight:800;margin:12px 0 6px}
 <body>
 <div id="app"></div>
 <div id="toast"></div>
-<script src="lecons/lecons.js?v=2026-12-12e"></script>
-<script src="exercices.js?v=2026-12-12e"></script>
+<script src="lecons/lecons.js?v=2026-12-13b"></script>
+<script src="exercices.js?v=2026-12-13b"></script>
 <script>
 'use strict';
 /* =============== Utilitaires =============== */
@@ -213,7 +213,7 @@ function dec(n){const s=String(n),p=[];for(let i=0;i<s.length;i++){const d=+s[i]
 /* =============== Sauvegarde (uniquement sur la tablette) =============== */
 const KEY='etoilia-v1';
 /* Mise à jour automatique : si une nouvelle version est en ligne, on recharge (sauf en plein exercice) */
-const APP_V='2026-12-12e';
+const APP_V='2026-12-13b';
 function checkUpdate(){if(location.protocol==='file:')return;fetch('index.html?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const APP_V='([^']+)'/.exec(t);
   if(m&&m[1]!==APP_V&&!['quiz','flash'].includes(VIEW.name)&&sessionStorage.getItem('etoilia-upd')!==m[1]){sessionStorage.setItem('etoilia-upd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setTimeout(checkUpdate,4000);
@@ -551,19 +551,21 @@ function genMesure(){const v=rand(0,6);
   if(v===5){const k=rand(1,3);return{title:'Les durées',html:`${k} h = ? min`,speak:`${k} heure${k>1?'s':''}, ça fait combien de minutes ?`,kind:'number',answer:k*60,hints:['1 heure = 60 minutes.',`Il y a ${k} fois 60 minutes.`]}}
   const k=rand(1,3);return{title:'Les durées',html:`${k} jour${k>1?'s':''} = ? h`,speak:`${k} jour${k>1?'s':''}, ça fait combien d’heures ?`,kind:'number',answer:k*24,hints:['1 jour = 24 heures.',`Il y a ${k} fois 24 heures.`]}}
 
+const SCI_NOWRITE=/lequel|laquelle|lesquel|de ces|parmi|vrai|faux|intrus| pas |n’|n'|le plus|la plus|plutôt| ou |flotte|transparent|levier|graines|trois états|flaque|sucre mis|combien/i;
+function sciWritable(q){return q.answer.split(' ').length<=3&&q.answer.length<=24&&!SCI_NOWRITE.test(plain(q.html))&&!/^\d|^(oui|non)$/i.test(q.answer)&&!/elle |il /i.test(q.answer)}
 const SUBJECTS={
  maths:{label:'Maths',ic:'🔢',color:'#4dabf7',topics:[
   {id:'add',label:'Additions posées',ic:'➕',gen:genPoseeAdd,n:5},{id:'sub',label:'Soustractions posées',ic:'➖',gen:genPoseeSub,n:5},{id:'mental',label:'Calcul mental',ic:'⚡',gen:genMental},{id:'mult',label:'Tables de multiplication',ic:'✖️',gen:genMult},
   {id:'num',label:'Les nombres jusqu’à 10 000',ic:'🔟',gen:genNum},{id:'dict',label:'Dictée de nombres',ic:'🎧',gen:genDictNb},{id:'pb',label:'Petits problèmes',ic:'🧩',gen:genPb},
   {id:'heure',label:'Lire l’heure',ic:'🕒',gen:genHeure},{id:'monnaie',label:'La monnaie',ic:'💶',gen:genMonnaie},{id:'double',label:'Doubles et moitiés',ic:'🪞',gen:genDouble},{id:'mesure',label:'Les mesures',ic:'📏',gen:genMesure}]},
  francais:{label:'Français',ic:'📚',color:'#ff7fbf',topics:[
-  {id:'homo',label:'a/à, et/est, son/sont, on/ont, ou/où',ic:'🔤',bank:HOMO_BANK,build:buildHomo},{id:'conj',label:'Conjugaison au présent',ic:'📝',gen:genConj},
-  {id:'nature',label:'Nom, verbe, adjectif…',ic:'🏷️',bank:NATURE_BANK,build:buildNature},{id:'plur',label:'Le pluriel',ic:'👯',bank:PLURAL_BANK,build:buildPlural},
-  {id:'fem',label:'Le féminin',ic:'👧',bank:FEM_BANK,build:buildFem},{id:'syn',label:'Synonymes et contraires',ic:'🔁',bank:EX.syn||[],build:buildSyn},{id:'alpha',label:'L’ordre alphabétique',ic:'🔠',gen:genAlpha}]},
+  {id:'homo',label:'a/à, et/est, son/sont, on/ont, ou/où',ic:'🔤',bank:HOMO_BANK,build:buildHomo},{id:'conj',label:'Conjugaison au présent',ic:'📝',gen:genConj,ecrit:0.5,strict:true},
+  {id:'nature',label:'Nom, verbe, adjectif…',ic:'🏷️',bank:NATURE_BANK,build:buildNature},{id:'plur',label:'Le pluriel',ic:'👯',bank:PLURAL_BANK,build:buildPlural,ecrit:0.5,strict:true},
+  {id:'fem',label:'Le féminin',ic:'👧',bank:FEM_BANK,build:buildFem,ecrit:0.5,strict:true},{id:'syn',label:'Synonymes et contraires',ic:'🔁',bank:EX.syn||[],build:buildSyn},{id:'alpha',label:'L’ordre alphabétique',ic:'🔠',gen:genAlpha}]},
  sciences:{label:'Sciences',ic:'🔬',color:'#2fb36b',topics:[
-  {id:'vivant',label:'Les animaux et les plantes',ic:'🐞',bank:SCI.vivant||[],build:buildSci},{id:'corps',label:'Le corps humain',ic:'🫀',bank:SCI.corps||[],build:buildSci},
-  {id:'matiere',label:'L’eau et la matière',ic:'💧',bank:SCI.matiere||[],build:buildSci},{id:'ciel',label:'Le ciel et la Terre',ic:'🪐',bank:SCI.ciel||[],build:buildSci},
-  {id:'objets',label:'Objets et électricité',ic:'💡',bank:SCI.objets||[],build:buildSci},{id:'monde',label:'Tout mélangé',ic:'🌍',bank:ALL_SCI,build:buildSci}]},
+  {id:'vivant',label:'Les animaux et les plantes',ic:'🐞',bank:SCI.vivant||[],build:buildSci,ecrit:0.5,canWrite:sciWritable},{id:'corps',label:'Le corps humain',ic:'🫀',bank:SCI.corps||[],build:buildSci,ecrit:0.5,canWrite:sciWritable},
+  {id:'matiere',label:'L’eau et la matière',ic:'💧',bank:SCI.matiere||[],build:buildSci,ecrit:0.5,canWrite:sciWritable},{id:'ciel',label:'Le ciel et la Terre',ic:'🪐',bank:SCI.ciel||[],build:buildSci,ecrit:0.5,canWrite:sciWritable},
+  {id:'objets',label:'Objets et électricité',ic:'💡',bank:SCI.objets||[],build:buildSci,ecrit:0.5,canWrite:sciWritable},{id:'monde',label:'Tout mélangé',ic:'🌍',bank:ALL_SCI,build:buildSci,ecrit:0.5,canWrite:sciWritable}]},
 };
 const N_Q=8;
 /* Anti-répétition : on propose d'abord les questions pas encore vues ; quand tout a été vu, on recommence un tour */
@@ -571,8 +573,12 @@ const qKey=x=>(typeof x==='string'?x:Array.isArray(x)?x.slice(0,2).join('|'):(x.
 function pickFresh(key,bank,N){const seen=new Set(S.seen[key]||[]);let fresh=shuffle(bank.filter(x=>!seen.has(qKey(x))));
   if(fresh.length<N){const rest=shuffle(bank.filter(x=>seen.has(qKey(x))));S.seen[key]=fresh.map(qKey);fresh=fresh.concat(rest)}
   const out=fresh.slice(0,N);S.seen[key]=(S.seen[key]||[]).concat(out.map(qKey));return out}
-function makeQuestions(tp,key){const N=tp.n||N_Q;if(tp.bank)return(key?pickFresh(key,tp.bank,N):shuffle(tp.bank).slice(0,N)).map(tp.build);
-  const out=[],seen=new Set();let guard=0;while(out.length<N&&guard++<200){const q=tp.gen();if(!seen.has(q.html+q.speak)){seen.add(q.html+q.speak);out.push(q)}}return out}
+function makeQuestions(tp,key){const N=tp.n||N_Q;let out;if(tp.bank)out=(key?pickFresh(key,tp.bank,N):shuffle(tp.bank).slice(0,N)).map(tp.build);
+  else{out=[];const seen=new Set();let guard=0;while(out.length<N&&guard++<200){const q=tp.gen();if(!seen.has(q.html+q.speak)){seen.add(q.html+q.speak);out.push(q)}}}
+  return tp.ecrit?mixWrite(out,tp):out}
+/* Réponses écrites : environ 1 question sur 2 (parmi celles qui s'y prêtent) passe au clavier */
+function mixWrite(qs,tp){const ok=qs.filter(q=>q.kind==='choice'&&(!tp.canWrite||tp.canWrite(q)));const n=Math.round(ok.length*tp.ecrit);
+  shuffle(ok).slice(0,n).forEach(q=>{q.kind='text';q.choices=null;q.strict=!!tp.strict});return qs}
 
 /* =============== Rattrapage : questions ratées + réussite sur les 10 dernières réponses =============== */
 const hsh=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33+s.charCodeAt(i))|0;return(h>>>0).toString(36)};
@@ -724,11 +730,17 @@ function autoSpeak(){if(S.autoRead){const q=curQ();say(q.speak||plain(q.html))}}
 function sayQ(){const q=curQ();say(q.speak||plain(q.html))}
 function stat(ok){const key=Q.k+'.'+Q.id;S.stats[key]=S.stats[key]||{ok:0,ko:0};S.stats[key][ok?'ok':'ko']++}
 /* Réponses écrites : on tolère majuscules, accents, petits mots du début ; une lettre de travers = presque juste */
-const ART=/^(?:l'\s*|d'\s*|(?:a|au|aux|en|dans|vers|sur|le|la|les|un|une|des|du|de)\s+)+/;
-const simp=s=>deacc(norm(s)).replace(/[-_]/g,' ').replace(/[.!?;,:«»"]/g,'').replace(/\s+/g,' ').trim().replace(ART,'').trim();
+const ART=/^(?:l'\s*|d'\s*|(?:a|au|aux|en|dans|vers|sur|avec|autour|le|la|les|un|une|des|du|de)\s+)+/;
+const clean=s=>norm(String(s).normalize('NFC')).replace(/[-_]/g,' ').replace(/[.!?;,:«»"]/g,'').replace(/\s+/g,' ').trim();
+const stripA=s=>{const m=ART.exec(deacc(s));return m?s.slice(m[0].length).trim():s};
+const simpA=s=>stripA(clean(s)), simp=s=>deacc(simpA(s));
 function lev(a,b){const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]}
+/* 1 = exact ; 2 = juste (petits mots en plus ou en moins, ou accents si non strict) ; 3 = presque (1 star) ; 0 = faux.
+   strict (conjugaison, pluriel, féminin) : l'orthographe compte, pas de « presque » pour une lettre de travers */
 function textMatch(val,q){const v=simp(val);if(!v)return 0;const all=[q.answer,...(q.alts||[])];
-  if(all.some(a=>norm(a)===norm(val)))return 1;if(all.some(a=>simp(a)===v))return 2;if(all.some(a=>{const s=simp(a);return s.length>=6&&lev(s,v)<=1}))return 3;return 0}
+  if(all.some(a=>norm(a)===norm(val)))return 1;if(all.some(a=>simpA(a)===simpA(val)))return 2;
+  if(all.some(a=>simp(a)===v))return q.strict?3:2;
+  if(!q.strict&&all.some(a=>{const s=simp(a);return s.length>=6&&lev(s,v)<=1}))return 3;return 0}
 const PRAISE=['Bravo ! 🎉','Super ! ⭐','Génial ! ✨','Excellent ! 💜','Trop fort ! 🌈','Parfait ! 🦄'];
 function check(val){if(Q.state!=='ask')return;const q=curQ();const tm=q.kind==='text'?textMatch(val,q):(norm(val)===norm(q.answer)?1:0);
   if(tm){const g=(Q.tries===0&&Q.hints===0&&tm<3)?2:1;Q.stars+=g;Q.res[Q.i]=g===2?'ok':'mid';stat(true);Q.state='ok';const p=tm===3?'Presque parfait ! 👍':pick(PRAISE);Q.msg=`${p} +${g} ⭐`+(tm>1&&q.kind==='text'?`<br><span class="small">On écrit : « <b>${esc(q.answer)}</b> »</span>`:'');Q.mt='ok';say(p.replace(/[^\p{L}\s!]/gu,''));rQuiz();
@@ -867,11 +879,11 @@ function parseLesson(txt){const a=txt.indexOf('{'),b=txt.lastIndexOf('}');if(a<0
   const cartes=(Array.isArray(d.cartes)?d.cartes:[]).map(c=>({q:str(c&&c.q),r:str(c&&c.r)})).filter(c=>c.q&&c.r).slice(0,30);
   const quiz=[];(Array.isArray(d.quiz)?d.quiz:[]).forEach(x=>{if(!x)return;const q=str(x.q),r=str(x.r),ind=(Array.isArray(x.indices)?x.indices:[]).map(str).filter(Boolean).slice(0,3);if(!q||!r)return;
     const ch=(Array.isArray(x.choix)?x.choix:[]).map(str).filter(Boolean);
-    if(x.ecrit){quiz.push({q,r,ok:(Array.isArray(x.ok)?x.ok:[]).map(str).filter(Boolean).slice(0,8),ecrit:true,ind});return}
+    if(x.ecrit){quiz.push({q,r,ok:(Array.isArray(x.ok)?x.ok:[]).map(str).filter(Boolean).slice(0,8),ecrit:true,strict:!!x.strict,ind});return}
     if(ch.length>=2){if(!ch.some(c=>norm(c)===norm(r)))return;quiz.push({q,choix:[...new Set(ch)].slice(0,4),r,ind})}else if(/^\d+$/.test(r.replace(/\s/g,'')))quiz.push({q,r:r.replace(/\s/g,''),ind})});
   if(!fiche.length&&!cartes.length&&!quiz.length)throw new Error('La leçon est vide : rien à importer.');
   return{titre,matiere,fiche,cartes,quiz}}
-function buildLessonQ(x){return{title:x.t||'Quiz de la leçon',html:esc(x.q).replace(/_{3,}/g,'<mark>____</mark>'),speak:x.q.replace(/_{3,}/g,' … '),kind:x.ecrit?'text':x.choix?'choice':'number',choices:x.choix&&!x.ecrit?shuffle(x.choix):null,answer:x.r,alts:x.ok||[],
+function buildLessonQ(x){return{title:x.t||'Quiz de la leçon',html:esc(x.q).replace(/_{3,}/g,'<mark>____</mark>'),speak:x.q.replace(/_{3,}/g,' … '),kind:x.ecrit?'text':x.choix?'choice':'number',choices:x.choix&&!x.ecrit?shuffle(x.choix):null,answer:x.r,alts:x.ok||[],strict:!!x.strict,
   hints:x.ind.length?x.ind:['Relis ta fiche de révision : la réponse s’y trouve !']}}
 SUBJECTS.lecons={label:'Mes leçons',ic:'📒',color:'#14b8a6',get topics(){return S.lessons.filter(l=>l.quiz.length).map(l=>({id:l.id,label:l.titre,ic:MAT[l.matiere].ic,bank:l.quiz.map(x=>Object.assign({t:'Quiz : '+l.titre},x)),build:buildLessonQ,n:10}))}};
 

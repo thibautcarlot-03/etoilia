@@ -3,7 +3,7 @@
    Les photos du cahier ne sont pas mises en ligne : on les ajoute sur la tablette (Parents → Leçons → 📷). */
 window.LECONS = [
 {
-  id: 'G1', v: 2, matiere: 'francais',
+  id: 'G1', v: 3, matiere: 'francais',
   titre: 'G1 – Les types de phrases',
   fiche: [
     'Une phrase est une suite de mots bien rangés qui a un sens. Elle commence par une majuscule et se termine par un point.',
@@ -26,11 +26,11 @@ window.LECONS = [
     { q: 'Pose la question de 2 façons : « Il aime l’école. »', r: 'Est-ce qu’il aime l’école ? / Aime-t-il l’école ?' }
   ],
   quiz: [
-    { q: 'Quel est le type de cette phrase : « Le cheval est un herbivore. »', choix: ['Déclarative', 'Interrogative', 'Impérative'], r: 'Déclarative',
+    { ecrit: true, q: 'Quel est le type de cette phrase : « Le cheval est un herbivore. »', choix: ['Déclarative', 'Interrogative', 'Impérative'], r: 'Déclarative',
       indices: ['Est-ce qu’on pose une question ? Est-ce qu’on donne un ordre ?', 'Regarde le signe à la fin de la phrase et demande-toi si elle dit simplement quelque chose.'] },
     { q: 'Quel est le type de cette phrase : « Est-ce que la femelle du cheval s’appelle la jument ? »', choix: ['Déclarative', 'Interrogative', 'Impérative'], r: 'Interrogative',
       indices: ['Regarde bien le signe à la fin de la phrase.', 'Par quels mots commence la phrase ? On les utilise souvent pour…'] },
-    { q: 'Quel est le type de cette phrase : « Ne lancez pas le cheval au galop si vous avez peur. »', choix: ['Déclarative', 'Interrogative', 'Impérative'], r: 'Impérative',
+    { ecrit: true, q: 'Quel est le type de cette phrase : « Ne lancez pas le cheval au galop si vous avez peur. »', choix: ['Déclarative', 'Interrogative', 'Impérative'], r: 'Impérative',
       indices: ['Qui fait l’action ? Y a-t-il « je », « tu », « vous »… devant le verbe « lancez » ?', 'Est-ce qu’on raconte quelque chose, ou est-ce qu’on dit à quelqu’un ce qu’il doit faire ?'] },
     { q: 'Quel est le type de cette phrase : « Regardez-le de loin trotter à côté de sa mère. »', choix: ['Déclarative', 'Interrogative', 'Impérative'], r: 'Impérative',
       indices: ['Y a-t-il quelqu’un écrit devant le verbe « Regardez » ?', 'La phrase demande à quelqu’un de faire quelque chose : est-ce une information, une question ou un ordre ?'] },
@@ -40,7 +40,7 @@ window.LECONS = [
       indices: ['Attention : « ne … pas » ne change pas le type de la phrase !', 'Est-ce qu’on dit aux enfants ce qu’ils ont le droit de faire ou pas ?'] },
     { q: 'Quel est le type de cette phrase : « Range tes affaires. »', choix: ['Déclarative', 'Interrogative', 'Impérative'], r: 'Impérative',
       indices: ['Il y a un point à la fin, mais ce n’est pas forcément une phrase déclarative…', 'Qui doit ranger ? Est-ce écrit devant le verbe ?'] },
-    { q: 'Quel est le type de cette phrase : « Où allons-nous ? »', choix: ['Déclarative', 'Interrogative', 'Impérative'], r: 'Interrogative',
+    { ecrit: true, q: 'Quel est le type de cette phrase : « Où allons-nous ? »', choix: ['Déclarative', 'Interrogative', 'Impérative'], r: 'Interrogative',
       indices: ['Regarde le signe à la fin.', 'Le mot « Où » sert souvent à demander un lieu.'] },
     { q: 'Quel est le type de cette phrase : « Ma grand-mère prépare une tarte aux pommes. »', choix: ['Déclarative', 'Interrogative', 'Impérative'], r: 'Déclarative',
       indices: ['Qui fait l’action ? C’est écrit devant le verbe ?', 'La phrase raconte simplement ce que fait la grand-mère.'] },
@@ -65,7 +65,7 @@ window.LECONS = [
   ]
 },
 {
-  id: 'G2', v: 2, matiere: 'francais',
+  id: 'G2', v: 3, matiere: 'francais',
   titre: 'G2 – Les formes de phrases',
   fiche: [
     'La forme négative sert à dire le contraire de la phrase affirmative. On met des mots de négation autour du verbe : ne … pas. Exemple : Je mange des pâtes. → Je ne mange pas de pâtes.',
@@ -86,17 +86,17 @@ window.LECONS = [
     { q: 'Mets à la forme exclamative : « Ce film est amusant. »', r: 'Comme ce film est amusant !' }
   ],
   quiz: [
-    { q: 'Quelle est la forme négative de : « Je joue dans la cour. »', choix: ['Je ne joue pas dans la cour.', 'Je joue pas dans la cour.', 'Je ne joue dans la cour.'], r: 'Je ne joue pas dans la cour.',
+    { ecrit: true, q: 'Quelle est la forme négative de : « Je joue dans la cour. »', choix: ['Je ne joue pas dans la cour.', 'Je joue pas dans la cour.', 'Je ne joue dans la cour.'], r: 'Je ne joue pas dans la cour.',
       indices: ['À l’écrit, il faut deux mots de négation.', 'Les deux mots de négation entourent le verbe.'] },
     { q: 'Quelle est la forme négative de : « Elle aime les fraises. »', choix: ['Elle n’aime pas les fraises.', 'Elle ne aime pas les fraises.', 'Elle aime pas les fraises.'], r: 'Elle n’aime pas les fraises.',
       indices: ['Regarde la première lettre du verbe « aime ».', 'Devant une voyelle, « ne » perd une lettre et prend une apostrophe.'] },
     { q: 'Quelle est la forme négative de : « Tu habites à Paris. »', choix: ['Tu n’habites pas à Paris.', 'Tu ne habites pas à Paris.', 'Tu habites pas à Paris.'], r: 'Tu n’habites pas à Paris.',
       indices: ['Le verbe « habites » commence par un h muet (on ne l’entend pas).', 'Devant une voyelle ou un h muet, « ne » change d’écriture.'] },
-    { q: 'Quelle est la forme négative de : « Nous regardons la télévision. »', choix: ['Nous ne regardons pas la télévision.', 'Nous regardons ne pas la télévision.', 'Ne nous regardons pas la télévision.'], r: 'Nous ne regardons pas la télévision.',
+    { ecrit: true, q: 'Quelle est la forme négative de : « Nous regardons la télévision. »', choix: ['Nous ne regardons pas la télévision.', 'Nous regardons ne pas la télévision.', 'Ne nous regardons pas la télévision.'], r: 'Nous ne regardons pas la télévision.',
       indices: ['Trouve d’abord le verbe de la phrase.', 'Un mot de négation se place juste avant le verbe, l’autre juste après.'] },
-    { q: 'Quels mots de négation veulent dire « à aucun moment » ?', choix: ['ne … jamais', 'ne … rien', 'ne … plus'], r: 'ne … jamais',
+    { ecrit: true, ok: ['ne jamais', 'jamais'], q: 'Quels mots de négation veulent dire « à aucun moment » ?', choix: ['ne … jamais', 'ne … rien', 'ne … plus'], r: 'ne … jamais',
       indices: ['Pense à la phrase : « Ce bébé ne pleure … ».', 'C’est le contraire de « toujours ».'] },
-    { q: 'Quels mots de négation veulent dire « aucune chose » ?', choix: ['ne … rien', 'ne … jamais', 'ne … plus'], r: 'ne … rien',
+    { ecrit: true, ok: ['ne rien', 'rien'], q: 'Quels mots de négation veulent dire « aucune chose » ?', choix: ['ne … rien', 'ne … jamais', 'ne … plus'], r: 'ne … rien',
       indices: ['Pense à la phrase : « Tu ne veux … ».', 'C’est le contraire de « quelque chose ».'] },
     { q: 'Quels mots de négation veulent dire « avant oui, mais maintenant non » ?', choix: ['ne … plus', 'ne … rien', 'ne … jamais'], r: 'ne … plus',
       indices: ['Pense à la phrase : « Mon cousin n’habite … ici ».', 'Avant, il habitait ici, mais il est parti.'] },
@@ -121,7 +121,7 @@ window.LECONS = [
   ]
 },
 {
-  id: 'G3', v: 2, matiere: 'francais',
+  id: 'G3', v: 3, matiere: 'francais',
   titre: 'G3 – Les groupes dans la phrase',
   fiche: [
     'Dans une phrase, il y a souvent plusieurs groupes de mots. Exemple : Le petit chat | mange | des croquettes dans la cuisine.',
@@ -142,17 +142,17 @@ window.LECONS = [
     { q: '« Tom joue dans la cour avec son frère. » : quels sont les compléments ?', r: 'dans la cour, avec son frère' }
   ],
   quiz: [
-    { q: 'Dans « Le lapin mange une carotte dans le jardin. », quel est le sujet ?', choix: ['Le lapin', 'mange', 'une carotte', 'dans le jardin'], r: 'Le lapin',
+    { ecrit: true, q: 'Dans « Le lapin mange une carotte dans le jardin. », quel est le sujet ?', choix: ['Le lapin', 'mange', 'une carotte', 'dans le jardin'], r: 'Le lapin',
       indices: ['Pose la question : « Qui est-ce qui mange ? »', 'Le sujet est souvent au début de la phrase, avant le verbe.'] },
-    { q: 'Dans « Le lapin mange une carotte dans le jardin. », quel est le verbe ?', choix: ['mange', 'Le lapin', 'une carotte', 'le jardin'], r: 'mange',
+    { ecrit: true, q: 'Dans « Le lapin mange une carotte dans le jardin. », quel est le verbe ?', choix: ['mange', 'Le lapin', 'une carotte', 'le jardin'], r: 'mange',
       indices: ['Le verbe dit ce que l’on fait.', 'Dis la phrase avec « Hier, … » : quel mot change ?'] },
     { q: 'Dans « Le lapin mange une carotte dans le jardin. », qu’est-ce que « dans le jardin » ?', choix: ['un complément', 'le sujet', 'le verbe'], r: 'un complément',
       indices: ['Ce groupe répond à la question « où ? ».', 'Est-ce qu’il fait l’action ? Est-ce qu’il dit ce que l’on fait ?'] },
     { q: 'Dans « Les élèves écrivent une poésie en classe. », quel est le sujet ?', choix: ['Les élèves', 'écrivent', 'une poésie', 'en classe'], r: 'Les élèves',
       indices: ['Pose la question : « Qui est-ce qui écrit ? »', 'Le sujet fait l’action.'] },
-    { q: 'Dans « Ma sœur joue au ballon avec ses amis. », quel est le verbe ?', choix: ['joue', 'Ma sœur', 'au ballon', 'avec ses amis'], r: 'joue',
+    { ecrit: true, q: 'Dans « Ma sœur joue au ballon avec ses amis. », quel est le verbe ?', choix: ['joue', 'Ma sœur', 'au ballon', 'avec ses amis'], r: 'joue',
       indices: ['Que fait ma sœur ?', 'Dis la phrase avec « Demain, … » : quel mot change ?'] },
-    { q: 'Dans « Le petit garçon regarde un dessin animé ce soir. », quel complément répond à « quand ? »', choix: ['ce soir', 'Le petit garçon', 'regarde', 'un dessin animé'], r: 'ce soir',
+    { ecrit: true, q: 'Dans « Le petit garçon regarde un dessin animé ce soir. », quel complément répond à « quand ? »', choix: ['ce soir', 'Le petit garçon', 'regarde', 'un dessin animé'], r: 'ce soir',
       indices: ['Demande-toi : quand est-ce qu’il regarde ?', 'Cherche un groupe qui parle d’un moment de la journée.'] },
     { q: 'Dans « Le facteur distribue le courrier ce matin. », quel complément répond à « quoi ? »', choix: ['le courrier', 'Le facteur', 'ce matin', 'distribue'], r: 'le courrier',
       indices: ['Le facteur distribue quoi ?', 'Cherche la chose qui est distribuée.'] },
@@ -162,9 +162,9 @@ window.LECONS = [
       indices: ['Demande-toi : avec qui joue-t-elle ?', 'Un des groupes est un lieu, ce n’est pas celui-là.'] },
     { q: 'Dans « Le chien dort dans son panier. », quel est le sujet ?', choix: ['Le chien', 'dort', 'dans son panier'], r: 'Le chien',
       indices: ['Pose la question : « Qui est-ce qui dort ? »', 'Le sujet fait l’action.'] },
-    { q: 'Dans « Nous préparons un gâteau ce matin. », quel est le verbe ?', choix: ['préparons', 'Nous', 'un gâteau', 'ce matin'], r: 'préparons',
+    { ecrit: true, q: 'Dans « Nous préparons un gâteau ce matin. », quel est le verbe ?', choix: ['préparons', 'Nous', 'un gâteau', 'ce matin'], r: 'préparons',
       indices: ['Que faisons-nous ?', 'Change le temps : « Hier, nous… » : quel mot change ?'] },
-    { q: 'Dans « La maîtresse raconte une histoire aux élèves. », quel est le sujet ?', choix: ['La maîtresse', 'raconte', 'une histoire', 'aux élèves'], r: 'La maîtresse',
+    { ecrit: true, q: 'Dans « La maîtresse raconte une histoire aux élèves. », quel est le sujet ?', choix: ['La maîtresse', 'raconte', 'une histoire', 'aux élèves'], r: 'La maîtresse',
       indices: ['Pose la question : « Qui est-ce qui raconte ? »', 'Attention : les élèves écoutent, ils ne racontent pas.'] },
     { q: 'Comment trouve-t-on le verbe d’une phrase ?', choix: ['On change le temps de la phrase.', 'On pose la question « Qui est-ce qui … ? »', 'On prend le premier mot.'], r: 'On change le temps de la phrase.',
       indices: ['Relis ta fiche : la question « Qui est-ce qui … ? » sert à trouver autre chose.', 'Pense à « Hier » et « Demain ».'] },
@@ -179,7 +179,7 @@ window.LECONS = [
   ]
 },
 {
-  id: 'C1', v: 1, matiere: 'francais',
+  id: 'C1', v: 2, matiere: 'francais',
   titre: 'C1 – Le verbe : infinitif et forme conjuguée',
   fiche: [
     'Le verbe est un mot qui change de forme. Quand le verbe change de forme, on dit qu’il se conjugue.',
@@ -216,23 +216,23 @@ window.LECONS = [
       indices: ['Change le temps : « Hier, il fallait … » : « écouter » change-t-il ?', 'Un verbe qui ne change pas est à l’infinitif.'] },
     { q: 'Dans « Les enfants terminent leur travail », le verbe « terminent » est…', choix: ['conjugué', 'à l’infinitif'], r: 'conjugué',
       indices: ['Qui termine ? C’est écrit devant le verbe ?', 'Dis « l’enfant » au lieu de « les enfants » : le verbe change-t-il ?'] },
-    { q: 'Quel est l’infinitif de « ils continuent » ?', choix: ['continuer', 'continuent', 'continu'], r: 'continuer',
+    { ecrit: true, strict: true, q: 'Quel est l’infinitif de « ils continuent » ?', choix: ['continuer', 'continuent', 'continu'], r: 'continuer',
       indices: ['Dis « il faut … » devant le verbe.', 'L’infinitif de ce verbe se termine par -er.'] },
     { q: 'Quel est l’infinitif de « ils aperçoivent » ?', choix: ['apercevoir', 'apercoiver', 'aperçoivre'], r: 'apercevoir',
       indices: ['Ce verbe est irrégulier : son infinitif se termine par -oir.', 'Pense à « recevoir » : ils reçoivent.'] },
-    { q: 'Quel est l’infinitif de « ils décident » ?', choix: ['décider', 'décidre', 'décidir'], r: 'décider',
+    { ecrit: true, strict: true, q: 'Quel est l’infinitif de « ils décident » ?', choix: ['décider', 'décidre', 'décidir'], r: 'décider',
       indices: ['Dis « il faut … » devant le verbe.', 'Enlève la terminaison -ent et ajoute la terminaison la plus fréquente des infinitifs.'] },
-    { q: 'Quel est l’infinitif de « ils repartent » ?', choix: ['repartir', 'reparter', 'repartre'], r: 'repartir',
+    { ecrit: true, strict: true, q: 'Quel est l’infinitif de « ils repartent » ?', choix: ['repartir', 'reparter', 'repartre'], r: 'repartir',
       indices: ['Pense au verbe « partir ».', 'Dis « il faut re… ».'] },
     { q: 'Quel est l’infinitif de « ils admirent » ?', choix: ['admirer', 'admirir', 'admirent'], r: 'admirer',
       indices: ['« admirent » est conjugué : ce n’est pas l’infinitif.', 'Dis « il faut … » devant le verbe.'] },
-    { q: 'Quel est l’infinitif de « tu peux » ?', choix: ['pouvoir', 'peuvoir', 'pouver'], r: 'pouvoir',
+    { ecrit: true, strict: true, q: 'Quel est l’infinitif de « tu peux » ?', choix: ['pouvoir', 'peuvoir', 'pouver'], r: 'pouvoir',
       indices: ['C’est un verbe irrégulier : son infinitif ne ressemble pas beaucoup à « peux ».', 'Son infinitif se termine par -oir, comme « vouloir ».'] },
     { q: 'Quel est l’infinitif de « elle part » ?', choix: ['partir', 'parter', 'partre'], r: 'partir',
       indices: ['Dis « il faut … » devant le verbe.', 'L’infinitif se termine par -ir.'] },
-    { q: 'Quel est l’infinitif de « je comprends » ?', choix: ['comprendre', 'comprender', 'comprendir'], r: 'comprendre',
+    { ecrit: true, strict: true, q: 'Quel est l’infinitif de « je comprends » ?', choix: ['comprendre', 'comprender', 'comprendir'], r: 'comprendre',
       indices: ['Pense au verbe « prendre ».', 'L’infinitif se termine par -re.'] },
-    { q: 'Quel est l’infinitif de « ils réfléchissent » ?', choix: ['réfléchir', 'réfléchisser', 'réfléchissent'], r: 'réfléchir',
+    { ecrit: true, strict: true, q: 'Quel est l’infinitif de « ils réfléchissent » ?', choix: ['réfléchir', 'réfléchisser', 'réfléchissent'], r: 'réfléchir',
       indices: ['Pense à « finir » : ils finissent.', 'L’infinitif se termine par -ir.'] },
     { q: 'Quel est l’infinitif de « nous mangeons » ?', choix: ['manger', 'mangeons', 'mangeer'], r: 'manger',
       indices: ['Dis « il faut … » devant le verbe.', 'Attention : l’infinitif n’a pas de « e » en plus.'] },
@@ -247,7 +247,7 @@ window.LECONS = [
   ]
 },
 {
-  id: 'C2', v: 1, matiere: 'francais',
+  id: 'C2', v: 2, matiere: 'francais',
   titre: 'C2 – Le verbe : radical et terminaison',
   fiche: [
     'Le verbe se compose de deux parties : le radical (au début) qui ne change pas la plupart du temps, et la terminaison (à la fin) qui change. Exemple : Nous descend|ons.',
@@ -270,19 +270,19 @@ window.LECONS = [
     { q: 'Le radical de « tu poses »', r: 'pos' }
   ],
   quiz: [
-    { q: 'Dans « nous passons », quelle est la terminaison ?', choix: ['ons', 'pass', 'sons'], r: 'ons',
+    { ecrit: true, strict: true, ok: ['-ons'], q: 'Dans « nous passons », quelle est la terminaison ?', choix: ['ons', 'pass', 'sons'], r: 'ons',
       indices: ['La terminaison est à la fin du verbe.', 'Compare avec « ils passent » : quelle partie change ?'] },
-    { q: 'Dans « vous rangez », quelle est la terminaison ?', choix: ['ez', 'rang', 'gez'], r: 'ez',
+    { ecrit: true, strict: true, ok: ['-ez'], q: 'Dans « vous rangez », quelle est la terminaison ?', choix: ['ez', 'rang', 'gez'], r: 'ez',
       indices: ['La terminaison est à la fin du verbe.', 'Compare avec « tu ranges » : quelle partie change ?'] },
     { q: 'Dans « tu classes », quelle est la terminaison ?', choix: ['es', 'class', 'ses'], r: 'es',
       indices: ['La terminaison est la partie qui change.', 'Compare avec « nous classons ».'] },
     { q: 'Dans « il classait », quelle est la terminaison ?', choix: ['ait', 'class', 'sait'], r: 'ait',
       indices: ['Le radical de « classer », c’est « class ».', 'Ce qui reste après le radical, c’est la terminaison.'] },
-    { q: 'Dans « Il cultive le carré potager », quel est le radical ?', choix: ['cultiv', 'cultive', 've'], r: 'cultiv',
+    { ecrit: true, strict: true, q: 'Dans « Il cultive le carré potager », quel est le radical ?', choix: ['cultiv', 'cultive', 've'], r: 'cultiv',
       indices: ['Le radical est le début du verbe, la partie qui ne change pas.', 'Compare avec « ils cultivent » : quelle partie reste pareille ?'] },
     { q: 'Dans « Nous arrivons en retard », quel est le radical ?', choix: ['arriv', 'arrivons', 'ons'], r: 'arriv',
       indices: ['Enlève la terminaison du verbe.', 'Pense à l’infinitif « arriver » et enlève -er.'] },
-    { q: 'Dans « Elle cherche un livre », quel est le radical ?', choix: ['cherch', 'cherche', 'che'], r: 'cherch',
+    { ecrit: true, strict: true, q: 'Dans « Elle cherche un livre », quel est le radical ?', choix: ['cherch', 'cherche', 'che'], r: 'cherch',
       indices: ['Compare avec « tu cherches » et « nous cherchons ».', 'Le radical, c’est la partie qui reste toujours pareille.'] },
     { q: 'Dans « Vous lancez le ballon », quel est le radical ?', choix: ['lanc', 'lancez', 'ez'], r: 'lanc',
       indices: ['Pense à l’infinitif « lancer ».', 'Enlève -er à l’infinitif.'] },
@@ -292,7 +292,7 @@ window.LECONS = [
       indices: ['tu réponds, nous répondons, ils répondent : qu’est-ce qui change ?', 'Regarde la fin des verbes.'] },
     { q: 'Lequel de ces verbes a un radical qui change ?', choix: ['aller', 'jouer', 'chanter'], r: 'aller',
       indices: ['Conjugue chaque verbe avec « je » et avec « nous ».', 'Pour lequel le début du verbe n’est pas toujours le même ?'] },
-    { q: 'Quel est l’infinitif de : donnons, donneront, donnes ?', choix: ['donner', 'dompter', 'douter'], r: 'donner',
+    { ecrit: true, strict: true, q: 'Quel est l’infinitif de : donnons, donneront, donnes ?', choix: ['donner', 'dompter', 'douter'], r: 'donner',
       indices: ['Cherche le radical commun à ces trois verbes.', 'Ajoute -er au radical.'] },
     { q: 'Quel est l’infinitif de : domptais, dompteront, domptes ?', choix: ['dompter', 'donner', 'douter'], r: 'dompter',
       indices: ['Regarde bien toutes les lettres du radical.', 'Il y a un « p » dans ce radical.'] },
@@ -307,7 +307,7 @@ window.LECONS = [
   ]
 },
 {
-  id: 'C3', v: 1, matiere: 'francais',
+  id: 'C3', v: 2, matiere: 'francais',
   titre: 'C3 – Le présent : être, avoir et les verbes en -er',
   fiche: [
     'Les verbes être et avoir sont irréguliers : il faut les connaître par cœur.',
@@ -332,21 +332,21 @@ window.LECONS = [
     { q: 'Quel verbe en -er est irrégulier ?', r: 'aller (je vais, nous allons…)' }
   ],
   quiz: [
-    { q: 'Tu ___ du courage. (avoir)', choix: ['as', 'a', 'es'], r: 'as',
+    { ecrit: true, strict: true, q: 'Tu ___ du courage. (avoir)', choix: ['as', 'a', 'es'], r: 'as',
       indices: ['Avec « tu », le verbe se termine presque toujours par -s.', 'Récite avoir dans ta tête : j’ai, tu…'] },
     { q: 'Ils ___ du mal. (avoir)', choix: ['ont', 'sont', 'avons'], r: 'ont',
       indices: ['Attention : « sont », c’est le verbe être.', 'Récite avoir jusqu’à « ils ».'] },
-    { q: 'Nous ___ beaucoup de place. (avoir)', choix: ['avons', 'avez', 'sommes'], r: 'avons',
+    { ecrit: true, strict: true, q: 'Nous ___ beaucoup de place. (avoir)', choix: ['avons', 'avez', 'sommes'], r: 'avons',
       indices: ['Avec « nous », le verbe se termine presque toujours par -ons.', 'Attention : « sommes », c’est le verbe être.'] },
     { q: 'Vous ___ une belle maison. (avoir)', choix: ['avez', 'êtes', 'avons'], r: 'avez',
       indices: ['Avec « vous », le verbe avoir se termine par -ez.', 'Attention : « êtes », c’est le verbe être.'] },
-    { q: 'Vous ___ en vacances. (être)', choix: ['êtes', 'étez', 'avez'], r: 'êtes',
+    { ecrit: true, strict: true, q: 'Vous ___ en vacances. (être)', choix: ['êtes', 'étez', 'avez'], r: 'êtes',
       indices: ['« être » est irrégulier : avec « vous », il n’a pas la terminaison -ez !', 'Récite être dans ta tête : nous sommes, vous…'] },
-    { q: 'Nous ___ les premiers. (être)', choix: ['sommes', 'sont', 'avons'], r: 'sommes',
+    { ecrit: true, strict: true, q: 'Nous ___ les premiers. (être)', choix: ['sommes', 'sont', 'avons'], r: 'sommes',
       indices: ['C’est le verbe être, pas le verbe avoir.', 'Récite être jusqu’à « nous ».'] },
     { q: 'Elles ___ ouvertes. (être)', choix: ['sont', 'ont', 'est'], r: 'sont',
       indices: ['« elles », c’est plusieurs : le verbe est au pluriel.', 'Attention : « ont », c’est le verbe avoir.'] },
-    { q: 'Je ___ à la plage. (être)', choix: ['suis', 'es', 'ai'], r: 'suis',
+    { ecrit: true, strict: true, q: 'Je ___ à la plage. (être)', choix: ['suis', 'es', 'ai'], r: 'suis',
       indices: ['C’est le verbe être, avec « je ».', 'Attention : « ai », c’est le verbe avoir.'] },
     { q: 'Tu ___ sans nouvelles de lui. (être)', choix: ['es', 'est', 'et'], r: 'es',
       indices: ['Avec « tu », le verbe se termine par -s.', '« est » sans s va avec « il » ou « elle ».'] },
@@ -358,17 +358,17 @@ window.LECONS = [
       indices: ['Avec « il », un verbe en -er se termine par -e.', 'Le -s, c’est pour « tu ».'] },
     { q: 'Elles ___ dans la vitrine. (s’admirer)', choix: ['s’admirent', 's’admire', 's’admirons'], r: 's’admirent',
       indices: ['« elles », c’est plusieurs personnes.', 'Avec « ils » ou « elles », un verbe en -er se termine par -ent.'] },
-    { q: 'Nous ___ des chapeaux. (chercher)', choix: ['cherchons', 'cherchez', 'cherchent'], r: 'cherchons',
+    { ecrit: true, strict: true, q: 'Nous ___ des chapeaux. (chercher)', choix: ['cherchons', 'cherchez', 'cherchent'], r: 'cherchons',
       indices: ['Avec « nous », le verbe se termine par -ons.', 'La terminaison -ez, c’est pour « vous ».'] },
     { q: 'J’___ vous avoir trompé. (avouer)', choix: ['avoue', 'avoues', 'avouer'], r: 'avoue',
       indices: ['Avec « je », un verbe en -er se termine par -e.', 'Un verbe conjugué ne garde pas le -r de l’infinitif.'] },
-    { q: 'Tu ___ le vendeur. (remercier)', choix: ['remercies', 'remercie', 'remercient'], r: 'remercies',
+    { ecrit: true, strict: true, q: 'Tu ___ le vendeur. (remercier)', choix: ['remercies', 'remercie', 'remercient'], r: 'remercies',
       indices: ['Avec « tu », on ajoute -s.', 'Le radical est « remerci ».'] },
     { q: 'Vous ___ sans regarder. (traverser)', choix: ['traversez', 'traverserez', 'traversent'], r: 'traversez',
       indices: ['Avec « vous », la terminaison du présent est -ez.', 'Attention : « traverserez », c’est le futur !'] },
-    { q: 'Tu ___ de la glace. (manger)', choix: ['manges', 'mange', 'mangent'], r: 'manges',
+    { ecrit: true, strict: true, q: 'Tu ___ de la glace. (manger)', choix: ['manges', 'mange', 'mangent'], r: 'manges',
       indices: ['Avec « tu », le verbe se termine presque toujours par -s.', 'Le radical est « mang ».'] },
-    { q: 'Elles ___ dehors. (jouer)', choix: ['jouent', 'joues', 'jouont'], r: 'jouent',
+    { ecrit: true, strict: true, q: 'Elles ___ dehors. (jouer)', choix: ['jouent', 'joues', 'jouont'], r: 'jouent',
       indices: ['Avec « elles », un verbe en -er se termine par -ent.', 'Attention : « -ont », c’est pour « ils ont » et « ils sont ».'] },
     { q: 'Est-ce bien écrit ? « Tu est le plus drôle ! »', choix: ['Non', 'Oui'], r: 'Non',
       indices: ['Avec « tu », le verbe se termine presque toujours par -s.', 'Récite être : je suis, tu…'] },
@@ -381,7 +381,7 @@ window.LECONS = [
   ]
 },
 {
-  id: 'O1', v: 1, matiere: 'francais',
+  id: 'O1', v: 2, matiere: 'francais',
   titre: 'O1 – Les syllabes, les mots, la phrase',
   fiche: [
     'Un texte est composé de plusieurs phrases. Chaque phrase se termine par un point ( . ! ou ? ).',
@@ -433,9 +433,9 @@ window.LECONS = [
       indices: ['Compte les mots un par un.', 'Le petit mot « se » compte aussi.'] },
     { q: 'Combien de mots y a-t-il dans : « Un escargot a une coquille sur le dos. » ?', r: '8',
       indices: ['Compte les mots un par un, sans oublier les petits mots.', 'Pose ton doigt sous chaque mot en comptant.'] },
-    { q: 'Sépare les mots : « Lechatboitdulait. »', choix: ['Le chat boit du lait.', 'Le chat boitdu lait.', 'Lechat boit du lait.'], r: 'Le chat boit du lait.',
+    { ecrit: true, q: 'Sépare les mots : « Lechatboitdulait. »', choix: ['Le chat boit du lait.', 'Le chat boitdu lait.', 'Lechat boit du lait.'], r: 'Le chat boit du lait.',
       indices: ['Lis la phrase à voix haute, doucement.', 'Chaque petit mot doit être séparé : « Le », « du »…'] },
-    { q: 'Sépare les mots : « Ledauphinestunanimal. »', choix: ['Le dauphin est un animal.', 'Le dauphin estun animal.', 'Le dau phin est un animal.'], r: 'Le dauphin est un animal.',
+    { ecrit: true, q: 'Sépare les mots : « Ledauphinestunanimal. »', choix: ['Le dauphin est un animal.', 'Le dauphin estun animal.', 'Le dau phin est un animal.'], r: 'Le dauphin est un animal.',
       indices: ['Lis la phrase à voix haute, doucement.', 'Attention : on ne coupe pas un mot en deux !'] },
     { q: 'Combien de phrases y a-t-il ? « Le chien court. Le chat dort. »', r: '2',
       indices: ['Compte les points.', 'Un point = une phrase.'] },
@@ -450,7 +450,7 @@ window.LECONS = [
   ]
 },
 {
-  id: 'O2', v: 1, matiere: 'francais',
+  id: 'O2', v: 2, matiere: 'francais',
   titre: 'O2 – Les sons [s] et [z]',
   fiche: [
     'Pour écrire le son [s], on utilise souvent s (au début du mot ou après une consonne : un serpent, une pensée) ou ss (entre deux voyelles : la vaisselle, un poisson).',
@@ -523,11 +523,16 @@ window.LECONS = [
     { q: 'Vrai ou faux : « Entre deux voyelles, la lettre s se prononce [s]. »', choix: ['Vrai', 'Faux'], r: 'Faux',
       indices: ['Pense à « une case » ou « une rose ».', 'Pour faire [s] entre deux voyelles, combien de s faut-il ?'] },
     { q: 'Vrai ou faux : « Le son [s] peut s’écrire avec la lettre t quand elle est suivie d’un i. »', choix: ['Vrai', 'Faux'], r: 'Vrai',
-      indices: ['Pense au mot « opération ».', 'Comment se prononce le t dans « addition » ?'] }
+      indices: ['Pense au mot « opération ».', 'Comment se prononce le t dans « addition » ?'] },
+    { ecrit: true, strict: true, q: 'Écris le mot en entier (s ou ss ?) : Mon petit poi___on est rouge.', r: 'poisson', indices: ['Entre deux voyelles, un seul s chante [z].', 'Ici, on entend [s] : il faut doubler le s.'] },
+    { ecrit: true, strict: true, q: 'Écris le mot en entier (s ou ss ?) : Le chameau traverse le dé___ert.', r: 'désert', indices: ['Ici, on entend [z] comme dans « zèbre ».', 'Entre deux voyelles, un seul s fait [z].'] },
+    { ecrit: true, strict: true, q: 'Écris le mot en entier (s ou ss ?) : Le de___ert au chocolat est délicieux.', r: 'dessert', indices: ['Ici, on entend [s] comme dans « serpent ».', 'Pour faire [s] entre deux voyelles, on double le s.'] },
+    { ecrit: true, strict: true, q: 'Écris le mot en entier (s ou ss ?) : un mou___tique', r: 'moustique', indices: ['Regarde la lettre qui suit : est-ce une voyelle ?', 'Devant une consonne, un seul s suffit.'] },
+    { ecrit: true, strict: true, q: 'Écris le mot en entier (s ou ss ?) : une grai___e qui fait des taches', r: 'graisse', indices: ['On entend [s] entre deux voyelles.', 'Entre deux voyelles, pour faire [s], on double le s.'] }
   ]
 },
 {
-  id: 'M1', v: 1, matiere: 'maths',
+  id: 'M1', v: 2, matiere: 'maths',
   titre: 'M1 – Comprendre les nombres (jusqu’à 1 000)',
   fiche: [
     'Dans un nombre, chaque chiffre a une valeur selon sa place. Dans 245 : 2 est le chiffre des centaines, 4 celui des dizaines, 5 celui des unités.',
@@ -563,24 +568,24 @@ window.LECONS = [
       indices: ['Le 4 de 245 est le chiffre des dizaines : il vaut combien ?', 'Additionne les morceaux : tu dois retrouver 245.'] },
     { q: 'Quelle est la bonne décomposition de 670 ?', choix: ['6 × 100 + 7 × 10', '6 × 10 + 7 × 1', '6 × 100 + 7 × 1'], r: '6 × 100 + 7 × 10',
       indices: ['Dans 670, le 6 est le chiffre des centaines.', 'Le 7 est le chiffre des dizaines.'] },
-    { q: 'Comment écrit-on 180 en lettres ?', choix: ['cent-quatre-vingts', 'cents-quatre-vingt', 'cent quatre vingt'], r: 'cent-quatre-vingts',
+    { ecrit: true, strict: true, q: 'Comment écrit-on 180 en lettres ?', choix: ['cent-quatre-vingts', 'cents-quatre-vingt', 'cent quatre vingt'], r: 'cent-quatre-vingts',
       indices: ['On met un tiret entre chaque mot.', '« vingt » prend un -s quand il n’y a rien après.'] },
-    { q: 'Comment écrit-on 200 en lettres ?', choix: ['deux-cents', 'deux-cent', 'deux cent'], r: 'deux-cents',
+    { ecrit: true, strict: true, q: 'Comment écrit-on 200 en lettres ?', choix: ['deux-cents', 'deux-cent', 'deux cent'], r: 'deux-cents',
       indices: ['Il y a un nombre devant « cent » et rien après.', 'Dans ce cas, « cent » prend un -s.'] },
     { q: 'Comment écrit-on 205 en lettres ?', choix: ['deux-cent-cinq', 'deux-cents-cinq', 'deux cent cinq'], r: 'deux-cent-cinq',
       indices: ['Y a-t-il quelque chose après « cent » ?', 'Quand il y a un nombre après, « cent » ne prend pas de -s.'] },
-    { q: 'Comment écrit-on 3 000 en lettres ?', choix: ['trois-mille', 'trois-milles', 'trois mille'], r: 'trois-mille',
+    { ecrit: true, strict: true, q: 'Comment écrit-on 3 000 en lettres ?', choix: ['trois-mille', 'trois-milles', 'trois mille'], r: 'trois-mille',
       indices: ['Relis la règle sur « mille ».', '« mille » ne prend jamais de -s.'] },
-    { q: 'Comment écrit-on 80 en lettres ?', choix: ['quatre-vingts', 'quatre-vingt', 'quatre vingts'], r: 'quatre-vingts',
+    { ecrit: true, strict: true, q: 'Comment écrit-on 80 en lettres ?', choix: ['quatre-vingts', 'quatre-vingt', 'quatre vingts'], r: 'quatre-vingts',
       indices: ['Il y a un nombre devant « vingt » et rien après.', 'Et n’oublie pas les tirets.'] },
-    { q: 'Comment écrit-on 85 en lettres ?', choix: ['quatre-vingt-cinq', 'quatre-vingts-cinq', 'quatre vingt cinq'], r: 'quatre-vingt-cinq',
+    { ecrit: true, strict: true, q: 'Comment écrit-on 85 en lettres ?', choix: ['quatre-vingt-cinq', 'quatre-vingts-cinq', 'quatre vingt cinq'], r: 'quatre-vingt-cinq',
       indices: ['Y a-t-il un nombre après « vingt » ?', 'Quand il y a un nombre après, « vingt » ne prend pas de -s.'] },
     { q: 'Quel nombre s’écrit « sept-cent-douze » ?', r: '712', indices: ['« sept-cent » donne le chiffre des centaines.', 'Douze, c’est 1 dizaine et 2 unités.'] },
     { q: 'Quel nombre s’écrit « quatre-cent-soixante » ?', r: '460', indices: ['« quatre-cent » donne le chiffre des centaines.', 'Soixante, c’est 6 dizaines.'] }
   ]
 },
 {
-  id: 'M2', v: 1, matiere: 'maths',
+  id: 'M2', v: 2, matiere: 'maths',
   titre: 'M2 – Les nombres jusqu’à 10 000',
   fiche: [
     'Après les centaines viennent les milliers. Dans 1 259 : 1 millier, 2 centaines, 5 dizaines, 9 unités.',
@@ -617,14 +622,14 @@ window.LECONS = [
       indices: ['Dans 4 302, le 3 est le chiffre des centaines.', 'Le 0 veut dire qu’il n’y a pas de dizaines.'] },
     { q: 'Quelle écriture est correcte ?', choix: ['3 475', '34 75', '347 5'], r: '3 475',
       indices: ['On laisse un espace après le chiffre des milliers.', 'Dans un nombre à 4 chiffres, l’espace est après le premier chiffre.'] },
-    { q: 'Comment écrit-on 6 000 en lettres ?', choix: ['six-mille', 'six-milles', 'six mile'], r: 'six-mille',
+    { ecrit: true, strict: true, q: 'Comment écrit-on 6 000 en lettres ?', choix: ['six-mille', 'six-milles', 'six mile'], r: 'six-mille',
       indices: ['« mille » ne prend jamais de -s.', 'Et on met un tiret entre les mots.'] },
     { q: 'Quel nombre s’écrit « deux-mille-quatre-cent-dix » ?', r: '2410', indices: ['« deux-mille » donne le chiffre des milliers.', 'Quatre-cent → 4 centaines. Dix → 1 dizaine.'] },
     { q: 'Avec 10 centaines, combien de milliers fais-tu ?', r: '1', indices: ['Relis la règle d’échange.', '10 centaines = 1 000.'] }
   ]
 },
 {
-  id: 'M3', v: 1, matiere: 'maths',
+  id: 'M3', v: 2, matiere: 'maths',
   titre: 'M3 – Les fractions',
   fiche: [
     'Quand on partage une unité en parts égales, chaque part représente une fraction de l’unité.',
@@ -656,17 +661,17 @@ window.LECONS = [
       indices: ['La tablette est partagée en 10 carrés.', 'J’en ai mangé 7 : c’est le numérateur.'] },
     { q: 'Un ruban est coupé en 4 morceaux égaux. J’en garde 3. Il me reste ?', choix: ['3/4', '1/4', '4/3'], r: '3/4',
       indices: ['Le ruban est partagé en 4 parts.', 'Je garde 3 parts.'] },
-    { q: 'Comment se lit 1/2 ?', choix: ['un demi', 'un deuxième', 'deux uns'], r: 'un demi',
+    { ecrit: true, q: 'Comment se lit 1/2 ?', choix: ['un demi', 'un deuxième', 'deux uns'], r: 'un demi',
       indices: ['C’est une fraction très spéciale, qu’on utilise souvent.', 'Une moitié, c’est aussi un…'] },
-    { q: 'Comment se lit 1/3 ?', choix: ['un tiers', 'un troisième', 'un trois'], r: 'un tiers',
+    { ecrit: true, q: 'Comment se lit 1/3 ?', choix: ['un tiers', 'un troisième', 'un trois'], r: 'un tiers',
       indices: ['Pour 2, 3 et 4, on n’ajoute pas -ième.', '1/4 = un quart, 1/3 = un…'] },
     { q: 'Comment se lit 2/4 ?', choix: ['deux quarts', 'deux quatrièmes', 'quatre demis'], r: 'deux quarts',
       indices: ['1/4 se lit « un quart ».', 'Ici on prend 2 parts : deux…'] },
-    { q: 'Comment se lit 1/6 ?', choix: ['un sixième', 'un six', 'six uns'], r: 'un sixième',
+    { ecrit: true, q: 'Comment se lit 1/6 ?', choix: ['un sixième', 'un six', 'six uns'], r: 'un sixième',
       indices: ['Le dénominateur est plus grand que 4 : on ajoute -ième.', 'On lit d’abord le numérateur, puis le dénominateur.'] },
-    { q: 'Comment se lit 3/7 ?', choix: ['trois septièmes', 'sept tiers', 'trois sept'], r: 'trois septièmes',
+    { ecrit: true, q: 'Comment se lit 3/7 ?', choix: ['trois septièmes', 'sept tiers', 'trois sept'], r: 'trois septièmes',
       indices: ['On lit d’abord le numérateur (en haut).', 'Le dénominateur 7 devient « septièmes ».'] },
-    { q: 'Comment écrit-on « sept dixièmes » ?', choix: ['7/10', '10/7', '7/100'], r: '7/10',
+    { ecrit: true, q: 'Comment écrit-on « sept dixièmes » ?', choix: ['7/10', '10/7', '7/100'], r: '7/10',
       indices: ['« sept » est le numérateur : il va en haut.', '« dixièmes » : l’unité est partagée en 10.'] },
     { q: 'Combien y a-t-il de huitièmes dans une unité ?', r: '8', indices: ['L’unité est partagée en 8 parts égales.', 'Si je prends toutes les parts, combien en ai-je ?'] },
     { q: 'Combien y a-t-il de quarts dans une unité ?', r: '4', indices: ['Un quart, c’est une part sur 4.', 'Combien de parts pour avoir toute l’unité ?'] },
@@ -685,7 +690,7 @@ window.LECONS = [
   ]
 },
 {
-  id: 'M4', v: 1, matiere: 'maths',
+  id: 'M4', v: 2, matiere: 'maths',
   titre: 'M4 – Comparer, ordonner les nombres',
   fiche: [
     'Le signe > se lit « supérieur à » (plus grand que) : 3 460 > 2 975.',
@@ -731,9 +736,9 @@ window.LECONS = [
       indices: ['Décroissant : du plus grand au plus petit.', 'Le premier nombre doit être le plus grand.'] },
     { q: 'Que veut dire « ordre croissant » ?', choix: ['du plus petit au plus grand', 'du plus grand au plus petit', 'au hasard'], r: 'du plus petit au plus grand',
       indices: ['« croissant » ressemble à « croître », c’est-à-dire grandir.', 'Les nombres grandissent au fur et à mesure.'] },
-    { q: 'Comment se lit le signe < ?', choix: ['inférieur à', 'supérieur à', 'égal à'], r: 'inférieur à',
+    { ecrit: true, ok: ['inferieur a', 'inférieur'], q: 'Comment se lit le signe < ?', choix: ['inférieur à', 'supérieur à', 'égal à'], r: 'inférieur à',
       indices: ['La pointe montre le plus petit nombre.', 'Dans 2 < 5, le premier nombre est plus petit.'] },
-    { q: 'Comment se lit le signe > ?', choix: ['supérieur à', 'inférieur à', 'égal à'], r: 'supérieur à',
+    { ecrit: true, ok: ['superieur a', 'supérieur'], q: 'Comment se lit le signe > ?', choix: ['supérieur à', 'inférieur à', 'égal à'], r: 'supérieur à',
       indices: ['La bouche ouverte est tournée vers le plus grand nombre.', 'Dans 5 > 2, le premier nombre est plus grand.'] },
     { q: 'Range dans l’ordre croissant : 4 500 ; 4 050 ; 4 005. Quel nombre vient en premier ?', r: '4005',
       indices: ['Croissant : on commence par le plus petit.', 'Compare les centaines, puis les dizaines.'] },
@@ -742,7 +747,7 @@ window.LECONS = [
   ]
 },
 {
-  id: 'M5', v: 1, matiere: 'maths',
+  id: 'M5', v: 2, matiere: 'maths',
   titre: 'M5 – Multiplier et diviser',
   fiche: [
     'Le produit est le résultat d’une multiplication : 3 × 25 = 75, le produit de 3 et de 25 est 75.',
@@ -767,9 +772,9 @@ window.LECONS = [
     { q: 'Trouve 3 façons d’écrire 60 avec ×', r: '6 × 10, 2 × 30, 3 × 20 (ou 4 × 15, 5 × 12)' }
   ],
   quiz: [
-    { q: 'Dans 3 × 25 = 75, comment s’appelle 75 ?', choix: ['le produit', 'un facteur', 'le multiple de 2'], r: 'le produit',
+    { ecrit: true, ok: ['produit'], q: 'Dans 3 × 25 = 75, comment s’appelle 75 ?', choix: ['le produit', 'un facteur', 'le multiple de 2'], r: 'le produit',
       indices: ['C’est le résultat de la multiplication.', 'Relis la première phrase de ta fiche.'] },
-    { q: 'Dans 6 × 7 = 42, comment s’appellent 6 et 7 ?', choix: ['les facteurs', 'les produits', 'les quotients'], r: 'les facteurs',
+    { ecrit: true, ok: ['facteurs'], q: 'Dans 6 × 7 = 42, comment s’appellent 6 et 7 ?', choix: ['les facteurs', 'les produits', 'les quotients'], r: 'les facteurs',
       indices: ['Ce sont les nombres qu’on multiplie.', 'Le résultat s’appelle le produit.'] },
     { q: 'Quel est le produit de 4 et de 8 ?', r: '32', indices: ['Le produit, c’est le résultat de 4 × 8.', 'Récite la table de 4 ou de 8.'] },
     { q: 'Quel est le produit de 3 et de 25 ?', r: '75', indices: ['Calcule 25 + 25 + 25.', '2 × 25 = 50, ajoute encore 25.'] },
