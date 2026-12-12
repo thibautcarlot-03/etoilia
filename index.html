@@ -245,8 +245,8 @@ label.lbl{display:block;font-weight:800;margin:12px 0 6px}
 <body>
 <div id="app"></div>
 <div id="toast"></div>
-<script src="lecons/lecons.js?v=2026-12-13u"></script>
-<script src="exercices.js?v=2026-12-13u"></script>
+<script src="lecons/lecons.js?v=2026-12-13v"></script>
+<script src="exercices.js?v=2026-12-13v"></script>
 <script>
 'use strict';
 /* =============== Utilitaires =============== */
@@ -281,7 +281,7 @@ function dec(n){const s=String(n),p=[];for(let i=0;i<s.length;i++){const d=+s[i]
 /* =============== Sauvegarde (uniquement sur la tablette) =============== */
 const KEY='etoilia-v1';
 /* Mise à jour automatique : si une nouvelle version est en ligne, on recharge (sauf en plein exercice) */
-const APP_V='2026-12-13u';
+const APP_V='2026-12-13v';
 function checkUpdate(){if(location.protocol==='file:')return;fetch('index.html?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const APP_V='([^']+)'/.exec(t);
   if(m&&m[1]!==APP_V&&!['quiz','flash'].includes(VIEW.name)&&sessionStorage.getItem('etoilia-upd')!==m[1]){sessionStorage.setItem('etoilia-upd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setTimeout(checkUpdate,4000);
@@ -974,11 +974,11 @@ const SHOP=[
  {id:'t_bonbon',cat:'treat',ic:'🍬',n:'Bonbon arc-en-ciel',p:20},{id:'t_biscuit',cat:'treat',ic:'🍪',n:'Biscuit étoilé',p:20},
  {id:'j_balle',cat:'toy',ic:'⚽',n:'Balle',p:40},{id:'j_bulles',cat:'toy',ic:'🫧',n:'Bulles',p:40},{id:'j_ruban',cat:'toy',ic:'🎀',n:'Ruban',p:45},
  {id:'j_doudou',cat:'toy',ic:'🧸',n:'Doudou',p:50},{id:'j_cerf',cat:'toy',ic:'🪁',n:'Cerf-volant',p:60},
- {id:'d_fleurs',cat:'deco',ic:'🌷',n:'Massif de fleurs',p:80},{id:'d_champi',cat:'deco',ic:'🍄',n:'Champignons',p:80},{id:'d_arbre',cat:'deco',ic:'🌳',n:'Grand arbre',p:90},
- {id:'d_lanterne',cat:'deco',ic:'🏮',n:'Lanterne',p:100},{id:'d_papillons',cat:'deco',ic:'🦋',n:'Papillons',p:120},{id:'d_fontaine',cat:'deco',ic:'⛲',n:'Fontaine',p:150},
- {id:'d_arc',cat:'deco',ic:'🌈',n:'Arc-en-ciel',p:150},
  {id:'l_montagne',cat:'place',ic:'🏔️',n:'La montagne',p:200},{id:'l_ciel',cat:'place',ic:'☁️',n:'Au-dessus des nuages',p:200},{id:'l_lac',cat:'place',ic:'🌙',n:'Le lac étoilé',p:200}];
-const DECO_POS={d_fleurs:[3,82],d_champi:[90,84],d_arbre:[1,34],d_lanterne:[88,28],d_papillons:[66,10],d_fontaine:[78,52],d_arc:[16,2]};
+/* Les anciennes décorations (emoji) ont été retirées de la boutique : celles déjà achetées sont remboursées une fois */
+const OLD_DECO={d_fleurs:80,d_champi:80,d_arbre:90,d_lanterne:100,d_papillons:120,d_fontaine:150,d_arc:150};
+(function refundDeco(){const had=S.play.own.filter(id=>id in OLD_DECO);if(!had.length)return;const n=had.reduce((a,id)=>a+OLD_DECO[id],0);
+  S.play.own=S.play.own.filter(id=>!(id in OLD_DECO));S.play.peps+=n;save();setTimeout(()=>toast(`🪙 Les décorations ont quitté la boutique : tu récupères tes ${n} pépites !`),2500)})();
 const PLACES=[{id:'prairie',ic:'🌼',n:'La prairie fleurie',free:1},{id:'foret',ic:'🌲',n:'La forêt enchantée',free:1},{id:'plage',ic:'🏖️',n:'La plage',free:1},
  {id:'montagne',ic:'🏔️',n:'La montagne'},{id:'ciel',ic:'☁️',n:'Au-dessus des nuages'},{id:'lac',ic:'🌙',n:'Le lac étoilé'}];
 /* Décors : img/sanctuaire/<nom>.png si l'image existe, sinon un fond dessiné */
@@ -1053,8 +1053,7 @@ function fxBurst(e,n){const[cx,cy]=petCenter();for(let k=0;k<n;k++)setTimeout(()
 function rSanct(){if(!S.sanctuary.length)return go('home');const miss=S.sanctuary.filter(x=>!((x.c+':'+LAST) in IMG));if(miss.length)Promise.all(miss.map(x=>loadStage(LAST,x.c))).then(()=>{if(VIEW.name==='sanct')rSanct()});const w=wishOf(),on=S.play.sec>0,n=S.sanctuary.length,wd=Math.min(30,88/n);
   const animals=S.sanctuary.map((x,i)=>`<div class="anim" style="left:${(100-n*wd)/(n+1)*(i+1)+i*wd}%;width:${wd}%" onclick="openHab(${i})"><div class="mascot">${mascotSVG(LAST,S.palette,on?'':'dodo',x.c)}</div>
     <div class="aname">${esc(x.name)}${w&&w.i===i&&!w.done?' 💭':''}</div></div>`).join('');
-  const deco=S.play.own.filter(id=>DECO_POS[id]).map(id=>`<span class="deco" style="left:${DECO_POS[id][0]}%;top:${DECO_POS[id][1]}%">${SHOP.find(s=>s.id===id).ic}</span>`).join('');
-  $app.innerHTML=hud(backBtn())+`<div ${sceneAttr('sanctuaire')}>${fallback('sanctuaire')}${deco}${animals}</div>
+  $app.innerHTML=hud(backBtn())+`<div ${sceneAttr('sanctuaire')}>${fallback('sanctuaire')}${animals}</div>
    ${w?`<div class="wish ${w.done?'done':''}">💭 <b>Envie du jour :</b> ${esc(S.sanctuary[w.i].name)} ${w.t}${w.done?' ✅':''}</div>`:''}
    ${on?'<p class="center" style="font-size:19px">Touche un animal pour t’en occuper !</p>':`<div class="fb help center">😴 Tes animaux font la sieste. Réussis une session à plus de 80 % pour gagner ${CFG().per} minutes de sanctuaire !</div>`}
    <div class="actions"><button class="btn pink" onclick="go('shop')">🛍️ La boutique</button></div>`}
@@ -1151,7 +1150,7 @@ function endGame(){const g=GAME;stopGame();if(!g)return;const x=S.sanctuary[g.i]
 
 /* ---- Boutique ---- */
 let SHOPTAB='treat';
-function rShop(){const tabs=[['treat','🍬 Friandises'],['toy','⚽ Jouets'],['deco','🌸 Décor'],['place','🗺️ Lieux']];
+function rShop(){const tabs=[['treat','🍬 Friandises'],['toy','⚽ Jouets'],['place','🗺️ Lieux']];
   $app.innerHTML=hud(backBtn('sanct'))+`<h1 style="margin:4px 0">🛍️ La boutique</h1><p class="small" style="font-size:16px">Chaque étoile gagnée en travaillant te donne 1 pépite 🪙.</p>
   <div class="tabs">${tabs.map(([k,l])=>`<button class="tab ${SHOPTAB===k?'on':''}" onclick="SHOPTAB='${k}';rShop()">${l}</button>`).join('')}</div>
   <div class="shopgrid">${SHOP.filter(s=>s.cat===SHOPTAB).map(s=>{const owned=s.cat!=='treat'&&S.play.own.includes(s.id),cnt=S.play.inv[s.id]||0,can=S.play.peps>=s.p;
