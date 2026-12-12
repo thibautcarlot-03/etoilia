@@ -548,8 +548,9 @@ function makeQuestions(tp,key){const N=tp.n||N_Q;if(tp.bank)return(key?pickFresh
   const out=[],seen=new Set();let guard=0;while(out.length<N&&guard++<200){const q=tp.gen();if(!seen.has(q.html+q.speak)){seen.add(q.html+q.speak);out.push(q)}}return out}
 
 /* =============== Cartes mémoire (répétition espacée) =============== */
-const DECKS=[{id:'tables',label:'Tables de multiplication',ic:'✖️'},{id:'conj',label:'Être, avoir, aller, faire',ic:'📝'},{id:'sci',label:'Sciences',ic:'🔬'},{id:'perso',label:'Mes leçons',ic:'📒'}];
+const DECKS=[{id:'add',label:'Tables d’addition',ic:'➕'},{id:'tables',label:'Tables de multiplication',ic:'✖️'},{id:'conj',label:'Être, avoir, aller, faire',ic:'📝'},{id:'sci',label:'Sciences',ic:'🔬'},{id:'perso',label:'Mes leçons',ic:'📒'}];
 const BUILTIN=(()=>{const c=[];
+  for(let t=1;t<=9;t++)for(let n=1;n<=10;n++)c.push({id:`a${t}p${n}`,deck:'add',front:`${n} + ${t}`,back:String(n+t)});
   for(let t=2;t<=9;t++)for(let n=1;n<=10;n++)c.push({id:`t${t}x${n}`,deck:'tables',front:`${t} × ${n}`,back:String(t*n)});
   const pr=['je','tu','il','nous','vous','ils'];
   ['être','avoir','aller','faire'].forEach(v=>VERBS[v].forEach((f,i)=>c.push({id:`c-${v}-${i}`,deck:'conj',front:`${v} — ${pr[i]}`,back:(i===0&&/^[aeiou]/.test(f)?'j’':pr[i]+' ')+f})));
