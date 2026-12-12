@@ -208,8 +208,8 @@ label.lbl{display:block;font-weight:800;margin:12px 0 6px}
 <body>
 <div id="app"></div>
 <div id="toast"></div>
-<script src="lecons/lecons.js?v=2026-12-13e"></script>
-<script src="exercices.js?v=2026-12-13e"></script>
+<script src="lecons/lecons.js?v=2026-12-13f"></script>
+<script src="exercices.js?v=2026-12-13f"></script>
 <script>
 'use strict';
 /* =============== Utilitaires =============== */
@@ -244,7 +244,7 @@ function dec(n){const s=String(n),p=[];for(let i=0;i<s.length;i++){const d=+s[i]
 /* =============== Sauvegarde (uniquement sur la tablette) =============== */
 const KEY='etoilia-v1';
 /* Mise à jour automatique : si une nouvelle version est en ligne, on recharge (sauf en plein exercice) */
-const APP_V='2026-12-13e';
+const APP_V='2026-12-13f';
 function checkUpdate(){if(location.protocol==='file:')return;fetch('index.html?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const APP_V='([^']+)'/.exec(t);
   if(m&&m[1]!==APP_V&&!['quiz','flash'].includes(VIEW.name)&&sessionStorage.getItem('etoilia-upd')!==m[1]){sessionStorage.setItem('etoilia-upd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setTimeout(checkUpdate,4000);
@@ -749,7 +749,7 @@ function rHome(){const STAGES=STG(),st=stageOf(S.stars),nx=STAGES[st+1],pct=Math
   const msgs=asleep()?[`Zzz… ${esc(S.name)} fait la sieste. Termine une session pour réveiller ${esc(S.name)} ! 😴`,`Zzz… Zzz… (${esc(S.name)} rêve d’étoiles ✨)`]:st<=1?[`Ton œuf frémit… Gagne des étoiles pour faire éclore ${esc(S.name)} !`,'Il se passe quelque chose dans cet œuf… 🥚✨']
    :[`Coucou ! C’est ${esc(S.name)} ! On révise ensemble ?`,'Chaque étoile me fait grandir ! ⭐','Tu es vraiment douée, tu sais ? 💜','J’ai hâte de voir mes ailes grandir ! 🪽','Une petite session et je brille encore plus ✨'];
   const doneToday=S.streak.last===today();const due=DECKS.reduce((a,d)=>a+deckQueue(d.id).length,0);
-  $app.innerHTML=`<div class="top"><div class="pill">⭐ ${S.stars}</div><div class="pill">🔥 ${S.streak.count} jour${S.streak.count>1?'s':''}</div>${S.sanctuary.length?`<div class="pill">⏳ ${fmtT(S.play.sec)}</div><div class="pill">🪙 ${S.play.peps}</div>`:''}<div class="grow"></div><button class="pill" onclick="go('parent')">🔒 Parents</button></div>
+  $app.innerHTML=`<div class="top"><div class="pill">⭐ ${S.stars}</div><div class="pill">🔥 ${S.streak.count} jour${S.streak.count>1?'s':''}</div>${isTest()?'<div class="pill" style="background:#ffd27a">🧪 Test</div>':''}${S.sanctuary.length?`<div class="pill">⏳ ${fmtT(S.play.sec)}</div><div class="pill">🪙 ${S.play.peps}</div>`:''}<div class="grow"></div><button class="pill" onclick="go('parent')">🔒 Parents</button></div>
   <div class="home"><div class="card mascot-card"><div class="bubble">${pick(msgs)}</div>
    <div class="mascot" onclick="petMascot(this)">${myMascot(asleep()?'dodo':'')}</div>
    <div class="mname">${esc(S.name)}</div><div class="mstage">${STAGES[st].n}</div><div class="bar"><div style="width:${pct}%"></div></div>
@@ -1212,7 +1212,23 @@ function pSanct(){return S.sanctuary.length?`<div class="sect"><h2>🏰 Sanctuai
   <p class="small">Temps disponible : <b>${fmtT(S.play.sec)}</b> · gagné aujourd’hui : ${S.play.day===today()?S.play.today:0} min · pépites : ${S.play.peps} 🪙</p>
   ${[['per','Minutes gagnées par session réussie (plus de 80 %)'],['max','Maximum de minutes gagnées par jour'],['stock','Réserve maximum (minutes non utilisées gardées)']].map(([k,l])=>`<div class="toggle">${l}<input class="field" type="number" min="0" max="120" style="width:90px;font-size:18px;padding:6px 10px" value="${S.playCfg[k]}" onchange="setCfg('${k}',this.value)"></div>`).join('')}
   <div class="actions" style="justify-content:flex-start"><button class="btn light" onclick="gainPlay(5);toast('🎁 5 minutes offertes');rParent()">🎁 Offrir 5 minutes</button><button class="btn light" onclick="S.play.sec=0;save();rParent()">⏹ Vider le sablier</button></div></div>`:''}
-function pSet(){pickVoice();return `<h2>Réglages</h2>${pSanct()}
+/* Mode test : activé appareil par appareil (hors sauvegarde), pour essayer l'appli sans toucher à la progression de Justine */
+const TESTK='etoilia-test',isTest=()=>localStorage.getItem(TESTK)==='1';
+function setTest(on){if(on&&!confirm('Activer le mode test sur cet appareil ?\n\nÀ utiliser seulement sur un appareil de test (votre PC), pas sur la tablette de Justine : les boutons modifient la progression.'))return;
+  on?localStorage.setItem(TESTK,'1'):localStorage.removeItem(TESTK);rParent()}
+function tAct(f){f();save();checkBadges();rParent();toast('🧪 C’est fait')}
+const tStage=d=>{const st=Math.min(LAST,Math.max(0,stageOf(S.stars)+d));S.stars=Math.max(S.stars,th(st))};
+function tAllSanct(){CREATURES.forEach((C,c)=>{if(c!==S.cycle&&!raised(c))S.sanctuary.push({c,name:['Ali','Drago','Lunette','Flamme'][c]||C.nom,date:today()})})}
+function pTest(){const b=(l,f,cl='light')=>`<button class="btn ${cl}" style="padding:8px 14px;font-size:16px" onclick="tAct(()=>{${f}})">${l}</button>`;
+  if(!isTest())return `<div class="sect"><h2>🧪 Mode test</h2><p class="small">Pour essayer l’appli sur un autre appareil (votre PC) sans toucher à la progression de Justine. Les données sont propres à chaque appareil.</p>
+   <button class="btn light" onclick="setTest(true)">Activer le mode test sur cet appareil</button></div>`;
+  return `<div class="sect" style="background:#fff3d6;border-radius:18px;padding:12px 16px"><h2>🧪 Mode test (actif sur cet appareil)</h2>
+   <p class="small">Animal actuel : <b>${esc(S.name)}</b> (${CUR().nom}) · stade ${stageOf(S.stars)+1}/10 « ${STG()[stageOf(S.stars)].n} » · ⭐ ${S.stars} · 🪙 ${S.play.peps} · ⏳ ${fmtT(S.play.sec)}</p>
+   <div class="row" style="flex-wrap:wrap;gap:8px">${b('⭐ +50 étoiles','addStars(50)')}${b('⭐ +200 étoiles','addStars(200)')}${b('⏭ Stade suivant','tStage(1)')}${b('🏁 Dernier stade (œufs)','S.stars=Math.max(S.stars,th(LAST))')}</div>
+   <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:8px">${b('🪙 +100 pépites','S.play.peps+=100')}${b('⏳ Sablier plein (30 min)','S.play.sec=S.playCfg.stock*60')}${b('🏰 Remplir le sanctuaire','tAllSanct()')}${b('🔄 Nouvelle journée','S.play.day=null;S.play.wish=null')}</div>
+   <p class="small" style="margin-top:8px">« Tout effacer » (en bas) permet de repartir de zéro.</p>
+   <button class="btn light" onclick="setTest(false)">Désactiver le mode test</button></div>`}
+function pSet(){pickVoice();return `<h2>Réglages</h2>${pTest()}${pSanct()}
   <div class="toggle">Lire les questions à voix haute automatiquement<button class="btn ${S.autoRead?'green':'light'}" style="padding:8px 16px;font-size:17px" onclick="S.autoRead=!S.autoRead;save();rParent()">${S.autoRead?'Oui':'Non'}</button></div>
   <div class="toggle">Voix<span class="row"><select class="field" style="font-size:16px;padding:8px 10px;width:auto;max-width:330px" onchange="S.voice=this.value||null;save();pickVoice();say('Bonjour, voici ma voix.')"><option value="">Automatique (la meilleure)</option>${frVoices().map(v=>`<option value="${esc(v.voiceURI)}" ${S.voice===v.voiceURI?'selected':''}>${esc(v.name)}${/premium/i.test(v.voiceURI)?' ⭐ premium':/enhanced/i.test(v.voiceURI)?' ⭐ améliorée':''}</option>`).join('')}</select><button class="btn light" style="padding:8px 14px;font-size:16px" onclick="say('Bonjour, voici ma voix.')">▶️ Tester</button></span></div>
   <p class="small"><b>Voix utilisée : ${VOICE?esc(VOICE.name):'voix par défaut de l’iPad'}</b> (${frVoices().length} voix françaises disponibles pour l’appli)</p>
