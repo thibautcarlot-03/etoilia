@@ -138,7 +138,8 @@ h1{font-size:34px;margin:0 0 12px}h2{font-size:26px;margin:0 0 12px}
 .vmodal.out{opacity:0}.vmodal video{width:100%;height:100%;object-fit:contain;background:#1d1636}
 .vskip{position:absolute;right:18px;bottom:22px;font-size:18px;padding:10px 18px;opacity:.9}
 .scene{position:relative;width:100%;aspect-ratio:4/3;max-height:64vh;border-radius:26px;overflow:hidden;box-shadow:0 6px 0 rgba(90,60,140,.12);touch-action:none;user-select:none;-webkit-user-select:none}
-.bgvid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s;pointer-events:none}.bgvid.on{opacity:1}
+.bgvid{position:absolute;inset:0;opacity:0;transition:opacity .6s;pointer-events:none}.bgvid.on{opacity:1}
+.bgvid video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;z-index:1;transition:opacity 1.2s linear}.bgvid video.top{z-index:2}.bgvid video.vis{opacity:1}
 .scene .fallback span{position:absolute;pointer-events:none;line-height:1}.scene.hasimg .fallback{display:none}
 .scene .anim{position:absolute;bottom:4%;text-align:center;cursor:pointer}.scene .anim .mascot img,.scene .anim .mascot svg{max-width:100%}
 .aname{display:inline-block;background:rgba(255,255,255,.88);border-radius:12px;padding:3px 12px;font-weight:800;font-size:18px}
@@ -244,8 +245,8 @@ label.lbl{display:block;font-weight:800;margin:12px 0 6px}
 <body>
 <div id="app"></div>
 <div id="toast"></div>
-<script src="lecons/lecons.js?v=2026-12-13n"></script>
-<script src="exercices.js?v=2026-12-13n"></script>
+<script src="lecons/lecons.js?v=2026-12-13o"></script>
+<script src="exercices.js?v=2026-12-13o"></script>
 <script>
 'use strict';
 /* =============== Utilitaires =============== */
@@ -280,7 +281,7 @@ function dec(n){const s=String(n),p=[];for(let i=0;i<s.length;i++){const d=+s[i]
 /* =============== Sauvegarde (uniquement sur la tablette) =============== */
 const KEY='etoilia-v1';
 /* Mise à jour automatique : si une nouvelle version est en ligne, on recharge (sauf en plein exercice) */
-const APP_V='2026-12-13n';
+const APP_V='2026-12-13o';
 function checkUpdate(){if(location.protocol==='file:')return;fetch('index.html?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const APP_V='([^']+)'/.exec(t);
   if(m&&m[1]!==APP_V&&!['quiz','flash'].includes(VIEW.name)&&sessionStorage.getItem('etoilia-upd')!==m[1]){sessionStorage.setItem('etoilia-upd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setTimeout(checkUpdate,4000);
@@ -999,12 +1000,23 @@ const sceneAttr=name=>{const src=sbg(name);return `data-bg="${name}" id="scene" 
 const fallback=name=>`<div class="fallback">${(SC_DECO[name]||[]).map(([e,x,y,s])=>`<span style="left:${x}%;top:${y}%;font-size:${s}px">${e}</span>`).join('')}</div>${DECOR_VID.includes(name)&&VIDS[name]!==false?`<i class="vslot" data-n="${name}"></i>`:''}`;
 /* Décors animés : img/video/decor-<nom>.mp4 tourne en boucle derrière les animaux (l'image fixe reste dessous en secours).
    La même vidéo est réutilisée d'un écran à l'autre pour ne pas recommencer à chaque changement. */
-const DECOR_VID=['habitat-alicorne'];
+const DECOR_VID=['habitat-alicorne','habitat-dragon'];
 const VIDS={},VORDER=[];
-function decorVid(n){if(VIDS[n])return VIDS[n];const v=document.createElement('video');v.className='bgvid';v.muted=true;v.loop=true;v.autoplay=true;v.playsInline=true;
-  v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';v.onplaying=()=>v.classList.add('on');v.onerror=()=>{VIDS[n]=false;v.remove()};v.src='img/video/decor-'+n+'.mp4';
-  VIDS[n]=v;VORDER.push(n);while(VORDER.length>2){const o=VORDER.shift();const ov=VIDS[o];if(ov){ov.removeAttribute('src');ov.load();delete VIDS[o]}}return v}
-new MutationObserver(()=>{document.querySelectorAll('i.vslot').forEach(sl=>{const v=decorVid(sl.dataset.n);if(!v){sl.remove();return}sl.replaceWith(v);const p=v.play();if(p&&p.catch)p.catch(()=>{})})}).observe(document.getElementById('app'),{childList:true,subtree:true});
+/* Deux lecteurs de la même vidéo : une seconde avant la fin, le second repart du début en fondu par-dessus (boucle sans à-coup) */
+const VFADE=1.2;
+function decorVid(n){if(VIDS[n])return VIDS[n];const w=document.createElement('div');w.className='bgvid';
+  const mk=()=>{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';v.src='img/video/decor-'+n+'.mp4';w.appendChild(v);return v};
+  let cur=mk(),nxt=mk(),fading=false;cur.classList.add('top','vis');
+  cur.onplaying=()=>w.classList.add('on');cur.onerror=()=>{VIDS[n]=false;w.remove()};
+  const tick=()=>{if(!w.isConnected){w._raf=0;return}const d=cur.duration;
+    if(d&&!fading&&cur.currentTime>=d-VFADE){fading=true;const old=cur;cur=nxt;nxt=old;
+      try{cur.currentTime=0}catch(_){}const p=cur.play();if(p&&p.catch)p.catch(()=>{});
+      cur.classList.add('top');old.classList.remove('top');requestAnimationFrame(()=>cur.classList.add('vis'));
+      setTimeout(()=>{old.classList.remove('vis');setTimeout(()=>{old.pause();fading=false},150)},VFADE*1000+100)}
+    w._raf=requestAnimationFrame(tick)};
+  w._play=()=>{const p=cur.play();if(p&&p.catch)p.catch(()=>{});if(!w._raf)w._raf=requestAnimationFrame(tick)};
+  VIDS[n]=w;VORDER.push(n);while(VORDER.length>2){const o=VORDER.shift();const ow=VIDS[o];if(ow){ow.querySelectorAll('video').forEach(v=>{v.removeAttribute('src');v.load()});delete VIDS[o]}}return w}
+new MutationObserver(()=>{document.querySelectorAll('i.vslot').forEach(sl=>{const w=decorVid(sl.dataset.n);if(!w){sl.remove();return}sl.replaceWith(w);w._play()})}).observe(document.getElementById('app'),{childList:true,subtree:true});
 const CFG=()=>S.playCfg;
 function playDay(){const t=today();if(S.play.day!==t){S.play.day=t;S.play.today=0;S.play.wish=null;S.play.trs=0}}
 function gainPlay(add){playDay();add=add!=null?add:Math.max(0,Math.min(CFG().per,CFG().max-S.play.today));const before=S.play.sec;
