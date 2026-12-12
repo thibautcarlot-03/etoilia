@@ -237,8 +237,8 @@ label.lbl{display:block;font-weight:800;margin:12px 0 6px}
 <body>
 <div id="app"></div>
 <div id="toast"></div>
-<script src="lecons/lecons.js?v=2026-12-13h"></script>
-<script src="exercices.js?v=2026-12-13h"></script>
+<script src="lecons/lecons.js?v=2026-12-13i"></script>
+<script src="exercices.js?v=2026-12-13i"></script>
 <script>
 'use strict';
 /* =============== Utilitaires =============== */
@@ -273,7 +273,7 @@ function dec(n){const s=String(n),p=[];for(let i=0;i<s.length;i++){const d=+s[i]
 /* =============== Sauvegarde (uniquement sur la tablette) =============== */
 const KEY='etoilia-v1';
 /* Mise à jour automatique : si une nouvelle version est en ligne, on recharge (sauf en plein exercice) */
-const APP_V='2026-12-13h';
+const APP_V='2026-12-13i';
 function checkUpdate(){if(location.protocol==='file:')return;fetch('index.html?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const APP_V='([^']+)'/.exec(t);
   if(m&&m[1]!==APP_V&&!['quiz','flash'].includes(VIEW.name)&&sessionStorage.getItem('etoilia-upd')!==m[1]){sessionStorage.setItem('etoilia-upd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setTimeout(checkUpdate,4000);
@@ -436,7 +436,7 @@ function mascotSVG(stage,pal,mood,c=S.cycle){const k=c+':'+stage;
 function stageProgress(){const s=stageOf(S.stars);return s<LAST?(S.stars-th(s))/(th(s+1)-th(s)):1}
 const myMascot=mood=>mascotSVG(stageOf(S.stars),S.palette,mood);
 const asleep=()=>S.streak.last!==today()&&!!IMG[S.cycle+':'+stageOf(S.stars)+'-dodo'];
-let petT;function petMascot(el){el.classList.remove('happy');void el.offsetWidth;el.classList.add('happy');if(IMG[S.cycle+':'+stageOf(S.stars)+'-joie']){el.innerHTML=myMascot('joie');clearTimeout(petT);petT=setTimeout(()=>{if(document.body.contains(el))el.innerHTML=myMascot(asleep()?'dodo':'')},2500)}}
+let petT;function petMascot(el){el.classList.remove('happy');void el.offsetWidth;el.classList.add('happy');if(IMG[S.cycle+':'+stageOf(S.stars)+'-joie']){el.innerHTML=myMascot('joie');clearTimeout(petT);petT=setTimeout(()=>{if(document.body.contains(el))el.innerHTML=myMascot(asleep()?'dodo':'')},5000)}}
 
 /* =============== Exercices : maths =============== */
 function genAdd(){const a=rand(15,480),b=rand(12,450);return{title:'Calcule',html:`${a} + ${b} = ?`,speak:`Combien font ${a} plus ${b} ?`,kind:'number',answer:a+b,
@@ -929,8 +929,8 @@ setInterval(()=>{if(document.hidden||(VIEW&&VIEW.name==='quiz'))return;document.
   const zz=img.classList.contains('zzz');if(Math.random()<(zz?0.35:0.7))spawnPtc(img)})},650);
 /* De temps en temps, un animal sourit tout seul (image joyeuse un instant) */
 setInterval(()=>{if(document.hidden)return;const imgs=[...document.querySelectorAll('.mascot img.cr:not(.zzz):not(.isjoy)')].filter(i=>IMG[i.dataset.k+'-joie']&&!i.closest('.happy,.yum,.nope,.wiggle'));
-  if(!imgs.length||Math.random()<0.35)return;const img=pick(imgs),src=img.src;img.src=IMG[img.dataset.k+'-joie'];img.classList.add('isjoy');
-  const m=img.closest('.mascot');if(m&&Math.random()<0.5)react(m,'wiggle');setTimeout(()=>{if(img.isConnected&&img.classList.contains('isjoy')){img.src=src;img.classList.remove('isjoy')}},1800)},5000);
+  if(!imgs.length||Math.random()<0.7)return;const img=pick(imgs),src=img.src;img.src=IMG[img.dataset.k+'-joie'];img.classList.add('isjoy');
+  const m=img.closest('.mascot');if(m&&Math.random()<0.5)react(m,'wiggle');setTimeout(()=>{if(img.isConnected&&img.classList.contains('isjoy')){img.src=src;img.classList.remove('isjoy')}},5000)},6000);
 function react(el,cls){if(!el)return;el.classList.remove('happy','yum','nope','yawn','wiggle');void el.offsetWidth;el.classList.add(cls);clearTimeout(el._rt);el._rt=setTimeout(()=>el.classList.remove(cls),2200)}
 /* =============== Sanctuaire de jeu : sablier, pépites, soins, balades, mini-jeu, boutique =============== */
 const PLAYV=['hab','walk','game'];
@@ -1033,7 +1033,7 @@ function habTray(i){const C=CREATURES[S.sanctuary[i].c]||CREATURES[0];
   return ''}
 function bindTray(i){document.querySelectorAll('.food').forEach(f=>f.onpointerdown=e=>startDrag(e,f,i))}
 function joy(i){const p=document.getElementById('pet'),x=S.sanctuary[i];if(!p)return;p.innerHTML=mascotSVG(LAST,S.palette,'joie',x.c);p.classList.remove('happy');void p.offsetWidth;p.classList.add('happy');
-  clearTimeout(joy.t);joy.t=setTimeout(()=>{const q=document.getElementById('pet');if(q&&HAB.mode!=='sleep')q.innerHTML=mascotSVG(LAST,S.palette,'',x.c)},2600)}
+  clearTimeout(joy.t);joy.t=setTimeout(()=>{const q=document.getElementById('pet');if(q&&HAB.mode!=='sleep')q.innerHTML=mascotSVG(LAST,S.palette,'',x.c)},5000)}
 function bindPet(i){const pet=document.getElementById('pet'),sc=document.getElementById('scene');if(!pet)return;bindTray(i);let down=false,dist=0,last=null,done=false;
   pet.onpointerdown=e=>{e.preventDefault();if(HAB.mode==='sleep'){HAB.mode=null;rHab();joy(i);return}if(HAB.mode!=='pet'&&HAB.mode!=='brush'){joy(i);return}
     down=true;last=[e.clientX,e.clientY];try{pet.setPointerCapture(e.pointerId)}catch(_){}};
