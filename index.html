@@ -820,11 +820,19 @@ function syncBundled(){const B=window.LECONS||[];let ch=false;
   if(ch)save()}
 
 /* ---------- Mes leçons (côté enfant) ---------- */
-function rLessons(){$app.innerHTML=`<div class="top">${backBtn()}<h1 style="margin:0">📒 Mes leçons</h1></div>
-  ${S.lessons.length?`<div class="topics">${S.lessons.map(l=>`<button class="topic" onclick="go('lesson','${l.id}')"><span class="ic">${MAT[l.matiere].ic}</span><span>${esc(l.titre)}<span class="small">${MAT[l.matiere].n} · ajoutée le ${frDate(l.date)}</span></span></button>`).join('')}</div>`
-  :`<div class="card center"><div style="font-size:60px">📸</div><h2>Pas encore de leçon</h2><p style="font-size:19px">Papa ou maman peuvent ajouter ici les leçons de ton cahier.</p></div>`}`}
+const LGROUPS=[{p:'G',ic:'✍️',n:'Grammaire',c:'#ff7eb6'},{p:'C',ic:'🔤',n:'Conjugaison',c:'#9b6cff'},{p:'O',ic:'📝',n:'Orthographe',c:'#f59f00'},{p:'M',ic:'🔢',n:'Maths',c:'#4dabf7'},
+  {p:'T',ic:'⏳',n:'Le temps',c:'#e8590c'},{p:'E',ic:'🌍',n:'L’espace',c:'#20c997'},{p:'X',ic:'📒',n:'Autres leçons',c:'#14b8a6'}];
+function lGroup(l){const m=l.bundled&&/^([A-Z])\d/.exec(l.id);return m&&LGROUPS.some(g=>g.p===m[1])?m[1]:'X'}
+function lScore(id){const st=S.stats['lecons.'+id];return st&&st.ok+st.ko?Math.round(100*st.ok/(st.ok+st.ko)):null}
+function rLessons(){const g=LGROUPS.find(x=>x.p===VIEW.arg);
+  if(!S.lessons.length){$app.innerHTML=`<div class="top">${backBtn()}<h1 style="margin:0">📒 Mes leçons</h1></div><div class="card center"><div style="font-size:60px">📸</div><h2>Pas encore de leçon</h2><p style="font-size:19px">Papa ou maman peuvent ajouter ici les leçons de ton cahier.</p></div>`;return}
+  if(!g){$app.innerHTML=`<div class="top">${backBtn()}<h1 style="margin:0">📒 Mes leçons</h1></div><div class="menu lgroups">
+    ${LGROUPS.map(x=>{const n=S.lessons.filter(l=>lGroup(l)===x.p).length;return n?`<button class="big" style="background:${x.c}" onclick="go('lessons','${x.p}')"><span class="tag">${n}</span><span class="ic">${x.ic}</span>${x.n}</button>`:''}).join('')}</div>`;return}
+  const ls=S.lessons.filter(l=>lGroup(l)===g.p).sort((a,b)=>g.p==='X'?0:a.id.localeCompare(b.id,undefined,{numeric:true}));
+  $app.innerHTML=`<div class="top">${backBtn('lessons')}<h1 style="margin:0">${g.ic} ${g.n}</h1></div><div class="topics">
+  ${ls.map(l=>{const pct=lScore(l.id);return `<button class="topic" onclick="go('lesson','${l.id}')"><span class="ic">${MAT[l.matiere].ic}</span><span>${esc(l.titre)}<span class="small">${!l.quiz.length?'Fiche de révision':pct===null?'Nouveau !':'Réussite : '+pct+' %'}</span></span></button>`}).join('')}</div>`}
 function rLesson(){const l=S.lessons.find(x=>x.id===VIEW.arg);if(!l)return go('lessons');const due=deckQueue('L:'+l.id).length;
-  $app.innerHTML=`<div class="top">${backBtn('lessons')}<h1 style="margin:0;font-size:28px">${MAT[l.matiere].ic} ${esc(l.titre)}</h1></div>
+  $app.innerHTML=`<div class="top">${backBtn('lessons',lGroup(l))}<h1 style="margin:0;font-size:28px">${MAT[l.matiere].ic} ${esc(l.titre)}</h1></div>
   ${l.fiche.length?`<div class="card"><div class="qtitle">Ma fiche de révision <button class="speak" onclick="readFiche()">🔊</button></div><ul class="fiche">${l.fiche.map(f=>`<li>${esc(f)}</li>`).join('')}</ul></div>`:''}
   <div class="actions">${l.quiz.length?`<button class="btn pink" onclick="startQuiz('lecons','${l.id}')">✏️ Faire le quiz</button>`:''}
    ${l.cartes.length?`<button class="btn" ${due?'':'disabled'} onclick="startFlash('L:${l.id}')">🃏 ${due?`Réviser les cartes (${due})`:'Cartes : rien à revoir aujourd’hui'}</button>`:''}</div>
