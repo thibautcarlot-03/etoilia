@@ -99,6 +99,9 @@ h1{font-size:34px;margin:0 0 12px}h2{font-size:26px;margin:0 0 12px}
 .pbox{width:300px;height:150px;margin-top:6px;border:1px solid #bbb;background-image:linear-gradient(#ddd 1px,transparent 1px),linear-gradient(90deg,#ddd 1px,transparent 1px);background-size:20px 20px}
 .pagebreak{break-before:page;height:30px}.pcor{font-size:16px}
 @media print{body{background:#fff!important}.noprint{display:none!important}#app{padding:0!important;max-width:none!important}.sheet{padding:0;border-radius:0}}
+.eggrow{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin:6px 0 10px}
+.eggpick{background:#fff;border-radius:22px;padding:10px;width:170px;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 4px 0 rgba(90,60,140,.12);font-size:18px}
+.eggpick.on{background:#ffe3f2;box-shadow:inset 0 0 0 4px #ff8fc8,0 4px 0 rgba(90,60,140,.12)}.eggpick .mascot{width:130px}
 .scene{position:relative;width:100%;aspect-ratio:4/3;max-height:64vh;border-radius:26px;overflow:hidden;box-shadow:0 6px 0 rgba(90,60,140,.12);touch-action:none;user-select:none;-webkit-user-select:none}
 .scene .fallback span{position:absolute;pointer-events:none;line-height:1}.scene.hasimg .fallback{display:none}
 .scene .anim{position:absolute;bottom:4%;text-align:center;cursor:pointer}.scene .anim .mascot img,.scene .anim .mascot svg{max-width:100%}
@@ -205,8 +208,8 @@ label.lbl{display:block;font-weight:800;margin:12px 0 6px}
 <body>
 <div id="app"></div>
 <div id="toast"></div>
-<script src="lecons/lecons.js?v=2026-12-13d"></script>
-<script src="exercices.js?v=2026-12-13d"></script>
+<script src="lecons/lecons.js?v=2026-12-13e"></script>
+<script src="exercices.js?v=2026-12-13e"></script>
 <script>
 'use strict';
 /* =============== Utilitaires =============== */
@@ -241,7 +244,7 @@ function dec(n){const s=String(n),p=[];for(let i=0;i<s.length;i++){const d=+s[i]
 /* =============== Sauvegarde (uniquement sur la tablette) =============== */
 const KEY='etoilia-v1';
 /* Mise à jour automatique : si une nouvelle version est en ligne, on recharge (sauf en plein exercice) */
-const APP_V='2026-12-13d';
+const APP_V='2026-12-13e';
 function checkUpdate(){if(location.protocol==='file:')return;fetch('index.html?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const APP_V='([^']+)'/.exec(t);
   if(m&&m[1]!==APP_V&&!['quiz','flash'].includes(VIEW.name)&&sessionStorage.getItem('etoilia-upd')!==m[1]){sessionStorage.setItem('etoilia-upd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setTimeout(checkUpdate,4000);
@@ -324,7 +327,12 @@ const STG=()=>CUR().stages;
 const LAST=9;
 /* nombre total d'étoiles qu'il faut pour atteindre le stade i de la créature actuelle */
 const th=i=>S.cycleBase+Math.round(STG()[i].min*CUR().mult);
-const NEXT_C=()=>CREATURES[S.cycle+1];
+/* Choix de l'œuf : les créatures pas encore élevées ; quand toutes l'ont été, toutes redeviennent possibles */
+const raised=c=>S.sanctuary.some(x=>x.c===c);
+function eggChoices(){const r=CREATURES.map((_,c)=>c).filter(c=>c!==S.cycle&&!raised(c));return r.length?r:CREATURES.map((_,c)=>c)}
+const NEXT_C=()=>CREATURES[eggChoices()[0]];
+const preloadEggs=()=>eggChoices().forEach(c=>loadStage(0,c));
+const hatched=(c,n)=>raised(c)||(S.cycle===c&&stageOf(S.stars)>=n);
 /* Images personnalisées : si img/stade1.png … img/stade10.png existent, elles remplacent les dessins */
 const IMG={};
 const VARIANTS=['','-joie','-dodo'];
@@ -698,14 +706,14 @@ const BADGES=[
  {id:'fly',ic:'🪽',n:'Premier envol',d:'Atteindre le stade « Alicorne volante »',t:()=>stageOf(S.stars)>=5},
  {id:'rainbow',ic:'🌈',n:'Arc-en-ciel',d:'Atteindre le stade « Gardienne de l’arc-en-ciel »',t:()=>stageOf(S.stars)>=7},
  {id:'royal',ic:'👑',n:'Alicorne royale',d:'Atteindre le stade « Alicorne royale »',t:()=>stageOf(S.stars)>=8},
- {id:'legend',ic:'💫',n:'Légende',d:'Atteindre le dernier stade : « Alicorne légendaire »',t:()=>S.cycle>0||stageOf(S.stars)>=9},
+ {id:'legend',ic:'💫',n:'Légende',d:'Atteindre le dernier stade : « Alicorne légendaire »',t:()=>hatched(0,9)},
  {id:'sanct',ic:'🏰',n:'Le Sanctuaire',d:'Accueillir une nouvelle créature dans un œuf mystère',t:()=>S.sanctuary.length>=1},
- {id:'dhatch',ic:'🐉',n:'Surprise !',d:'Faire éclore l’œuf mystère',t:()=>S.cycle>=2||(S.cycle>=1&&stageOf(S.stars)>=2)},
- {id:'dlegend',ic:'🔥',n:'Dragon légendaire',d:'Atteindre le dernier stade : « Dragon légendaire »',t:()=>S.cycle>=2||(S.cycle>=1&&stageOf(S.stars)>=9)},
- {id:'fhatch',ic:'🧚',n:'Une fée !',d:'Faire éclore le cocon de la fée des rêves',t:()=>S.cycle>=3||(S.cycle>=2&&stageOf(S.stars)>=2)},
- {id:'flegend',ic:'🌙',n:'Gardienne des rêves',d:'Atteindre le dernier stade : « Gardienne éternelle »',t:()=>S.cycle>=3||(S.cycle>=2&&stageOf(S.stars)>=9)},
- {id:'phatch',ic:'🪶',n:'Né du feu',d:'Faire éclore l’œuf de braise du phénix',t:()=>S.cycle>=3&&stageOf(S.stars)>=2},
- {id:'plegend',ic:'☀️',n:'Roi du soleil',d:'Atteindre le dernier stade : « Phénix solaire »',t:()=>S.cycle>=3&&stageOf(S.stars)>=9},
+ {id:'dhatch',ic:'🐉',n:'Surprise !',d:'Faire éclore l’œuf mystère',t:()=>hatched(1,2)},
+ {id:'dlegend',ic:'🔥',n:'Dragon légendaire',d:'Atteindre le dernier stade : « Dragon légendaire »',t:()=>hatched(1,9)},
+ {id:'fhatch',ic:'🧚',n:'Une fée !',d:'Faire éclore le cocon de la fée des rêves',t:()=>hatched(2,2)},
+ {id:'flegend',ic:'🌙',n:'Gardienne des rêves',d:'Atteindre le dernier stade : « Gardienne éternelle »',t:()=>hatched(2,9)},
+ {id:'phatch',ic:'🪶',n:'Né du feu',d:'Faire éclore l’œuf de braise du phénix',t:()=>hatched(3,2)},
+ {id:'plegend',ic:'☀️',n:'Roi du soleil',d:'Atteindre le dernier stade : « Phénix solaire »',t:()=>hatched(3,9)},
 ];
 function checkBadges(ctx){const got=BADGES.filter(b=>!S.badges.includes(b.id)&&b.t(ctx));got.forEach(b=>S.badges.push(b.id));if(got.length){save();got.forEach((b,i)=>setTimeout(()=>toast(`${b.ic} Nouveau badge : ${b.n} !`),800+i*2600))}}
 
@@ -715,7 +723,7 @@ function confetti(n=30){const em=['⭐','✨','💜','🌸','🌈','💫'];for(l
 function touchStreak(){const t=today();if(S.streak.last===t)return;S.streak.count=S.streak.last===addDays(t,-1)?S.streak.count+1:1;S.streak.last=t}
 function addStars(n){const before=stageOf(S.stars);S.stars+=n;S.play.peps+=n;const after=stageOf(S.stars);return after>before?after:null}
 async function showEvolution(st){const STAGES=STG();await loadStage(st);loadStage(Math.min(LAST,st+1));const m=document.createElement('div');m.className='modal';
-  m.innerHTML=`<div class="card"><h1>Waouh ! ✨</h1><div class="mascot happy">${mascotSVG(st,S.palette,'joie')}</div><h2>${esc(STAGES[st].m.replace('{name}',S.name))}</h2><p class="small" style="font-size:19px">Nouveau stade : « ${STAGES[st].n} »</p>${st===LAST&&NEXT_C()?'<p style="font-size:19px">🥚 Un œuf mystère t’attend sur l’écran d’accueil…</p>':''}<button class="btn pink" id="evok">Trop bien !</button></div>`;
+  m.innerHTML=`<div class="card"><h1>Waouh ! ✨</h1><div class="mascot happy">${mascotSVG(st,S.palette,'joie')}</div><h2>${esc(STAGES[st].m.replace('{name}',S.name))}</h2><p class="small" style="font-size:19px">Nouveau stade : « ${STAGES[st].n} »</p>${st===LAST&&NEXT_C()?'<p style="font-size:19px">🥚 Des œufs mystère t’attendent sur l’écran d’accueil… À toi de choisir !</p>':''}<button class="btn pink" id="evok">Trop bien !</button></div>`;
   document.body.appendChild(m);confetti(40);say('Waouh ! '+STAGES[st].m.replace('{name}',S.name));m.querySelector('#evok').onclick=()=>{m.remove();render()}}
 
 /* =============== Navigation =============== */
@@ -737,7 +745,7 @@ function finishSetup(){const n=SETUP.name.trim();if(!n){toast('Choisis un préno
   S.name=n;S.palette=SETUP.pal;S.setup=true;save();go('home');setTimeout(()=>say(`Voici ton œuf magique ! Gagne des étoiles pour faire éclore ${n}.`),300)}
 
 /* ---------- Accueil ---------- */
-function rHome(){const STAGES=STG(),st=stageOf(S.stars),nx=STAGES[st+1],pct=Math.round(stageProgress()*100);if(st===LAST&&NEXT_C())loadStage(0,S.cycle+1);
+function rHome(){const STAGES=STG(),st=stageOf(S.stars),nx=STAGES[st+1],pct=Math.round(stageProgress()*100);if(st===LAST&&NEXT_C())preloadEggs();
   const msgs=asleep()?[`Zzz… ${esc(S.name)} fait la sieste. Termine une session pour réveiller ${esc(S.name)} ! 😴`,`Zzz… Zzz… (${esc(S.name)} rêve d’étoiles ✨)`]:st<=1?[`Ton œuf frémit… Gagne des étoiles pour faire éclore ${esc(S.name)} !`,'Il se passe quelque chose dans cet œuf… 🥚✨']
    :[`Coucou ! C’est ${esc(S.name)} ! On révise ensemble ?`,'Chaque étoile me fait grandir ! ⭐','Tu es vraiment douée, tu sais ? 💜','J’ai hâte de voir mes ailes grandir ! 🪽','Une petite session et je brille encore plus ✨'];
   const doneToday=S.streak.last===today();const due=DECKS.reduce((a,d)=>a+deckQueue(d.id).length,0);
@@ -746,7 +754,7 @@ function rHome(){const STAGES=STG(),st=stageOf(S.stars),nx=STAGES[st+1],pct=Math
    <div class="mascot" onclick="petMascot(this)">${myMascot(asleep()?'dodo':'')}</div>
    <div class="mname">${esc(S.name)}</div><div class="mstage">${STAGES[st].n}</div><div class="bar"><div style="width:${pct}%"></div></div>
    <div class="small">${nx?`Encore ${th(st+1)-S.stars} ⭐ pour devenir « ${nx.n} »`:CUR().legend}</div>
-   ${st===LAST&&NEXT_C()?`<button class="btn pink" style="margin-top:12px" onclick="newEgg()">🥚 Un œuf mystère est apparu !</button>`:''}</div>
+   ${st===LAST&&NEXT_C()?`<button class="btn pink" style="margin-top:12px" onclick="newEgg()">🥚 Des œufs mystère sont apparus !</button>`:''}</div>
   <div class="menu">
    <div class="defi">${doneToday?'✅ Défi du jour réussi ! Bravo !':'🎯 Défi du jour : termine une session pour garder ta série 🔥'}</div>
    ${Object.entries(SUBJECTS).filter(([k])=>k!=='lecons').map(([k,s])=>`<button class="big" style="background:${s.color}" onclick="go('subject','${k}')"><span class="ic">${s.ic}</span>${s.label}</button>`).join('')}
@@ -852,22 +860,24 @@ function flashAns(ok){const c=F.q[F.i],t=today(),st=S.cards[c.id]||{box:0};S.car
   save();rFlash();if(S.autoRead)say(plain(F.q[F.i].front))}
 
 /* ---------- Nouvel œuf et sanctuaire ---------- */
-function newEgg(){if(stageOf(S.stars)!==LAST||!NEXT_C())return;loadStage(0,S.cycle+1);loadStage(1,S.cycle+1);EGG={name:''};go('egg');
-  say(`${S.name} est devenue une légende. Elle part vivre au Sanctuaire, mais elle t’a laissé un cadeau : un œuf mystère ! Quelle créature va en sortir ?`)}
-let EGG={name:''};
-function rEgg(){const c=S.cycle+1;
-  $app.innerHTML=`<div class="card center"><h1>Un œuf mystère ! 🥚✨</h1>
-   <div class="row" style="display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap">
-    <div style="width:200px"><div class="mascot">${mascotSVG(LAST,S.palette,'joie')}</div><div class="small">${esc(S.name)} part au Sanctuaire 🏰</div></div>
-    <div style="font-size:44px">➜</div>
-    <div style="width:200px"><div class="mascot happy">${mascotSVG(0,S.palette,'',c)}</div><div class="small">Quelle créature va naître ?</div></div></div>
-   <p style="font-size:20px">${esc(S.name)} est devenue une légende ! Elle part vivre au Sanctuaire, où tu pourras lui rendre visite quand tu veux.<br>Elle t’a laissé un œuf mystère. Pour le faire éclore, il faudra encore plus d’étoiles !</p>
+function newEgg(){if(stageOf(S.stars)!==LAST||!NEXT_C())return;const ch=eggChoices();Promise.all(ch.map(c=>loadStage(0,c))).then(()=>{if(VIEW.name==='egg')rEgg()});
+  EGG={name:'',c:ch.length===1?ch[0]:null};go('egg');
+  say(`${S.name} est devenue une légende. Elle part vivre au Sanctuaire, mais elle t’a laissé un cadeau : ${ch.length>1?'des œufs mystère ! Choisis celui que tu veux.':'un œuf mystère !'} Quelle créature va en sortir ?`)}
+let EGG={name:'',c:null};
+function pickEgg(c){EGG.c=c;document.querySelectorAll('.eggpick').forEach(b=>b.classList.toggle('on',+b.dataset.c===c));const e=document.querySelector(`.eggpick[data-c="${c}"] .mascot`);if(e){e.classList.remove('happy');void e.offsetWidth;e.classList.add('happy')}}
+function rEgg(){const ch=eggChoices(),many=ch.length>1;
+  $app.innerHTML=`<div class="card center"><h1>${many?'Choisis ton œuf mystère ! 🥚✨':'Un œuf mystère ! 🥚✨'}</h1>
+   <div style="display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap">
+    <div style="width:170px"><div class="mascot">${mascotSVG(LAST,S.palette,'joie')}</div><div class="small">${esc(S.name)} part au Sanctuaire 🏰</div></div></div>
+   <p style="font-size:20px">${esc(S.name)} est devenue une légende ! Elle part vivre au Sanctuaire, où tu pourras lui rendre visite quand tu veux.<br>${many?'Elle t’a laissé plusieurs œufs mystère. Lequel veux-tu faire éclore ? Personne ne sait ce qui se cache dedans…':'Elle t’a laissé un œuf mystère.'} Pour le faire éclore, il faudra encore plus d’étoiles !</p>
+   <div class="eggrow">${ch.map((c,k)=>`<button class="eggpick ${EGG.c===c?'on':''}" data-c="${c}" onclick="pickEgg(${c})"><div class="mascot">${mascotSVG(0,S.palette,'',c)}</div><b>${many?'Œuf n°'+(k+1):'Ton œuf'}</b></button>`).join('')}</div>
    <h2>Donne un prénom à ta future créature</h2>
    <input id="nm" class="field center" maxlength="16" placeholder="Son prénom…" value="${esc(EGG.name)}" oninput="EGG.name=this.value">
    <div class="actions"><button class="btn" onclick="go('home')">Plus tard</button><button class="btn pink" onclick="hatchCycle()">C’est parti ! ✨</button></div></div>`}
-function hatchCycle(){const n=EGG.name.trim();if(!n){toast('Choisis un prénom pour ta future créature ✨');return}
+function hatchCycle(){const n=EGG.name.trim();if(EGG.c==null||!eggChoices().includes(EGG.c)){toast('Touche l’œuf que tu veux choisir 🥚');return}
+  if(!n){toast('Choisis un prénom pour ta future créature ✨');return}
   if(stageOf(S.stars)!==LAST||!NEXT_C())return go('home');
-  S.sanctuary.push({c:S.cycle,name:S.name,date:today()});S.cycle++;S.cycleBase=S.stars;S.name=n;save();checkBadges();
+  S.sanctuary.push({c:S.cycle,name:S.name,date:today()});S.cycle=EGG.c;S.cycleBase=S.stars;S.name=n;save();checkBadges();
   go('home');confetti(30);setTimeout(()=>say(`Voici ton œuf mystère ! Gagne des étoiles pour faire éclore ${n}.`),300)}
 /* =============== Sanctuaire de jeu : sablier, pépites, soins, balades, mini-jeu, boutique =============== */
 const PLAYV=['hab','walk','game'];
