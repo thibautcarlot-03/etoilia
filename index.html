@@ -177,8 +177,8 @@ label.lbl{display:block;font-weight:800;margin:12px 0 6px}
 <body>
 <div id="app"></div>
 <div id="toast"></div>
-<script src="lecons/lecons.js?v=2026-12-12c"></script>
-<script src="exercices.js?v=2026-12-12c"></script>
+<script src="lecons/lecons.js?v=2026-12-12d"></script>
+<script src="exercices.js?v=2026-12-12d"></script>
 <script>
 'use strict';
 /* =============== Utilitaires =============== */
@@ -213,7 +213,7 @@ function dec(n){const s=String(n),p=[];for(let i=0;i<s.length;i++){const d=+s[i]
 /* =============== Sauvegarde (uniquement sur la tablette) =============== */
 const KEY='etoilia-v1';
 /* Mise à jour automatique : si une nouvelle version est en ligne, on recharge (sauf en plein exercice) */
-const APP_V='2026-12-12c';
+const APP_V='2026-12-12d';
 function checkUpdate(){if(location.protocol==='file:')return;fetch('index.html?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const APP_V='([^']+)'/.exec(t);
   if(m&&m[1]!==APP_V&&!['quiz','flash'].includes(VIEW.name)&&sessionStorage.getItem('etoilia-upd')!==m[1]){sessionStorage.setItem('etoilia-upd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setTimeout(checkUpdate,4000);
@@ -263,10 +263,22 @@ const DRA_STAGES=[
  {n:'Dragon de l’aurore',min:340,m:'Les ailes de {name} brillent des couleurs de l’aurore !'},
  {n:'Dragon royal',min:470,m:'{name} reçoit sa couronne : c’est un dragon royal !'},
  {n:'Dragon légendaire',min:650,m:'Incroyable ! {name} est maintenant un dragon légendaire !'}];
+const FEE_STAGES=[
+ {n:'Cocon mystère',min:0,m:''},
+ {n:'Cocon scintillant',min:10,m:'Ton cocon scintille… quelqu’un te regarde à l’intérieur !'},
+ {n:'Bébé fée',min:25,m:'Le cocon s’est ouvert ! Surprise : c’est une bébé fée des rêves ! Voici {name} !'},
+ {n:'Petite fée',min:55,m:'Regarde ! De petites ailes poussent dans le dos de {name} !'},
+ {n:'Fée apprentie',min:100,m:'{name} reçoit sa toute première baguette magique !'},
+ {n:'Fée volante',min:160,m:'{name} s’envole pour la première fois !'},
+ {n:'Tisseuse d’étoiles',min:240,m:'{name} tisse des rêves avec de la poussière d’étoiles !'},
+ {n:'Gardienne de la lune',min:340,m:'{name} veille sur les rêves au clair de lune !'},
+ {n:'Gardienne royale',min:470,m:'{name} reçoit sa couronne : c’est une gardienne royale !'},
+ {n:'Gardienne éternelle',min:650,m:'Incroyable ! {name} est maintenant la gardienne éternelle des rêves !'}];
 /* Les créatures, dans l'ordre. mult : combien d'étoiles en plus il faut par rapport à l'alicorne */
 const CREATURES=[
  {id:'alicorne',nom:'Alicorne',dir:'img/',mult:1,stages:ALI_STAGES,legend:'Ton alicorne est devenue une légende ! 💫'},
- {id:'dragon',nom:'Dragon',dir:'img/dragon/',mult:1.5,stages:DRA_STAGES,legend:'Ton dragon est devenu une légende ! 🔥'}];
+ {id:'dragon',nom:'Dragon',dir:'img/dragon/',mult:1.5,stages:DRA_STAGES,legend:'Ton dragon est devenu une légende ! 🔥'},
+ {id:'fee',nom:'Fée des rêves',dir:'img/fee/',mult:2,stages:FEE_STAGES,legend:'Ta fée est devenue une légende ! 🌙'}];
 const CUR=()=>CREATURES[S.cycle]||CREATURES[0];
 const STG=()=>CUR().stages;
 const LAST=9;
@@ -642,8 +654,10 @@ const BADGES=[
  {id:'royal',ic:'👑',n:'Alicorne royale',d:'Atteindre le stade « Alicorne royale »',t:()=>stageOf(S.stars)>=8},
  {id:'legend',ic:'💫',n:'Légende',d:'Atteindre le dernier stade : « Alicorne légendaire »',t:()=>S.cycle>0||stageOf(S.stars)>=9},
  {id:'sanct',ic:'🏰',n:'Le Sanctuaire',d:'Accueillir une nouvelle créature dans un œuf mystère',t:()=>S.sanctuary.length>=1},
- {id:'dhatch',ic:'🐉',n:'Surprise !',d:'Faire éclore l’œuf mystère',t:()=>S.cycle>=1&&stageOf(S.stars)>=2},
- {id:'dlegend',ic:'🔥',n:'Dragon légendaire',d:'Atteindre le dernier stade : « Dragon légendaire »',t:()=>S.cycle>=1&&stageOf(S.stars)>=9},
+ {id:'dhatch',ic:'🐉',n:'Surprise !',d:'Faire éclore l’œuf mystère',t:()=>S.cycle>=2||(S.cycle>=1&&stageOf(S.stars)>=2)},
+ {id:'dlegend',ic:'🔥',n:'Dragon légendaire',d:'Atteindre le dernier stade : « Dragon légendaire »',t:()=>S.cycle>=2||(S.cycle>=1&&stageOf(S.stars)>=9)},
+ {id:'fhatch',ic:'🧚',n:'Une fée !',d:'Faire éclore le cocon de la fée des rêves',t:()=>S.cycle>=2&&stageOf(S.stars)>=2},
+ {id:'flegend',ic:'🌙',n:'Gardienne des rêves',d:'Atteindre le dernier stade : « Gardienne éternelle »',t:()=>S.cycle>=2&&stageOf(S.stars)>=9},
 ];
 function checkBadges(ctx){const got=BADGES.filter(b=>!S.badges.includes(b.id)&&b.t(ctx));got.forEach(b=>S.badges.push(b.id));if(got.length){save();got.forEach((b,i)=>setTimeout(()=>toast(`${b.ic} Nouveau badge : ${b.n} !`),800+i*2600))}}
 
