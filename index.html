@@ -168,6 +168,7 @@ label.lbl{display:block;font-weight:800;margin:12px 0 6px}
 <div id="app"></div>
 <div id="toast"></div>
 <script src="lecons/lecons.js"></script>
+<script src="exercices.js"></script>
 <script>
 'use strict';
 /* =============== Utilitaires =============== */
@@ -201,7 +202,7 @@ function dec(n){const s=String(n),p=[];for(let i=0;i<s.length;i++){const d=+s[i]
 
 /* =============== Sauvegarde (uniquement sur la tablette) =============== */
 const KEY='etoilia-v1';
-const DEFAULT={setup:false,name:'',palette:0,stars:0,sessions:0,streak:{last:null,count:0},badges:[],history:[],stats:{},help:[],cards:{},custom:[],pin:null,voice:null,lessons:[],hiddenLessons:[],autoRead:true,rate:0.9,cardsReviewed:0,tried:[]};
+const DEFAULT={setup:false,name:'',palette:0,stars:0,sessions:0,streak:{last:null,count:0},badges:[],history:[],stats:{},help:[],cards:{},custom:[],pin:null,voice:null,lessons:[],hiddenLessons:[],autoRead:true,rate:0.9,cardsReviewed:0,tried:[],cycle:0,cycleBase:0,sanctuary:[],seen:{}};
 const clone=o=>JSON.parse(JSON.stringify(o));
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));return Object.assign(clone(DEFAULT),s||{})}catch(e){return clone(DEFAULT)}}
 let S=load();
@@ -225,7 +226,7 @@ const PALETTES=[
  {name:'Ciel étoilé',body:'#eef6ff',out:'#8fb0dd',mane:['#5c7cfa','#74c0fc','#e599f7'],wing:'#d0ebff',horn:'#ffe066',hoof:'#5c7cfa'},
  {name:'Arc-en-ciel',body:'#fffaf0',out:'#d9b48f',mane:['#ff6b6b','#ffa94d','#ffd43b','#51cf66','#4dabf7','#9775fa'],wing:'#fff0c2',horn:'#ffc9e7',hoof:'#ff8787'},
 ];
-const STAGES=[
+const ALI_STAGES=[
  {n:'Œuf magique',min:0,m:''},
  {n:'Œuf scintillant',min:10,m:'Ton œuf se met à briller… quelque chose bouge à l’intérieur !'},
  {n:'Bébé alicorne',min:25,m:'L’œuf a éclos ! Voici {name}, ton bébé alicorne !'},
@@ -236,16 +237,36 @@ const STAGES=[
  {n:'Gardienne de l’arc-en-ciel',min:340,m:'{name} devient la gardienne de l’arc-en-ciel !'},
  {n:'Alicorne royale',min:470,m:'{name} reçoit sa couronne : c’est une alicorne royale !'},
  {n:'Alicorne légendaire',min:650,m:'Incroyable ! {name} est devenue une alicorne légendaire !'}];
-const LAST=STAGES.length-1;
+const DRA_STAGES=[
+ {n:'Œuf mystère',min:0,m:''},
+ {n:'Œuf fumant',min:10,m:'Ton œuf devient tout chaud… de la fumée s’en échappe !'},
+ {n:'Bébé dragon',min:25,m:'L’œuf a éclos ! Surprise : c’est un bébé dragon ! Voici {name} !'},
+ {n:'Petit dragon',min:55,m:'{name} crache sa toute première petite flamme !'},
+ {n:'Dragon apprenti',min:100,m:'Les ailes de {name} commencent à pousser !'},
+ {n:'Dragon volant',min:160,m:'{name} s’envole pour la première fois !'},
+ {n:'Dragon des volcans',min:240,m:'{name} plonge dans les volcans sans se brûler !'},
+ {n:'Dragon des cristaux',min:340,m:'Des cristaux brillants apparaissent sur les écailles de {name} !'},
+ {n:'Dragon royal',min:470,m:'{name} reçoit sa couronne : c’est un dragon royal !'},
+ {n:'Dragon légendaire',min:650,m:'Incroyable ! {name} est maintenant un dragon légendaire !'}];
+/* Les créatures, dans l'ordre. mult : combien d'étoiles en plus il faut par rapport à l'alicorne */
+const CREATURES=[
+ {id:'alicorne',nom:'Alicorne',dir:'img/',mult:1,stages:ALI_STAGES,legend:'Ton alicorne est devenue une légende ! 💫'},
+ {id:'dragon',nom:'Dragon',dir:'img/dragon/',mult:1.5,stages:DRA_STAGES,legend:'Ton dragon est devenu une légende ! 🔥'}];
+const CUR=()=>CREATURES[S.cycle]||CREATURES[0];
+const STG=()=>CUR().stages;
+const LAST=9;
+/* nombre total d'étoiles qu'il faut pour atteindre le stade i de la créature actuelle */
+const th=i=>S.cycleBase+Math.round(STG()[i].min*CUR().mult);
+const NEXT_C=()=>CREATURES[S.cycle+1];
 /* Images personnalisées : si img/stade1.png … img/stade10.png existent, elles remplacent les dessins */
 const IMG={};
 const VARIANTS=['','-joie','-dodo'];
-function loadStage(i){return Promise.all(VARIANTS.map(v=>{const k=i+v;if(k in IMG)return null;return new Promise(res=>{const im=new Image();im.onload=()=>{IMG[k]=im.src;res()};im.onerror=()=>{IMG[k]=null;res()};im.src=`img/stade${i+1}${v}.png`})}))}
-function preloadImages(){const st=stageOf(S.stars),l=[0,st,Math.min(LAST,st+1)];if(!S.setup)l.push(5);return Promise.race([Promise.all(l.map(loadStage)),new Promise(r=>setTimeout(r,4000))])}
-const hasImages=()=>!!IMG['0'];
+function loadStage(i,c=S.cycle){const C=CREATURES[c]||CREATURES[0];return Promise.all(VARIANTS.map(v=>{const k=c+':'+i+v;if(k in IMG)return null;return new Promise(res=>{const im=new Image();im.onload=()=>{IMG[k]=im.src;res()};im.onerror=()=>{IMG[k]=null;res()};im.src=`${C.dir}stade${i+1}${v}.png`})}))}
+function preloadImages(){const st=stageOf(S.stars),l=[0,st,Math.min(LAST,st+1)];const L=l.map(i=>loadStage(i));if(!S.setup)L.push(loadStage(5,0));S.sanctuary.forEach(x=>L.push(loadStage(LAST,x.c)));return Promise.race([Promise.all(L),new Promise(r=>setTimeout(r,4000))])}
+const hasImages=(c=S.cycle)=>!!IMG[c+':0'];
 const PEND={};
 let UID=0;
-const stageOf=st=>{let s=0;STAGES.forEach((x,i)=>{if(st>=x.min)s=i});return s};
+const stageOf=st=>{let s=0;STG().forEach((x,i)=>{if(st>=th(i))s=i});return s};
 const starPath=(x,y,r)=>{let d='';for(let i=0;i<10;i++){const a=Math.PI/5*i-Math.PI/2,rr=i%2?r*0.45:r;d+=(i?'L':'M')+(x+rr*Math.cos(a)).toFixed(1)+' '+(y+rr*Math.sin(a)).toFixed(1)}return d+'Z'};
 
 function eggSVG(p,glow){
@@ -264,11 +285,11 @@ const LOOK=[null,null,
  {bs:1,ws:1,horn:1,fly:1,starry:1},{bs:1,ws:1.05,horn:1,fly:1,starry:1,rainbow:1},
  {bs:1,ws:1.1,horn:1,fly:1,starry:1,rainbow:1,royal:1},{bs:1,ws:1.2,horn:1,fly:1,starry:1,rainbow:1,royal:1,legend:1}];
 
-function mascotSVG(stage,pal,mood){
-  if(hasImages()&&!(stage in IMG)){if(!PEND[stage]){PEND[stage]=1;loadStage(stage).then(()=>render())}return '<div class="mph"></div>'}
-  const src=(mood&&IMG[stage+'-'+mood])||IMG[stage];if(src)return `<img src="${src}" alt="" class="${stage<=1?'egg-img':''}">`;
+function mascotSVG(stage,pal,mood,c=S.cycle){const k=c+':'+stage;
+  if(hasImages(c)&&!(k in IMG)){if(!PEND[k]){PEND[k]=1;loadStage(stage,c).then(()=>render())}return '<div class="mph"></div>'}
+  const src=(mood&&IMG[k+'-'+mood])||IMG[k];if(src)return `<img src="${src}" alt="" class="${stage<=1?'egg-img':''}">`;
   const p=PALETTES[pal]||PALETTES[0];
-  if(stage<=1)return eggSVG(p,stage===1);
+  if(stage<=1||c>0)return eggSVG(p,stage>=1);
   const L=LOOK[stage],u=++UID,ws=L.ws,bs=L.bs;
   const shapes=`<rect x="64" y="128" width="15" height="47" rx="7.5"/><rect x="84" y="132" width="15" height="43" rx="7.5"/>
    <rect x="112" y="132" width="15" height="43" rx="7.5"/><rect x="128" y="128" width="15" height="47" rx="7.5"/>
@@ -307,10 +328,10 @@ function mascotSVG(stage,pal,mood){
    <g fill="${p.out}" stroke="${p.out}" stroke-width="5" stroke-linejoin="round">${shapes}</g><g fill="${p.body}">${shapes}</g>
    ${hooves}${necklace}${mane}${crown}${horn}${face}${wing}</g></svg>`;
 }
-function stageProgress(){const s=stageOf(S.stars),n=STAGES[s+1];return n?(S.stars-STAGES[s].min)/(n.min-STAGES[s].min):1}
+function stageProgress(){const s=stageOf(S.stars);return s<LAST?(S.stars-th(s))/(th(s+1)-th(s)):1}
 const myMascot=mood=>mascotSVG(stageOf(S.stars),S.palette,mood);
-const asleep=()=>S.streak.last!==today()&&!!IMG[stageOf(S.stars)+'-dodo'];
-let petT;function petMascot(el){el.classList.remove('happy');void el.offsetWidth;el.classList.add('happy');if(IMG[stageOf(S.stars)+'-joie']){el.innerHTML=myMascot('joie');clearTimeout(petT);petT=setTimeout(()=>{if(document.body.contains(el))el.innerHTML=myMascot(asleep()?'dodo':'')},2500)}}
+const asleep=()=>S.streak.last!==today()&&!!IMG[S.cycle+':'+stageOf(S.stars)+'-dodo'];
+let petT;function petMascot(el){el.classList.remove('happy');void el.offsetWidth;el.classList.add('happy');if(IMG[S.cycle+':'+stageOf(S.stars)+'-joie']){el.innerHTML=myMascot('joie');clearTimeout(petT);petT=setTimeout(()=>{if(document.body.contains(el))el.innerHTML=myMascot(asleep()?'dodo':'')},2500)}}
 
 /* =============== Exercices : maths =============== */
 function genAdd(){const a=rand(15,480),b=rand(12,450);return{title:'Calcule',html:`${a} + ${b} = ?`,speak:`Combien font ${a} plus ${b} ?`,kind:'number',answer:a+b,
@@ -398,13 +419,16 @@ const HOMO={
  'et/est':{c:['et','est'],h:['Essaie de remplacer par « était ». Si ça marche, on écrit « est ».','« et » veut dire « et puis » : il relie deux mots ou deux idées.']},
  'son/sont':{c:['son','sont'],h:['Essaie de remplacer par « étaient ». Si ça marche, on écrit « sont ».','« son » veut dire « le sien » : on peut le remplacer par « mon » ou « ton ».']},
  'on/ont':{c:['on','ont'],h:['Essaie de remplacer par « avaient ». Si ça marche, on écrit « ont ».','« on » peut être remplacé par « il » : c’est quelqu’un qui fait l’action.']},
+ 'ou/où':{c:['ou','où'],h:['Essaie de remplacer par « ou bien ». Si ça marche, on écrit « ou » sans accent.','« où » avec un accent parle d’un lieu ou d’un moment : « Où es-tu ? »']},
 };
+const EX=window.EXTRA||{};
 const HOMO_BANK=[
  ['a/à','Léa ___ un chat roux.','a'],['a/à','Nous allons ___ la piscine.','à'],['a/à','Mon frère ___ huit ans.','a'],['a/à','Je pense ___ toi.','à'],['a/à','Le chien ___ faim.','a'],['a/à','Tom joue ___ la balle.','à'],['a/à','Elle ___ perdu sa gomme.','a'],['a/à','On mange ___ midi.','à'],
  ['et/est','Le ciel ___ bleu.','est'],['et/est','J’aime les fraises ___ les cerises.','et'],['et/est','Papa ___ dans le jardin.','est'],['et/est','Le chat ___ le chien dorment.','et'],['et/est','Cette fleur ___ jolie.','est'],['et/est','Il prend son sac ___ son manteau.','et'],
  ['son/sont','Les enfants ___ dans la cour.','sont'],['son/sont','Paul range ___ cartable.','son'],['son/sont','Mes amis ___ gentils.','sont'],['son/sont','Elle promène ___ chien.','son'],['son/sont','Les oiseaux ___ sur la branche.','sont'],['son/sont','Il a oublié ___ goûter.','son'],
  ['on/ont','Les élèves ___ fini leur travail.','ont'],['on/ont','Demain, ___ ira à la plage.','on'],['on/ont','Mes cousins ___ un grand jardin.','ont'],['on/ont','Ce soir, ___ regarde un film.','on'],['on/ont','Les chats ___ des moustaches.','ont'],['on/ont','Quand il pleut, ___ reste à la maison.','on'],
 ];
+HOMO_BANK.push(...(EX.homo||[]));
 const buildHomo=([k,s,a])=>({title:'Complète avec : '+HOMO[k].c.join(' ou '),html:s.replace('___','<mark>____</mark>'),speak:s.replace('___',' … ')+' Choisis : '+HOMO[k].c.join(' ou '),kind:'choice',choices:HOMO[k].c,answer:a,hints:HOMO[k].h});
 
 const VERBS={'être':['suis','es','est','sommes','êtes','sont'],'avoir':['ai','as','a','avons','avez','ont'],'aller':['vais','vas','va','allons','allez','vont'],'faire':['fais','fais','fait','faisons','faites','font'],
@@ -423,6 +447,7 @@ const NATURE_BANK=[['Le chat dort sur le canapé.','chat','nom'],['Le chat dort 
  ['Les enfants jouent dans la cour.','jouent','verbe'],['Les enfants jouent dans la cour.','Les','déterminant'],['Un petit oiseau chante.','petit','adjectif'],['Un petit oiseau chante.','oiseau','nom'],
  ['Le gentil chien court vite.','gentil','adjectif'],['Le gentil chien court vite.','court','verbe'],['Cette maison est grande.','maison','nom'],['Cette maison est grande.','Cette','déterminant'],
  ['Nous mangeons une pomme.','mangeons','verbe'],['Nous mangeons une pomme.','pomme','nom'],['La mer est calme.','calme','adjectif'],['Mon vélo est neuf.','Mon','déterminant']];
+NATURE_BANK.push(...(EX.nature||[]));
 const buildNature=([s,w,n])=>({title:'Quelle est la nature du mot ?',html:s.replace(new RegExp('(^|\\s)'+w+'(?=[\\s.])'),'$1<mark>'+w+'</mark>'),speak:`Dans la phrase : ${s} Quelle est la nature du mot ${w} ?`,kind:'choice',choices:['nom','verbe','adjectif','déterminant'],answer:n,
   hints:['Un nom désigne une personne, un animal ou une chose. Un verbe dit ce qu’on fait. Un adjectif dit comment c’est. Un déterminant est le petit mot devant le nom.','Astuce : un verbe change si on dit « hier » ou « demain ». Devant un nom, on peut mettre « le » ou « un ».']});
 
@@ -431,6 +456,7 @@ const PLURAL_BANK=[['un cheval','des chevaux',['des chevals','des chevaux','des 
  ['un oiseau','des oiseaux',['des oiseaus','des oiseaux','des oiseau']],['une souris','des souris',['des souriss','des souris','des sourix']],['un nez','des nez',['des nezs','des nez','des nezes']],
  ['un genou','des genoux',['des genous','des genoux','des genou']],['un ballon','des ballons',['des ballon','des ballons','des ballonx']],['un feu','des feux',['des feus','des feux','des feu']],
  ['un clou','des clous',['des cloux','des clous','des clou']],['un animal','des animaux',['des animals','des animaux','des animales']]];
+PLURAL_BANK.push(...(EX.plural||[]));
 const buildPlural=([s,p,c])=>({title:'Mets au pluriel',html:`${s} → ?`,speak:`Comment écrit-on ${s} au pluriel ?`,kind:'choice',choices:shuffle(c),answer:p,
   hints:['En général, on ajoute un -s au pluriel. Mais certains mots sont spéciaux !','Les mots en -al deviennent souvent -aux. Les mots en -eau et -eu prennent un -x. Les mots qui finissent déjà par -s, -x ou -z ne changent pas. Bijou, caillou, chou, genou, hibou, joujou et pou prennent un -x !']});
 
@@ -449,19 +475,76 @@ const SCI_BANK=[
  {q:'Quel objet est attiré par un aimant ?',a:'Un trombone en fer',c:['Un trombone en fer','Une gomme','Une feuille de papier','Un crayon en bois'],h:['Un aimant attire certains métaux.','Cherche l’objet en métal.']},
  {q:'Quel astre nous donne la lumière du jour ?',a:'Le Soleil',c:['Le Soleil','La Lune','Mars','Une étoile filante'],h:['Il se lève le matin et se couche le soir.','La Lune, on la voit surtout la nuit.']},
 ];
-const buildSci=x=>({title:'Découvrir le monde',html:x.q,kind:'choice',choices:shuffle(x.c),answer:x.a,hints:x.h});
+const SCI=EX.sci||{};
+const ALL_SCI=SCI_BANK.concat(...Object.values(SCI));
+const buildSci=x=>({title:'Sciences',html:x.q,kind:'choice',choices:shuffle(x.c),answer:x.a,hints:x.h});
+
+/* =============== Nouveaux exercices de français =============== */
+const buildSyn=([m,t,a,c])=>({title:t==='synonyme'?'Trouve le synonyme':'Trouve le contraire',html:`Quel est le ${t} de « <mark>${m}</mark> » ?`,speak:`Quel est le ${t} de ${m} ?`,kind:'choice',choices:shuffle(c),answer:a,
+  hints:t==='synonyme'?['Un synonyme est un mot qui veut dire presque la même chose.',`Essaie de remplacer « ${m} » par chaque mot dans une phrase : lequel garde le même sens ?`]
+   :['Un contraire est un mot qui veut dire l’inverse.',`Pense à une phrase avec « ${m} », puis cherche le mot qui dit tout l’opposé.`]});
+const FEM_BANK=(EX.fem||[]).concat(EX.fadj||[]);
+const buildFem=([m,f,c])=>({title:'Mets au féminin',html:`${m} → ?`,speak:`Comment dit-on ${m} au féminin ?`,kind:'choice',choices:shuffle(c),answer:f,
+  hints:['Souvent, on ajoute un -e au féminin. Mais certains mots changent davantage !','Les mots en -eur deviennent souvent -euse ou -trice. Certains doublent leur dernière lettre (lion → lionne). Et certains changent complètement (roi → reine).']});
+const deacc=w=>w.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function genAlpha(){const W=EX.alpha||['arbre','chat','lune'];let ws;do{ws=shuffle(W).slice(0,4)}while(new Set(ws.map(w=>deacc(w)[0])).size<3);
+  const first=Math.random()<0.7,sorted=ws.slice().sort((a,b)=>deacc(a).localeCompare(deacc(b))),ans=first?sorted[0]:sorted[3];
+  return{title:'Ordre alphabétique',html:`Quel mot vient <b>en ${first?'premier':'dernier'}</b> dans le dictionnaire ?`,speak:`Quel mot vient en ${first?'premier':'dernier'} dans le dictionnaire ?`,kind:'choice',choices:ws,answer:ans,
+   hints:['Récite l’alphabet : a, b, c, d… Regarde la première lettre de chaque mot.','Si deux mots commencent par la même lettre, regarde la deuxième lettre.']}}
+
+/* =============== Nouveaux exercices de maths =============== */
+const fmtH=(h,m)=>m?`${h} h ${String(m).padStart(2,'0')}`:`${h} h`;
+function clockSVG(h,m){const a=(m/60)*360,b=((h%12)+m/60)*30,hand=(ang,len,w,c)=>{const r=(ang-90)*Math.PI/180;return `<line x1="100" y1="100" x2="${(100+len*Math.cos(r)).toFixed(1)}" y2="${(100+len*Math.sin(r)).toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`};
+  let t='';for(let i=1;i<=12;i++){const r=(i*30-90)*Math.PI/180;t+=`<text x="${(100+72*Math.cos(r)).toFixed(1)}" y="${(100+72*Math.sin(r)+8).toFixed(1)}" text-anchor="middle" font-size="22" font-weight="700" fill="#3b2f5c">${i}</text>`}
+  for(let i=0;i<60;i++){const r=(i*6-90)*Math.PI/180,l=i%5?88:82;t+=`<line x1="${(100+92*Math.cos(r)).toFixed(1)}" y1="${(100+92*Math.sin(r)).toFixed(1)}" x2="${(100+l*Math.cos(r)).toFixed(1)}" y2="${(100+l*Math.sin(r)).toFixed(1)}" stroke="#8a7fb0" stroke-width="${i%5?1:2.5}"/>`}
+  return `<svg viewBox="0 0 200 200" style="width:230px;display:block;margin:8px auto"><circle cx="100" cy="100" r="96" fill="#fff" stroke="#9b6cff" stroke-width="6"/>${t}${hand(b,48,8,'#3b2f5c')}${hand(a,74,5,'#ff5fa2')}<circle cx="100" cy="100" r="6" fill="#3b2f5c"/></svg>`}
+function genHeure(){const h=rand(1,12),m=pick([0,0,15,30,45,rand(1,11)*5]);const ans=fmtH(h,m);
+  const opts=new Set([ans]);const cand=[fmtH(h%12+1,m),fmtH(h===1?12:h-1,m),fmtH(m/5||12,(h%12)*5),fmtH(h,(m+30)%60),fmtH(h,m===0?15:0)];
+  for(const c of shuffle(cand)){if(opts.size>=4)break;opts.add(c)}
+  return{title:'Lire l’heure',html:`Quelle heure est-il ? ${clockSVG(h,m)}<span class="small">La petite aiguille noire montre les heures, la grande aiguille rose les minutes.</span>`,speak:'Quelle heure est-il ?',kind:'choice',choices:shuffle([...opts]),answer:ans,
+   hints:['Regarde d’abord la petite aiguille : elle montre les heures.','La grande aiguille montre les minutes : chaque chiffre vaut 5 minutes (le 3 = 15 minutes, le 6 = 30 minutes).']}}
+const CNT=['','une','deux','trois','quatre','cinq'];
+function genMonnaie(){if(Math.random()<0.4){const prix=rand(3,19),paye=prix<10?pick([10,20]):20;
+   return{title:'La monnaie',html:`Tu achètes un jouet à ${prix} €. Tu paies avec un billet de ${paye} €. Combien d’argent le vendeur te rend-il ?`,kind:'number',answer:paye-prix,
+    hints:['On cherche ce qu’il manque pour aller du prix jusqu’au billet.',`Compte à partir de ${prix} jusqu’à ${paye}.`]}}
+  const vals=shuffle([20,10,5,2,1]).slice(0,rand(2,3)).sort((a,b)=>b-a);let tot=0;const parts=vals.map(v=>{const n=rand(1,v>=10?2:4);tot+=n*v;return `${CNT[n]} ${v>=5?'billet':'pièce'}${n>1?'s':''} de ${v} €`});
+  return{title:'La monnaie',html:`Dans ta tirelire, tu as : ${parts.slice(0,-1).join(', ')} et ${parts[parts.length-1]}. Combien d’euros as-tu en tout ?`,kind:'number',answer:tot,
+   hints:['Calcule d’abord la valeur de chaque sorte de billet ou de pièce.','Puis additionne le tout. Par exemple : deux billets de 10 €, c’est 20 €.']}}
+function genDouble(){const v=rand(0,3);
+  if(v===0){const n=rand(6,49);return{title:'Les doubles',html:`Quel est le double de ${n} ?`,kind:'number',answer:2*n,hints:['Le double, c’est le nombre ajouté à lui-même.',`Calcule ${n} + ${n}. Tu peux doubler les dizaines puis les unités.`]}}
+  if(v===1){const n=rand(1,9)*pick([10,100]);return{title:'Les doubles',html:`Quel est le double de ${n} ?`,kind:'number',answer:2*n,hints:['Le double, c’est le nombre ajouté à lui-même.','Pense au double du chiffre, puis ajoute les zéros.']}}
+  if(v===2){const n=rand(3,49)*2;return{title:'Les moitiés',html:`Quelle est la moitié de ${n} ?`,kind:'number',answer:n/2,hints:['La moitié, c’est partager en 2 parts égales.',`Quel nombre ajouté à lui-même donne ${n} ?`]}}
+  const n=rand(1,9)*2*pick([10,100]);return{title:'Les moitiés',html:`Quelle est la moitié de ${n} ?`,kind:'number',answer:n/2,hints:['La moitié, c’est partager en 2 parts égales.','Pense à la moitié du nombre sans les zéros, puis remets les zéros.']}}
+function genMesure(){const v=rand(0,6);
+  if(v===0){const k=rand(1,9);return{title:'Les mesures',html:`${k} m = ? cm`,speak:`${k} mètres, ça fait combien de centimètres ?`,kind:'number',answer:k*100,hints:['1 mètre = 100 centimètres.',`Il y a ${k} fois 100 centimètres.`]}}
+  if(v===1){const k=rand(1,4),c=rand(5,95);return{title:'Les mesures',html:`${k} m ${c} cm = ? cm`,speak:`${k} mètres et ${c} centimètres, ça fait combien de centimètres ?`,kind:'number',answer:k*100+c,hints:['1 mètre = 100 centimètres.',`Transforme d’abord ${k} m en centimètres, puis ajoute ${c}.`]}}
+  if(v===2){const k=rand(1,9);return{title:'Les mesures',html:`${k} km = ? m`,speak:`${k} kilomètres, ça fait combien de mètres ?`,kind:'number',answer:k*1000,hints:['1 kilomètre = 1 000 mètres.',`Il y a ${k} fois 1 000 mètres.`]}}
+  if(v===3){const k=rand(1,9);return{title:'Les mesures',html:`${k} kg = ? g`,speak:`${k} kilos, ça fait combien de grammes ?`,kind:'number',answer:k*1000,hints:['1 kilogramme = 1 000 grammes.',`Il y a ${k} fois 1 000 grammes.`]}}
+  if(v===4){const k=rand(1,9);return{title:'Les mesures',html:`${k} cm = ? mm`,speak:`${k} centimètres, ça fait combien de millimètres ?`,kind:'number',answer:k*10,hints:['1 centimètre = 10 millimètres.','Regarde ta règle : entre deux centimètres, il y a 10 petits traits.']}}
+  if(v===5){const k=rand(1,3);return{title:'Les durées',html:`${k} h = ? min`,speak:`${k} heure${k>1?'s':''}, ça fait combien de minutes ?`,kind:'number',answer:k*60,hints:['1 heure = 60 minutes.',`Il y a ${k} fois 60 minutes.`]}}
+  const k=rand(1,3);return{title:'Les durées',html:`${k} jour${k>1?'s':''} = ? h`,speak:`${k} jour${k>1?'s':''}, ça fait combien d’heures ?`,kind:'number',answer:k*24,hints:['1 jour = 24 heures.',`Il y a ${k} fois 24 heures.`]}}
 
 const SUBJECTS={
  maths:{label:'Maths',ic:'🔢',color:'#4dabf7',topics:[
   {id:'add',label:'Additions posées',ic:'➕',gen:genPoseeAdd,n:5},{id:'sub',label:'Soustractions posées',ic:'➖',gen:genPoseeSub,n:5},{id:'mental',label:'Calcul mental',ic:'⚡',gen:genMental},{id:'mult',label:'Tables de multiplication',ic:'✖️',gen:genMult},
-  {id:'num',label:'Les nombres jusqu’à 10 000',ic:'🔟',gen:genNum},{id:'dict',label:'Dictée de nombres',ic:'🎧',gen:genDictNb},{id:'pb',label:'Petits problèmes',ic:'🧩',gen:genPb}]},
+  {id:'num',label:'Les nombres jusqu’à 10 000',ic:'🔟',gen:genNum},{id:'dict',label:'Dictée de nombres',ic:'🎧',gen:genDictNb},{id:'pb',label:'Petits problèmes',ic:'🧩',gen:genPb},
+  {id:'heure',label:'Lire l’heure',ic:'🕒',gen:genHeure},{id:'monnaie',label:'La monnaie',ic:'💶',gen:genMonnaie},{id:'double',label:'Doubles et moitiés',ic:'🪞',gen:genDouble},{id:'mesure',label:'Les mesures',ic:'📏',gen:genMesure}]},
  francais:{label:'Français',ic:'📚',color:'#ff7fbf',topics:[
-  {id:'homo',label:'a/à, et/est, son/sont, on/ont',ic:'🔤',bank:HOMO_BANK,build:buildHomo},{id:'conj',label:'Conjugaison au présent',ic:'📝',gen:genConj},
-  {id:'nature',label:'Nom, verbe, adjectif…',ic:'🏷️',bank:NATURE_BANK,build:buildNature},{id:'plur',label:'Le pluriel',ic:'👯',bank:PLURAL_BANK,build:buildPlural}]},
- sciences:{label:'Sciences',ic:'🔬',color:'#2fb36b',topics:[{id:'monde',label:'Découvrir le monde',ic:'🌍',bank:SCI_BANK,build:buildSci}]},
+  {id:'homo',label:'a/à, et/est, son/sont, on/ont, ou/où',ic:'🔤',bank:HOMO_BANK,build:buildHomo},{id:'conj',label:'Conjugaison au présent',ic:'📝',gen:genConj},
+  {id:'nature',label:'Nom, verbe, adjectif…',ic:'🏷️',bank:NATURE_BANK,build:buildNature},{id:'plur',label:'Le pluriel',ic:'👯',bank:PLURAL_BANK,build:buildPlural},
+  {id:'fem',label:'Le féminin',ic:'👧',bank:FEM_BANK,build:buildFem},{id:'syn',label:'Synonymes et contraires',ic:'🔁',bank:EX.syn||[],build:buildSyn},{id:'alpha',label:'L’ordre alphabétique',ic:'🔠',gen:genAlpha}]},
+ sciences:{label:'Sciences',ic:'🔬',color:'#2fb36b',topics:[
+  {id:'vivant',label:'Les animaux et les plantes',ic:'🐞',bank:SCI.vivant||[],build:buildSci},{id:'corps',label:'Le corps humain',ic:'🫀',bank:SCI.corps||[],build:buildSci},
+  {id:'matiere',label:'L’eau et la matière',ic:'💧',bank:SCI.matiere||[],build:buildSci},{id:'ciel',label:'Le ciel et la Terre',ic:'🪐',bank:SCI.ciel||[],build:buildSci},
+  {id:'objets',label:'Objets et électricité',ic:'💡',bank:SCI.objets||[],build:buildSci},{id:'monde',label:'Tout mélangé',ic:'🌍',bank:ALL_SCI,build:buildSci}]},
 };
 const N_Q=8;
-function makeQuestions(tp){const N=tp.n||N_Q;if(tp.bank)return shuffle(tp.bank).slice(0,N).map(tp.build);
+/* Anti-répétition : on propose d'abord les questions pas encore vues ; quand tout a été vu, on recommence un tour */
+const qKey=x=>(typeof x==='string'?x:Array.isArray(x)?x.slice(0,2).join('|'):(x.q||'')+'|'+(x.r||x.a||'')).slice(0,70);
+function pickFresh(key,bank,N){const seen=new Set(S.seen[key]||[]);let fresh=shuffle(bank.filter(x=>!seen.has(qKey(x))));
+  if(fresh.length<N){const rest=shuffle(bank.filter(x=>seen.has(qKey(x))));S.seen[key]=fresh.map(qKey);fresh=fresh.concat(rest)}
+  const out=fresh.slice(0,N);S.seen[key]=(S.seen[key]||[]).concat(out.map(qKey));return out}
+function makeQuestions(tp,key){const N=tp.n||N_Q;if(tp.bank)return(key?pickFresh(key,tp.bank,N):shuffle(tp.bank).slice(0,N)).map(tp.build);
   const out=[],seen=new Set();let guard=0;while(out.length<N&&guard++<200){const q=tp.gen();if(!seen.has(q.html+q.speak)){seen.add(q.html+q.speak);out.push(q)}}return out}
 
 /* =============== Cartes mémoire (répétition espacée) =============== */
@@ -492,7 +575,10 @@ const BADGES=[
  {id:'fly',ic:'🪽',n:'Premier envol',d:'Atteindre le stade « Alicorne volante »',t:()=>stageOf(S.stars)>=5},
  {id:'rainbow',ic:'🌈',n:'Arc-en-ciel',d:'Atteindre le stade « Gardienne de l’arc-en-ciel »',t:()=>stageOf(S.stars)>=7},
  {id:'royal',ic:'👑',n:'Alicorne royale',d:'Atteindre le stade « Alicorne royale »',t:()=>stageOf(S.stars)>=8},
- {id:'legend',ic:'💫',n:'Légende',d:'Atteindre le dernier stade : « Alicorne légendaire »',t:()=>stageOf(S.stars)>=9},
+ {id:'legend',ic:'💫',n:'Légende',d:'Atteindre le dernier stade : « Alicorne légendaire »',t:()=>S.cycle>0||stageOf(S.stars)>=9},
+ {id:'sanct',ic:'🏰',n:'Le Sanctuaire',d:'Accueillir une nouvelle créature dans un œuf mystère',t:()=>S.sanctuary.length>=1},
+ {id:'dhatch',ic:'🐉',n:'Surprise !',d:'Faire éclore l’œuf mystère',t:()=>S.cycle>=1&&stageOf(S.stars)>=2},
+ {id:'dlegend',ic:'🔥',n:'Dragon légendaire',d:'Atteindre le dernier stade : « Dragon légendaire »',t:()=>S.cycle>=1&&stageOf(S.stars)>=9},
 ];
 function checkBadges(ctx){const got=BADGES.filter(b=>!S.badges.includes(b.id)&&b.t(ctx));got.forEach(b=>S.badges.push(b.id));if(got.length){save();got.forEach((b,i)=>setTimeout(()=>toast(`${b.ic} Nouveau badge : ${b.n} !`),800+i*2600))}}
 
@@ -501,15 +587,15 @@ let toastT;function toast(m){const t=document.getElementById('toast');t.textCont
 function confetti(n=30){const em=['⭐','✨','💜','🌸','🌈','💫'];for(let i=0;i<n;i++){const s=document.createElement('span');s.className='confetti';s.textContent=pick(em);s.style.left=Math.random()*100+'vw';s.style.animationDuration=(2+Math.random()*2)+'s';s.style.animationDelay=Math.random()*0.6+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),5000)}}
 function touchStreak(){const t=today();if(S.streak.last===t)return;S.streak.count=S.streak.last===addDays(t,-1)?S.streak.count+1:1;S.streak.last=t}
 function addStars(n){const before=stageOf(S.stars);S.stars+=n;const after=stageOf(S.stars);return after>before?after:null}
-async function showEvolution(st){await loadStage(st);loadStage(Math.min(LAST,st+1));const m=document.createElement('div');m.className='modal';
-  m.innerHTML=`<div class="card"><h1>Waouh ! ✨</h1><div class="mascot happy">${mascotSVG(st,S.palette,'joie')}</div><h2>${esc(STAGES[st].m.replace('{name}',S.name))}</h2><p class="small" style="font-size:19px">Nouveau stade : « ${STAGES[st].n} »</p><button class="btn pink" id="evok">Trop bien !</button></div>`;
+async function showEvolution(st){const STAGES=STG();await loadStage(st);loadStage(Math.min(LAST,st+1));const m=document.createElement('div');m.className='modal';
+  m.innerHTML=`<div class="card"><h1>Waouh ! ✨</h1><div class="mascot happy">${mascotSVG(st,S.palette,'joie')}</div><h2>${esc(STAGES[st].m.replace('{name}',S.name))}</h2><p class="small" style="font-size:19px">Nouveau stade : « ${STAGES[st].n} »</p>${st===LAST&&NEXT_C()?'<p style="font-size:19px">🥚 Un œuf mystère t’attend sur l’écran d’accueil…</p>':''}<button class="btn pink" id="evok">Trop bien !</button></div>`;
   document.body.appendChild(m);confetti(40);say('Waouh ! '+STAGES[st].m.replace('{name}',S.name));m.querySelector('#evok').onclick=()=>{m.remove();render()}}
 
 /* =============== Navigation =============== */
 let VIEW={name:'home'};
 function go(name,arg){hush();VIEW={name,arg};window.scrollTo(0,0);render()}
 function render(){if(!S.setup&&VIEW.name!=='setup')VIEW={name:'setup',step:0};
-  ({home:rHome,lessons:rLessons,lesson:rLesson,subject:rSubject,quiz:rQuiz,result:rResult,decks:rDecks,flash:rFlash,badges:rBadges,setup:rSetup,parent:rParent})[VIEW.name]()}
+  ({home:rHome,lessons:rLessons,lesson:rLesson,subject:rSubject,quiz:rQuiz,result:rResult,decks:rDecks,flash:rFlash,badges:rBadges,sanct:rSanct,egg:rEgg,setup:rSetup,parent:rParent})[VIEW.name]()}
 const backBtn=(to='home',arg)=>`<button class="pill" onclick="go('${to}'${arg?`,'${arg}'`:''})">⬅ Retour</button>`;
 
 /* ---------- Mise en route ---------- */
@@ -524,20 +610,22 @@ function finishSetup(){const n=SETUP.name.trim();if(!n){toast('Choisis un préno
   S.name=n;S.palette=SETUP.pal;S.setup=true;save();go('home');setTimeout(()=>say(`Voici ton œuf magique ! Gagne des étoiles pour faire éclore ${n}.`),300)}
 
 /* ---------- Accueil ---------- */
-function rHome(){const st=stageOf(S.stars),nx=STAGES[st+1],pct=Math.round(stageProgress()*100);
-  const msgs=asleep()?[`Zzz… ${esc(S.name)} fait la sieste. Termine une session pour la réveiller ! 😴`,'Zzz… Zzz… (Elle rêve d’étoiles ✨)']:st<=1?[`Ton œuf frémit… Gagne des étoiles pour faire éclore ${esc(S.name)} !`,'Il se passe quelque chose dans cet œuf… 🥚✨']
-   :[`Coucou ! C’est ${esc(S.name)} ! On révise ensemble ?`,'Chaque étoile me rend plus forte ! ⭐','Tu es vraiment douée, tu sais ? 💜','J’ai hâte de voir mes ailes grandir ! 🪽','Une petite session et je brille encore plus ✨'];
+function rHome(){const STAGES=STG(),st=stageOf(S.stars),nx=STAGES[st+1],pct=Math.round(stageProgress()*100);if(st===LAST&&NEXT_C())loadStage(0,S.cycle+1);
+  const msgs=asleep()?[`Zzz… ${esc(S.name)} fait la sieste. Termine une session pour réveiller ${esc(S.name)} ! 😴`,`Zzz… Zzz… (${esc(S.name)} rêve d’étoiles ✨)`]:st<=1?[`Ton œuf frémit… Gagne des étoiles pour faire éclore ${esc(S.name)} !`,'Il se passe quelque chose dans cet œuf… 🥚✨']
+   :[`Coucou ! C’est ${esc(S.name)} ! On révise ensemble ?`,'Chaque étoile me fait grandir ! ⭐','Tu es vraiment douée, tu sais ? 💜','J’ai hâte de voir mes ailes grandir ! 🪽','Une petite session et je brille encore plus ✨'];
   const doneToday=S.streak.last===today();const due=DECKS.reduce((a,d)=>a+deckQueue(d.id).length,0);
   $app.innerHTML=`<div class="top"><div class="pill">⭐ ${S.stars}</div><div class="pill">🔥 ${S.streak.count} jour${S.streak.count>1?'s':''}</div><div class="grow"></div><button class="pill" onclick="go('parent')">🔒 Parents</button></div>
   <div class="home"><div class="card mascot-card"><div class="bubble">${pick(msgs)}</div>
    <div class="mascot" onclick="petMascot(this)">${myMascot(asleep()?'dodo':'')}</div>
    <div class="mname">${esc(S.name)}</div><div class="mstage">${STAGES[st].n}</div><div class="bar"><div style="width:${pct}%"></div></div>
-   <div class="small">${nx?`Encore ${nx.min-S.stars} ⭐ pour devenir « ${nx.n} »`:'Ton alicorne est devenue une légende ! 💫'}</div></div>
+   <div class="small">${nx?`Encore ${th(st+1)-S.stars} ⭐ pour devenir « ${nx.n} »`:CUR().legend}</div>
+   ${st===LAST&&NEXT_C()?`<button class="btn pink" style="margin-top:12px" onclick="newEgg()">🥚 Un œuf mystère est apparu !</button>`:''}</div>
   <div class="menu">
    <div class="defi">${doneToday?'✅ Défi du jour réussi ! Bravo !':'🎯 Défi du jour : termine une session pour garder ta série 🔥'}</div>
    ${Object.entries(SUBJECTS).filter(([k])=>k!=='lecons').map(([k,s])=>`<button class="big" style="background:${s.color}" onclick="go('subject','${k}')"><span class="ic">${s.ic}</span>${s.label}</button>`).join('')}
    <button class="big" style="background:#9b6cff" onclick="go('decks')">${due?`<span class="tag">${due}</span>`:''}<span class="ic">🃏</span>Cartes mémoire</button>
    <button class="big" style="background:#14b8a6" onclick="go('lessons')">${S.lessons.length?`<span class="tag">${S.lessons.length}</span>`:''}<span class="ic">📒</span>Mes leçons</button>
+   ${S.sanctuary.length?`<button class="big" style="background:#e8590c" onclick="go('sanct')"><span class="ic">🏰</span>Mon sanctuaire</button>`:''}
    <button class="big" style="background:#ffb238" onclick="go('badges')"><span class="ic">🏅</span>Badges (${S.badges.length}/${BADGES.length})</button>
   </div></div>`}
 
@@ -549,7 +637,7 @@ function rSubject(){const k=VIEW.arg,s=SUBJECTS[k];
 
 /* ---------- Quiz ---------- */
 let Q=null;
-function startQuiz(k,id){const tp=SUBJECTS[k].topics.find(t=>t.id===id);Q={k,id,label:tp.label,qs:makeQuestions(tp),i:0,stars:0,res:[]};resetQ();VIEW={name:'quiz'};render();autoSpeak()}
+function startQuiz(k,id){const tp=SUBJECTS[k].topics.find(t=>t.id===id);Q={k,id,label:tp.label,qs:makeQuestions(tp,k+'.'+id),i:0,stars:0,res:[]};resetQ();VIEW={name:'quiz'};render();autoSpeak()}
 function resetQ(){Object.assign(Q,{tries:0,hints:0,wrong:[],input:'',state:'ask',msg:'',mt:''});const q=Q.qs[Q.i];Q.pz=q&&q.kind==='posee'?{v:{},sel:'r0',bad:[],n:pzCols(q)}:null}
 const curQ=()=>Q.qs[Q.i];
 function autoSpeak(){if(S.autoRead){const q=curQ();say(q.speak||plain(q.html))}}
@@ -618,6 +706,32 @@ function flashAns(ok){const c=F.q[F.i],t=today(),st=S.cards[c.id]||{box:0};S.car
      <p style="font-size:20px">Les cartes difficiles reviendront bientôt pour t’entraîner.</p><div class="actions"><button class="btn pink" onclick="go('home')">🏠 Accueil</button></div></div>`;
     say(`Bravo ! Tu gagnes ${F.known} étoiles !`);if(evo)setTimeout(()=>showEvolution(evo),900);return}
   save();rFlash();if(S.autoRead)say(plain(F.q[F.i].front))}
+
+/* ---------- Nouvel œuf et sanctuaire ---------- */
+function newEgg(){if(stageOf(S.stars)!==LAST||!NEXT_C())return;loadStage(0,S.cycle+1);loadStage(1,S.cycle+1);EGG={name:''};go('egg');
+  say(`${S.name} est devenue une légende. Elle part vivre au Sanctuaire, mais elle t’a laissé un cadeau : un œuf mystère ! Quelle créature va en sortir ?`)}
+let EGG={name:''};
+function rEgg(){const c=S.cycle+1;
+  $app.innerHTML=`<div class="card center"><h1>Un œuf mystère ! 🥚✨</h1>
+   <div class="row" style="display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap">
+    <div style="width:200px"><div class="mascot">${mascotSVG(LAST,S.palette,'joie')}</div><div class="small">${esc(S.name)} part au Sanctuaire 🏰</div></div>
+    <div style="font-size:44px">➜</div>
+    <div style="width:200px"><div class="mascot happy">${mascotSVG(0,S.palette,'',c)}</div><div class="small">Quelle créature va naître ?</div></div></div>
+   <p style="font-size:20px">${esc(S.name)} est devenue une légende ! Elle part vivre au Sanctuaire, où tu pourras lui rendre visite quand tu veux.<br>Elle t’a laissé un œuf mystère. Pour le faire éclore, il faudra encore plus d’étoiles !</p>
+   <h2>Donne un prénom à ta future créature</h2>
+   <input id="nm" class="field center" maxlength="16" placeholder="Son prénom…" value="${esc(EGG.name)}" oninput="EGG.name=this.value">
+   <div class="actions"><button class="btn" onclick="go('home')">Plus tard</button><button class="btn pink" onclick="hatchCycle()">C’est parti ! ✨</button></div></div>`}
+function hatchCycle(){const n=EGG.name.trim();if(!n){toast('Choisis un prénom pour ta future créature ✨');return}
+  if(stageOf(S.stars)!==LAST||!NEXT_C())return go('home');
+  S.sanctuary.push({c:S.cycle,name:S.name,date:today()});S.cycle++;S.cycleBase=S.stars;S.name=n;save();checkBadges();
+  go('home');confetti(30);setTimeout(()=>say(`Voici ton œuf mystère ! Gagne des étoiles pour faire éclore ${n}.`),300)}
+function rSanct(){
+  $app.innerHTML=`<div class="top">${backBtn()}<h1 style="margin:0">🏰 Mon sanctuaire</h1></div>
+   <p style="font-size:19px">Ici vivent les créatures que tu as fait grandir jusqu’au bout. Touche-les pour leur dire bonjour !</p>
+   <div class="badges">${S.sanctuary.map((x,i)=>{const C=CREATURES[x.c]||CREATURES[0];return `<div class="badge"><div class="mascot" onclick="sanctPet(this,${i})">${mascotSVG(LAST,S.palette,'',x.c)}</div>
+    <b>${esc(x.name)}</b><span class="small">${C.stages[LAST].n}<br>depuis le ${x.date.split('-').reverse().join('/')}</span></div>`}).join('')}</div>`}
+function sanctPet(el,i){const x=S.sanctuary[i];el.classList.remove('happy');void el.offsetWidth;el.classList.add('happy');el.innerHTML=mascotSVG(LAST,S.palette,'joie',x.c);say(`Coucou ! C’est ${x.name} !`);
+  setTimeout(()=>{if(document.body.contains(el))el.innerHTML=mascotSVG(LAST,S.palette,'',x.c)},2500)}
 
 /* ---------- Badges ---------- */
 function rBadges(){$app.innerHTML=`<div class="top">${backBtn()}<h1 style="margin:0">🏅 Mes badges</h1></div><div class="badges">
