@@ -771,7 +771,7 @@ async function exportData(){const name='etoilia-sauvegarde-'+today()+'.json',dat
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 function importData(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(typeof d.stars!=='number')throw 0;
   if(!confirm('Remplacer toutes les données actuelles par cette sauvegarde ?'))return;const ph=d._photos;delete d._photos;S=Object.assign(clone(DEFAULT),d);save();if(ph)for(const k in ph)DB.put(k,ph[k]).catch(()=>{});toast('Sauvegarde restaurée ✅');rParent()}catch(e){toast('Ce fichier n’est pas une sauvegarde Étoilia')}};r.readAsText(f)}
-function resetAll(){if(confirm('Effacer TOUTES les données (étoiles, progrès, cartes) ? C’est définitif.')&&confirm('Vraiment sûr ? Pensez à sauvegarder avant.')){localStorage.removeItem(KEY);DB.tx('readwrite',st=>st.clear()).catch(()=>{});S=load();P={unlocked:false,tab:'prog',buf:'',mode:null,first:''};SETUP={pal:0,name:''};go('setup')}}
+function resetAll(){if(confirm('Effacer TOUTES les données (étoiles, progrès, cartes) ? C’est définitif.')&&confirm('Vraiment sûr ? Pensez à sauvegarder avant.')){localStorage.removeItem(KEY);DB.tx('readwrite',st=>st.clear()).catch(()=>{});S=load();syncBundled();P={unlocked:false,tab:'prog',buf:'',mode:null,first:''};SETUP={pal:0,name:''};go('setup')}}
 
 syncBundled();
 preloadImages().then(render);
