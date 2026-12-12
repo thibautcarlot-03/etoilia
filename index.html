@@ -245,8 +245,8 @@ label.lbl{display:block;font-weight:800;margin:12px 0 6px}
 <body>
 <div id="app"></div>
 <div id="toast"></div>
-<script src="lecons/lecons.js?v=2026-12-13v"></script>
-<script src="exercices.js?v=2026-12-13v"></script>
+<script src="lecons/lecons.js?v=2026-12-13w"></script>
+<script src="exercices.js?v=2026-12-13w"></script>
 <script>
 'use strict';
 /* =============== Utilitaires =============== */
@@ -281,7 +281,7 @@ function dec(n){const s=String(n),p=[];for(let i=0;i<s.length;i++){const d=+s[i]
 /* =============== Sauvegarde (uniquement sur la tablette) =============== */
 const KEY='etoilia-v1';
 /* Mise à jour automatique : si une nouvelle version est en ligne, on recharge (sauf en plein exercice) */
-const APP_V='2026-12-13v';
+const APP_V='2026-12-13w';
 function checkUpdate(){if(location.protocol==='file:')return;fetch('index.html?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const APP_V='([^']+)'/.exec(t);
   if(m&&m[1]!==APP_V&&!['quiz','flash'].includes(VIEW.name)&&sessionStorage.getItem('etoilia-upd')!==m[1]){sessionStorage.setItem('etoilia-upd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setTimeout(checkUpdate,4000);
@@ -366,11 +366,11 @@ const SIR_STAGES=[
  {n:'Gardienne éternelle',min:650,m:'Incroyable ! {name} est maintenant la gardienne éternelle des marées !'}];
 /* Les créatures, dans l'ordre. mult : combien d'étoiles en plus il faut par rapport à l'alicorne */
 const CREATURES=[
- {id:'alicorne',nom:'Alicorne',dir:'img/',mult:1,stages:ALI_STAGES,legend:'Ton alicorne est devenue une légende ! 💫'},
- {id:'dragon',nom:'Dragon',dir:'img/dragon/',mult:1.5,stages:DRA_STAGES,legend:'Ton dragon est devenu une légende ! 🔥'},
- {id:'fee',nom:'Fée des rêves',dir:'img/fee/',mult:1.5,stages:FEE_STAGES,legend:'Ta fée est devenue une légende ! 🌙'},
- {id:'phenix',nom:'Phénix',dir:'img/phenix/',mult:1.5,stages:PHE_STAGES,legend:'Ton phénix est devenu une légende ! ☀️'},
- {id:'sirene',nom:'Sirène',dir:'img/sirene/',mult:1.5,stages:SIR_STAGES,legend:'Ta sirène est devenue une légende ! 🐚'}];
+ {id:'alicorne',nom:'Alicorne',dir:'img/',mult:2,stages:ALI_STAGES,legend:'Ton alicorne est devenue une légende ! 💫'},
+ {id:'dragon',nom:'Dragon',dir:'img/dragon/',mult:2,stages:DRA_STAGES,legend:'Ton dragon est devenu une légende ! 🔥'},
+ {id:'fee',nom:'Fée des rêves',dir:'img/fee/',mult:2,stages:FEE_STAGES,legend:'Ta fée est devenue une légende ! 🌙'},
+ {id:'phenix',nom:'Phénix',dir:'img/phenix/',mult:2,stages:PHE_STAGES,legend:'Ton phénix est devenu une légende ! ☀️'},
+ {id:'sirene',nom:'Sirène',dir:'img/sirene/',mult:2,stages:SIR_STAGES,legend:'Ta sirène est devenue une légende ! 🐚'}];
 const CUR=()=>CREATURES[S.cycle]||CREATURES[0];
 const STG=()=>CUR().stages;
 const LAST=9;
@@ -391,6 +391,12 @@ const hasImages=(c=S.cycle)=>!!IMG[c+':0'];
 const PEND={};
 let UID=0;
 const stageOf=st=>{let s=0;STG().forEach((x,i)=>{if(st>=th(i))s=i});return s};
+/* Passage à x2 (13/12/2026) : l'animal en cours garde exactement son stade et sa progression ; seule la suite demande 2 fois plus d'étoiles */
+function migrateMult(){if(S.multV===2)return;const C=CUR(),old=C.id==='alicorne'?1:1.5,oldKey=S.cycle+':'+S.cycleBase;
+  const before=STG().filter(x=>S.stars>=S.cycleBase+Math.round(x.min*old)).length-1;
+  const done=(S.stars-S.cycleBase)/old;S.cycleBase=Math.round(S.stars-done*C.mult);let g=0;while(stageOf(S.stars)<before&&g++<50)S.cycleBase--;
+  if(S.hv&&S.hv[oldKey]){S.hv[S.cycle+':'+S.cycleBase]=1}S.multV=2;save()}
+migrateMult();
 const starPath=(x,y,r)=>{let d='';for(let i=0;i<10;i++){const a=Math.PI/5*i-Math.PI/2,rr=i%2?r*0.45:r;d+=(i?'L':'M')+(x+rr*Math.cos(a)).toFixed(1)+' '+(y+rr*Math.sin(a)).toFixed(1)}return d+'Z'};
 
 function eggSVG(p,glow){
@@ -1354,8 +1360,8 @@ async function exportData(){const name='etoilia-sauvegarde-'+today()+'.json',dat
   try{const file=new File([data],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Sauvegarde Étoilia'});return}}catch(e){if(e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 function importData(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(typeof d.stars!=='number')throw 0;
-  if(!confirm('Remplacer toutes les données actuelles par cette sauvegarde ?'))return;const ph=d._photos;delete d._photos;S=Object.assign(clone(DEFAULT),d);save();if(ph)for(const k in ph)DB.put(k,ph[k]).catch(()=>{});toast('Sauvegarde restaurée ✅');rParent()}catch(e){toast('Ce fichier n’est pas une sauvegarde Étoilia')}};r.readAsText(f)}
-function resetAll(){if(confirm('Effacer TOUTES les données (étoiles, progrès, cartes) ? C’est définitif.')&&confirm('Vraiment sûr ? Pensez à sauvegarder avant.')){localStorage.removeItem(KEY);DB.tx('readwrite',st=>st.clear()).catch(()=>{});S=load();syncBundled();P={unlocked:false,tab:'prog',buf:'',mode:null,first:''};SETUP={pal:0,name:''};go('setup')}}
+  if(!confirm('Remplacer toutes les données actuelles par cette sauvegarde ?'))return;const ph=d._photos;delete d._photos;S=Object.assign(clone(DEFAULT),d);migrateMult();save();if(ph)for(const k in ph)DB.put(k,ph[k]).catch(()=>{});toast('Sauvegarde restaurée ✅');rParent()}catch(e){toast('Ce fichier n’est pas une sauvegarde Étoilia')}};r.readAsText(f)}
+function resetAll(){if(confirm('Effacer TOUTES les données (étoiles, progrès, cartes) ? C’est définitif.')&&confirm('Vraiment sûr ? Pensez à sauvegarder avant.')){localStorage.removeItem(KEY);DB.tx('readwrite',st=>st.clear()).catch(()=>{});S=load();S.multV=2;save();syncBundled();P={unlocked:false,tab:'prog',buf:'',mode:null,first:''};SETUP={pal:0,name:''};go('setup')}}
 
 syncBundled();
 preloadImages().then(render);
