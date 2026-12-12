@@ -205,8 +205,8 @@ label.lbl{display:block;font-weight:800;margin:12px 0 6px}
 <body>
 <div id="app"></div>
 <div id="toast"></div>
-<script src="lecons/lecons.js?v=2026-12-13c"></script>
-<script src="exercices.js?v=2026-12-13c"></script>
+<script src="lecons/lecons.js?v=2026-12-13d"></script>
+<script src="exercices.js?v=2026-12-13d"></script>
 <script>
 'use strict';
 /* =============== Utilitaires =============== */
@@ -241,7 +241,7 @@ function dec(n){const s=String(n),p=[];for(let i=0;i<s.length;i++){const d=+s[i]
 /* =============== Sauvegarde (uniquement sur la tablette) =============== */
 const KEY='etoilia-v1';
 /* Mise à jour automatique : si une nouvelle version est en ligne, on recharge (sauf en plein exercice) */
-const APP_V='2026-12-13c';
+const APP_V='2026-12-13d';
 function checkUpdate(){if(location.protocol==='file:')return;fetch('index.html?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const APP_V='([^']+)'/.exec(t);
   if(m&&m[1]!==APP_V&&!['quiz','flash'].includes(VIEW.name)&&sessionStorage.getItem('etoilia-upd')!==m[1]){sessionStorage.setItem('etoilia-upd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setTimeout(checkUpdate,4000);
@@ -302,11 +302,23 @@ const FEE_STAGES=[
  {n:'Gardienne de la lune',min:340,m:'{name} veille sur les rêves au clair de lune !'},
  {n:'Gardienne royale',min:470,m:'{name} reçoit sa couronne : c’est une gardienne royale !'},
  {n:'Gardienne éternelle',min:650,m:'Incroyable ! {name} est maintenant la gardienne éternelle des rêves !'}];
+const PHE_STAGES=[
+ {n:'Œuf de braise',min:0,m:''},
+ {n:'Œuf craquelé',min:10,m:'Ton œuf de braise se fissure… un œil turquoise te regarde !'},
+ {n:'Bébé phénix',min:25,m:'L’œuf a éclos ! Surprise : c’est un bébé phénix ! Voici {name} !'},
+ {n:'Petit phénix',min:55,m:'Regarde ! Les petites ailes de {name} s’ouvrent !'},
+ {n:'Phénix rubis',min:100,m:'Les plumes de {name} brillent comme des rubis !'},
+ {n:'Phénix apprenti',min:160,m:'{name} s’envole dans un tourbillon de flammes dorées !'},
+ {n:'Gardien de l’aube',min:240,m:'{name} fait se lever le soleil chaque matin !'},
+ {n:'Phénix étoilé',min:340,m:'Des étoiles scintillent dans les plumes de {name} !'},
+ {n:'Phénix royal',min:470,m:'{name} reçoit sa couronne : c’est un phénix royal !'},
+ {n:'Phénix solaire',min:650,m:'Incroyable ! {name} est maintenant le phénix solaire, roi du soleil éternel !'}];
 /* Les créatures, dans l'ordre. mult : combien d'étoiles en plus il faut par rapport à l'alicorne */
 const CREATURES=[
  {id:'alicorne',nom:'Alicorne',dir:'img/',mult:1,stages:ALI_STAGES,legend:'Ton alicorne est devenue une légende ! 💫'},
  {id:'dragon',nom:'Dragon',dir:'img/dragon/',mult:1.5,stages:DRA_STAGES,legend:'Ton dragon est devenu une légende ! 🔥'},
- {id:'fee',nom:'Fée des rêves',dir:'img/fee/',mult:1.5,stages:FEE_STAGES,legend:'Ta fée est devenue une légende ! 🌙'}];
+ {id:'fee',nom:'Fée des rêves',dir:'img/fee/',mult:1.5,stages:FEE_STAGES,legend:'Ta fée est devenue une légende ! 🌙'},
+ {id:'phenix',nom:'Phénix',dir:'img/phenix/',mult:1.5,stages:PHE_STAGES,legend:'Ton phénix est devenu une légende ! ☀️'}];
 const CUR=()=>CREATURES[S.cycle]||CREATURES[0];
 const STG=()=>CUR().stages;
 const LAST=9;
@@ -690,8 +702,10 @@ const BADGES=[
  {id:'sanct',ic:'🏰',n:'Le Sanctuaire',d:'Accueillir une nouvelle créature dans un œuf mystère',t:()=>S.sanctuary.length>=1},
  {id:'dhatch',ic:'🐉',n:'Surprise !',d:'Faire éclore l’œuf mystère',t:()=>S.cycle>=2||(S.cycle>=1&&stageOf(S.stars)>=2)},
  {id:'dlegend',ic:'🔥',n:'Dragon légendaire',d:'Atteindre le dernier stade : « Dragon légendaire »',t:()=>S.cycle>=2||(S.cycle>=1&&stageOf(S.stars)>=9)},
- {id:'fhatch',ic:'🧚',n:'Une fée !',d:'Faire éclore le cocon de la fée des rêves',t:()=>S.cycle>=2&&stageOf(S.stars)>=2},
- {id:'flegend',ic:'🌙',n:'Gardienne des rêves',d:'Atteindre le dernier stade : « Gardienne éternelle »',t:()=>S.cycle>=2&&stageOf(S.stars)>=9},
+ {id:'fhatch',ic:'🧚',n:'Une fée !',d:'Faire éclore le cocon de la fée des rêves',t:()=>S.cycle>=3||(S.cycle>=2&&stageOf(S.stars)>=2)},
+ {id:'flegend',ic:'🌙',n:'Gardienne des rêves',d:'Atteindre le dernier stade : « Gardienne éternelle »',t:()=>S.cycle>=3||(S.cycle>=2&&stageOf(S.stars)>=9)},
+ {id:'phatch',ic:'🪶',n:'Né du feu',d:'Faire éclore l’œuf de braise du phénix',t:()=>S.cycle>=3&&stageOf(S.stars)>=2},
+ {id:'plegend',ic:'☀️',n:'Roi du soleil',d:'Atteindre le dernier stade : « Phénix solaire »',t:()=>S.cycle>=3&&stageOf(S.stars)>=9},
 ];
 function checkBadges(ctx){const got=BADGES.filter(b=>!S.badges.includes(b.id)&&b.t(ctx));got.forEach(b=>S.badges.push(b.id));if(got.length){save();got.forEach((b,i)=>setTimeout(()=>toast(`${b.ic} Nouveau badge : ${b.n} !`),800+i*2600))}}
 
@@ -859,6 +873,7 @@ function hatchCycle(){const n=EGG.name.trim();if(!n){toast('Choisis un prénom p
 const PLAYV=['hab','walk','game'];
 const FOODS={alicorne:[['🥕','carotte','fav'],['🍎','pomme','like'],['🍭','barbe à papa','like'],['🥦','brocoli','bof']],
  dragon:[['🌶️','piment','fav'],['🫑','poivron grillé','like'],['🍖','viande grillée','like'],['🥬','salade','bof']],
+ phenix:[['🔥','braises','fav'],['🌻','graines de tournesol','like'],['🍒','cerises','like'],['🧊','glaçon','bof']],
  fee:[['🍯','nectar de fleur','fav'],['🫐','myrtilles','like'],['🌸','pétales de fleur','like'],['🧀','fromage','bof']]};
 const SHOP=[
  {id:'t_cup',cat:'treat',ic:'🧁',n:'Cupcake',p:10},{id:'t_fraise',cat:'treat',ic:'🍓',n:'Fraises',p:10},{id:'t_choco',cat:'treat',ic:'🍫',n:'Chocolat',p:15},
@@ -875,13 +890,13 @@ const PLACES=[{id:'prairie',ic:'🌼',n:'La prairie fleurie',free:1},{id:'foret'
 /* Décors : img/sanctuaire/<nom>.png si l'image existe, sinon un fond dessiné */
 const SC_BG={sanctuaire:'linear-gradient(#bfe3ff 0%,#eef8ff 58%,#b9eaa8 58%,#86cf7f 100%)',
  'habitat-alicorne':'linear-gradient(#ffd6f0,#efe2ff 58%,#c9f1bd 58%,#97d68b)','habitat-dragon':'linear-gradient(#ff9f7a,#ffd7a0 58%,#c79a74 58%,#94694c)',
- 'habitat-fee':'linear-gradient(#2f2c63,#7d68b8 58%,#86b394 58%,#527f66)',
+ 'habitat-phenix':'linear-gradient(#ffcf7a,#ffe9b8 58%,#e6b77a 58%,#c98d52)','habitat-fee':'linear-gradient(#2f2c63,#7d68b8 58%,#86b394 58%,#527f66)',
  'balade-prairie':'linear-gradient(#cfeaff,#f2fbff 58%,#bff0a6 58%,#7fcf6c)','balade-foret':'linear-gradient(#bfe8c9,#e3f6e6 58%,#7cbf7a 58%,#4e9a57)',
  'balade-plage':'linear-gradient(#a8dcff,#e6f6ff 50%,#7cc7f0 50%,#7cc7f0 62%,#ffe7b0 62%,#f5d08a)','balade-montagne':'linear-gradient(#bcd6ff,#eef4ff 58%,#c9d3c4 58%,#97a88f)',
  'balade-ciel':'linear-gradient(#8fc8ff,#d8ecff 62%,#ffffff 62%,#eef4ff)','balade-lac':'linear-gradient(#1f2156,#4b4a92 58%,#3d5fa0 58%,#2a3f78)'};
 const SC_DECO={sanctuaire:[['🏰',40,18,90],['☁️',10,8,60],['☁️',78,12,50],['🌷',30,70,34],['🌼',70,74,34]],
  'habitat-alicorne':[['🌈',8,6,90],['☁️',70,8,60],['🌸',12,72,36],['🌼',84,76,36]],'habitat-dragon':[['🌋',70,14,90],['💰',10,70,44],['🔥',84,72,36],['🪨',20,52,40]],
- 'habitat-fee':[['🌙',76,6,70],['⭐',20,10,30],['✨',50,16,28],['🍄',10,70,44],['🌸',86,72,36]],
+ 'habitat-phenix':[['☀️',76,4,80],['🌋',6,20,80],['🔥',84,72,36],['🌵',14,66,44]],'habitat-fee':[['🌙',76,6,70],['⭐',20,10,30],['✨',50,16,28],['🍄',10,70,44],['🌸',86,72,36]],
  'balade-prairie':[['🌼',8,72,36],['🌷',40,80,30],['🌻',86,70,40],['☁️',20,8,50]],'balade-foret':[['🌲',2,24,110],['🌳',80,22,110],['🍄',40,80,34]],
  'balade-plage':[['🌴',4,26,100],['🐚',60,82,32],['⛱️',84,58,60],['☀️',80,4,60]],'balade-montagne':[['🏔️',8,10,130],['⛰️',62,16,110],['🌲',88,56,50]],
  'balade-ciel':[['☁️',10,40,90],['☁️',60,52,110],['🌈',30,6,90],['☀️',84,4,56]],'balade-lac':[['🌙',78,6,60],['⭐',20,8,26],['⭐',50,14,22],['🌲',4,40,80],['🪷',60,74,36]]};
@@ -920,7 +935,7 @@ function petCenter(){const sc=document.getElementById('scene'),p=document.getEle
 function fxBurst(e,n){const[cx,cy]=petCenter();for(let k=0;k<n;k++)setTimeout(()=>fx(e,cx+rand(-90,90),cy+rand(-40,60)),k*90)}
 
 /* ---- Vue d'ensemble ---- */
-function rSanct(){if(!S.sanctuary.length)return go('home');const w=wishOf(),on=S.play.sec>0,n=S.sanctuary.length,wd=Math.min(30,88/n);
+function rSanct(){if(!S.sanctuary.length)return go('home');const miss=S.sanctuary.filter(x=>!((x.c+':'+LAST) in IMG));if(miss.length)Promise.all(miss.map(x=>loadStage(LAST,x.c))).then(()=>{if(VIEW.name==='sanct')rSanct()});const w=wishOf(),on=S.play.sec>0,n=S.sanctuary.length,wd=Math.min(30,88/n);
   const animals=S.sanctuary.map((x,i)=>`<div class="anim" style="left:${(100-n*wd)/(n+1)*(i+1)+i*wd}%;width:${wd}%" onclick="openHab(${i})"><div class="mascot">${mascotSVG(LAST,S.palette,on?'':'dodo',x.c)}</div>
     <div class="aname">${esc(x.name)}${w&&w.i===i&&!w.done?' 💭':''}</div></div>`).join('');
   const deco=S.play.own.filter(id=>DECO_POS[id]).map(id=>`<span class="deco" style="left:${DECO_POS[id][0]}%;top:${DECO_POS[id][1]}%">${SHOP.find(s=>s.id===id).ic}</span>`).join('');
