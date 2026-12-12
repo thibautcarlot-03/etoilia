@@ -244,8 +244,8 @@ label.lbl{display:block;font-weight:800;margin:12px 0 6px}
 <body>
 <div id="app"></div>
 <div id="toast"></div>
-<script src="lecons/lecons.js?v=2026-12-13m"></script>
-<script src="exercices.js?v=2026-12-13m"></script>
+<script src="lecons/lecons.js?v=2026-12-13n"></script>
+<script src="exercices.js?v=2026-12-13n"></script>
 <script>
 'use strict';
 /* =============== Utilitaires =============== */
@@ -280,7 +280,7 @@ function dec(n){const s=String(n),p=[];for(let i=0;i<s.length;i++){const d=+s[i]
 /* =============== Sauvegarde (uniquement sur la tablette) =============== */
 const KEY='etoilia-v1';
 /* Mise à jour automatique : si une nouvelle version est en ligne, on recharge (sauf en plein exercice) */
-const APP_V='2026-12-13m';
+const APP_V='2026-12-13n';
 function checkUpdate(){if(location.protocol==='file:')return;fetch('index.html?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const APP_V='([^']+)'/.exec(t);
   if(m&&m[1]!==APP_V&&!['quiz','flash'].includes(VIEW.name)&&sessionStorage.getItem('etoilia-upd')!==m[1]){sessionStorage.setItem('etoilia-upd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setTimeout(checkUpdate,4000);
@@ -1303,7 +1303,7 @@ function setCfg(k,v){v=Math.max(0,Math.min(120,Math.round(+v||0)));S.playCfg[k]=
 function pSanct(){return S.sanctuary.length?`<div class="sect"><h2>🏰 Sanctuaire</h2>
   <p class="small">Temps disponible : <b>${fmtT(S.play.sec)}</b> · gagné aujourd’hui : ${S.play.day===today()?S.play.today:0} min · pépites : ${S.play.peps} 🪙</p>
   ${[['per','Minutes gagnées par session réussie (plus de 80 %)'],['max','Maximum de minutes gagnées par jour'],['stock','Réserve maximum (minutes non utilisées gardées)']].map(([k,l])=>`<div class="toggle">${l}<input class="field" type="number" min="0" max="120" style="width:90px;font-size:18px;padding:6px 10px" value="${S.playCfg[k]}" onchange="setCfg('${k}',this.value)"></div>`).join('')}
-  <div class="actions" style="justify-content:flex-start"><button class="btn light" onclick="gainPlay(5);toast('🎁 5 minutes offertes');rParent()">🎁 Offrir 5 minutes</button><button class="btn light" onclick="S.play.sec=0;save();rParent()">⏹ Vider le sablier</button></div></div>`:''}
+  <div class="actions" style="justify-content:flex-start"><button class="btn light" onclick="S.play.sec+=300;save();toast('🎁 5 minutes offertes');rParent()">🎁 Offrir 5 minutes</button><button class="btn light" onclick="S.play.sec=0;save();rParent()">⏹ Vider le sablier</button></div></div>`:''}
 /* Mode test : activé appareil par appareil (hors sauvegarde), pour essayer l'appli sans toucher à la progression de Justine */
 const TESTK='etoilia-test',isTest=()=>localStorage.getItem(TESTK)==='1';
 function setTest(on){if(on&&!confirm('Activer le mode test sur cet appareil ?\n\nÀ utiliser seulement sur un appareil de test (votre PC), pas sur la tablette de Justine : les boutons modifient la progression.'))return;
