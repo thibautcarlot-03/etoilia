@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Étoilia">
+<meta name="theme-color" content="#f3e8ff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="apple-touch-icon.png">
+<title>Étoilia</title>
+<style>
+:root{--ink:#3b2f5c;--soft:#7a6b9a;--violet:#9b6cff;--pink:#ff7fbf;--blue:#4dabf7;--green:#2fb36b;--orange:#ff9f43;--red:#ff6b6b;--gold:#ffc83d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{font-family:ui-rounded,"SF Pro Rounded","Nunito","Arial Rounded MT Bold",system-ui,-apple-system,sans-serif;color:var(--ink);background:linear-gradient(160deg,#fde7f3 0%,#efe4ff 50%,#e0f0ff 100%);background-attachment:fixed;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+input,textarea{-webkit-user-select:text;user-select:text;font:inherit}
+#app{max-width:1000px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 20px 40px}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
+button:disabled{opacity:.45;cursor:default}
+h1{font-size:34px;margin:0 0 12px}h2{font-size:26px;margin:0 0 12px}
+.small{font-size:16px;color:var(--soft)}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.top .grow{flex:1}
+.pill{background:#fff;border-radius:999px;padding:10px 18px;font-weight:800;box-shadow:0 3px 0 rgba(90,60,140,.12);display:inline-flex;align-items:center;gap:8px;font-size:20px}
+.card{background:#fff;border-radius:28px;padding:24px;box-shadow:0 6px 0 rgba(90,60,140,.10),0 12px 30px rgba(90,60,140,.10)}
+.btn{background:var(--violet);color:#fff;border-radius:20px;padding:14px 24px;font-size:21px;font-weight:800;box-shadow:0 5px 0 rgba(0,0,0,.15);transition:transform .08s}
+.btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.btn.light{background:#f1eaff;color:var(--ink)}
+.btn.green{background:var(--green)}.btn.red{background:var(--red)}.btn.pink{background:var(--pink)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.center{text-align:center}
+/* Accueil */
+.home{display:grid;grid-template-columns:1fr;gap:18px}
+@media (min-width:720px) and (orientation:landscape){.home{grid-template-columns:1.05fr 1fr}}
+@media (orientation:portrait) and (min-width:700px){.choice{padding:32px 14px;font-size:30px}.key{height:84px}.keypad{grid-template-columns:repeat(3,104px)}.qtext{font-size:36px}.flash{min-height:420px}}
+.mascot-card{text-align:center;position:relative}
+.bubble{background:#f6f0ff;border-radius:22px;padding:14px 18px;font-size:19px;font-weight:700;position:relative;margin-bottom:6px}
+.bubble:after{content:"";position:absolute;bottom:-12px;left:50%;margin-left:-12px;border:12px solid transparent;border-top-color:#f6f0ff;border-bottom:0}
+.mascot svg,.mascot img{width:100%;max-width:330px;height:auto;animation:float 3.2s ease-in-out infinite}
+.mascot img{display:block;margin:0 auto}
+.mascot img.egg-img{animation:wobble 2.4s ease-in-out infinite;transform-origin:50% 92%}
+.flap{animation:flap 1.6s ease-in-out infinite;transform-origin:10px 4px}
+@keyframes flap{50%{transform:rotate(-14deg) scaleY(.9)}}
+.eye{animation:blink 4.5s infinite;transform-origin:160px 68px}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.mascot.happy svg,.mascot.happy img{animation:jump .6s ease 2}
+@keyframes float{50%{transform:translateY(-8px)}}
+@keyframes jump{40%{transform:translateY(-26px) rotate(-4deg)}}
+@keyframes wobble{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+.egg{animation:wobble 2.4s ease-in-out infinite;transform-origin:100px 170px}
+.mname{font-size:30px;font-weight:900}
+.mstage{font-size:18px;color:var(--soft);font-weight:700;margin-bottom:10px}
+.bar{height:20px;background:#f1eaff;border-radius:99px;overflow:hidden;margin:6px 0}
+.bar>div{height:100%;background:linear-gradient(90deg,#ffd36e,#ff8fc8,#9b6cff);border-radius:99px;transition:width .6s}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-content:start}
+.big{border-radius:26px;padding:20px 12px;font-size:23px;font-weight:900;color:#fff;box-shadow:0 6px 0 rgba(0,0,0,.15);display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform .08s;position:relative}
+.big:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.big .ic{font-size:46px;line-height:1}
+.big .tag{position:absolute;top:10px;right:12px;background:#fff;color:var(--ink);font-size:15px;border-radius:99px;padding:2px 9px}
+.defi{grid-column:1/-1;background:#fff;border-radius:22px;padding:14px 18px;font-size:18px;font-weight:700;box-shadow:0 4px 0 rgba(90,60,140,.10)}
+/* Choix de thème */
+.topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.topic{background:#fff;border-radius:22px;padding:18px 20px;text-align:left;display:flex;align-items:center;gap:14px;font-size:21px;font-weight:800;box-shadow:0 5px 0 rgba(90,60,140,.12)}
+.topic:active{transform:translateY(3px)}
+.topic .ic{font-size:38px}
+.topic .small{display:block;font-weight:600}
+/* Quiz */
+.qhead{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.dots{display:flex;gap:6px;flex:1;justify-content:center}
+.dot{width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 2px #d9ccf5}
+.dot.cur{background:#d9ccf5}.dot.ok{background:var(--green);box-shadow:none}.dot.mid{background:var(--gold);box-shadow:none}.dot.help{background:#b7a6dd;box-shadow:none}
+.qcard{position:relative;padding-right:120px;min-height:150px}
+.qtitle{font-size:18px;font-weight:800;color:var(--soft);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+.qtext{font-size:32px;font-weight:800;line-height:1.35}
+.qtext mark{background:#ffe3f1;color:var(--ink);border-radius:8px;padding:0 6px;box-shadow:inset 0 -4px 0 #ff9fd0}
+.qmini{position:absolute;right:10px;bottom:6px;width:110px}
+.qmini svg,.qmini img{width:110px;height:auto}
+.speak{background:#f1eaff;border-radius:16px;font-size:24px;padding:6px 12px;margin-left:8px;vertical-align:middle}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+.choice{background:#fff;border-radius:22px;padding:22px 14px;font-size:28px;font-weight:800;box-shadow:0 5px 0 rgba(90,60,140,.15)}
+.choice:active:not(:disabled){transform:translateY(3px)}
+.choice.bad{background:#ffe1e1;color:#b33;opacity:.6}
+.choice.good{background:var(--green);color:#fff;opacity:1}
+.numwrap{display:flex;flex-direction:column;align-items:center;margin-top:18px;gap:14px}
+.numbox{min-width:260px;background:#fff;border-radius:22px;padding:14px 24px;font-size:44px;font-weight:900;text-align:center;box-shadow:inset 0 0 0 3px #d9ccf5;min-height:80px;letter-spacing:2px}
+.numbox.good{background:var(--green);color:#fff;box-shadow:none}
+.numbox .ph{color:#cfc3ea}
+.keypad{display:grid;grid-template-columns:repeat(3,92px);gap:10px}
+.key{background:#fff;border-radius:18px;height:72px;font-size:32px;font-weight:900;box-shadow:0 5px 0 rgba(90,60,140,.15)}
+.key:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(90,60,140,.15)}
+.key.ok{background:var(--green);color:#fff}.key.del{background:#f1eaff}
+.hint{background:#fff8dc;border-radius:18px;padding:12px 16px;font-size:20px;font-weight:700;margin-top:12px}
+.fb{border-radius:18px;padding:12px 16px;font-size:22px;font-weight:800;margin-top:14px}
+.fb.ok{background:#dcf7e8;color:#16774a}.fb.ko{background:#ffe9e1;color:#b4532a}.fb.help{background:#efe7ff;color:#5b3fa6}
+.actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+
+/* Opérations posées */
+.pzwrap{display:flex;gap:28px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:16px}
+.posee{display:grid;gap:4px 6px;align-items:center;background:#fff;border-radius:24px;padding:14px 18px;box-shadow:0 5px 0 rgba(90,60,140,.10)}
+.pc{height:66px;display:flex;align-items:center;justify-content:center;font-size:46px;font-weight:900;position:relative}
+.pc.hd{height:22px;font-size:16px;color:var(--soft);font-weight:800}
+.pc.carry{height:42px}
+.pc.sign{color:var(--violet);font-size:42px}
+.pb{width:66px;height:66px;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 3px #d9ccf5;font-size:42px;font-weight:900;color:var(--ink);padding:0}
+.pb.sm{width:38px;height:38px;font-size:22px;border-radius:10px;color:#e8590c;box-shadow:inset 0 0 0 2px #ffc9a8;background:#fff8f3}
+.pb.sel{box-shadow:inset 0 0 0 4px var(--violet);background:#f3ecff}
+.pb.sm.sel{box-shadow:inset 0 0 0 3px #ff922b;background:#fff0e3}
+.pb.bad{background:#ffe8cc;box-shadow:inset 0 0 0 3px #ff922b}
+.pb.good{background:var(--green);color:#fff;box-shadow:none}
+.pb:disabled{opacity:1}
+.pc.hast{padding-left:30px}.tw{position:absolute;left:0;top:-2px}.tw .pb.sm{width:34px;height:34px;font-size:20px}
+.pline{height:5px;background:var(--ink);border-radius:3px}
+
+/* Leçons */
+.fiche{font-size:23px;font-weight:700;line-height:1.45;margin:6px 0 0;padding-left:28px}
+.fiche li{margin:8px 0}.fiche li::marker{content:"⭐ "}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.photos img{width:100%;border-radius:16px;box-shadow:0 4px 0 rgba(90,60,140,.12);background:#fff}
+.steps{font-size:18px;line-height:1.5;padding-left:24px}.steps li{margin-bottom:14px}
+details summary{cursor:pointer;margin-top:8px}
+/* Cartes mémoire */
+.flash{min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px}
+.flash .front{font-size:46px;font-weight:900}
+.flash .back{font-size:34px;font-weight:800;color:var(--violet)}
+/* Résultats et modales */
+.stars-big{font-size:56px;font-weight:900}
+.modal{position:fixed;inset:0;background:rgba(60,40,100,.45);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
+.modal .card{max-width:520px;width:100%;text-align:center}
+#toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%) translateY(150px);background:var(--ink);color:#fff;padding:14px 22px;border-radius:99px;font-size:19px;font-weight:800;transition:transform .35s;z-index:60;max-width:90%;text-align:center}
+#toast.show{transform:translateX(-50%) translateY(0)}
+.confetti{position:fixed;top:-40px;font-size:30px;z-index:70;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+/* Badges */
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.badge{background:#fff;border-radius:22px;padding:16px;text-align:center;box-shadow:0 4px 0 rgba(90,60,140,.10)}
+.badge .ic{font-size:50px}.badge b{display:block;font-size:19px;margin:4px 0}
+.badge.locked{opacity:.45;filter:grayscale(1)}
+/* Mise en route */
+.palettes{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:16px 0}
+.pal{background:#fff;border-radius:22px;padding:10px;box-shadow:0 4px 0 rgba(90,60,140,.12);font-weight:800;font-size:18px}
+.pal.sel{box-shadow:0 0 0 5px var(--violet)}
+.pal svg{width:100%;height:auto}
+.field{width:100%;font-size:26px;padding:14px 18px;border-radius:18px;border:3px solid #d9ccf5;outline:none;color:var(--ink);font-weight:800}
+.field:focus{border-color:var(--violet)}
+textarea.field{font-size:20px;min-height:80px;resize:vertical}
+/* Parents */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tab{background:#fff;border-radius:16px;padding:10px 16px;font-size:18px;font-weight:800}
+.tab.on{background:var(--violet);color:#fff}
+table{width:100%;border-collapse:collapse;font-size:17px}
+td,th{padding:9px 8px;text-align:left;border-bottom:1px solid #eee6fb}
+th{color:var(--soft);font-size:14px;text-transform:uppercase}
+.pct{display:inline-block;min-width:54px;text-align:center;border-radius:99px;padding:2px 8px;font-weight:800;color:#fff}
+.pindots{display:flex;gap:16px;justify-content:center;margin:18px 0}
+.pindots span{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 3px var(--violet)}
+.pindots span.on{background:var(--violet)}
+.sect{margin-top:22px}
+label.lbl{display:block;font-weight:800;margin:12px 0 6px}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #eee6fb;font-size:18px;font-weight:700}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast"></div>
+<script src="lecons/lecons.js"></script>
+<script>
+'use strict';
+/* =============== Utilitaires =============== */
+const $app=document.getElementById('app');
+const rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtD=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>fmtD(new Date());
+const addDays=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return fmtD(d)};
+const frDate=s=>{const p=s.split('-');return p[2]+'/'+p[1]};
+const norm=s=>String(s).trim().toLowerCase().replace(/’/g,"'").replace(/\s+/g,' ');
+const fmtN=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+
+/* Nombres en lettres (jusqu'à 9 999) */
+const UN=['zéro','un','deux','trois','quatre','cinq','six','sept','huit','neuf','dix','onze','douze','treize','quatorze','quinze','seize','dix-sept','dix-huit','dix-neuf'];
+const DIZ={2:'vingt',3:'trente',4:'quarante',5:'cinquante',6:'soixante'};
+function w100(n){
+  if(n<20)return UN[n];
+  const t=Math.floor(n/10),u=n%10;
+  if(t===7||t===9){const base=t===7?'soixante':'quatre-vingt';if(t===7&&u===1)return 'soixante et onze';return base+'-'+UN[10+u]}
+  if(t===8)return u===0?'quatre-vingts':'quatre-vingt-'+UN[u];
+  if(u===0)return DIZ[t];
+  if(u===1)return DIZ[t]+' et un';
+  return DIZ[t]+'-'+UN[u];
+}
+function w1000(n){const h=Math.floor(n/100),r=n%100;if(!h)return w100(r);let s=h===1?'cent':UN[h]+(r===0?' cents':' cent');if(r)s+=' '+w100(r);return s}
+function words(n){const th=Math.floor(n/1000),r=n%1000;if(!th)return w1000(n);let s=th===1?'mille':UN[th]+' mille';if(r)s+=' '+w1000(r);return s}
+function dec(n){const s=String(n),p=[];for(let i=0;i<s.length;i++){const d=+s[i];if(d)p.push(fmtN(d*10**(s.length-1-i)))}return p.join(' + ')}
+
+/* =============== Sauvegarde (uniquement sur la tablette) =============== */
+const KEY='etoilia-v1';
+const DEFAULT={setup:false,name:'',palette:0,stars:0,sessions:0,streak:{last:null,count:0},badges:[],history:[],stats:{},help:[],cards:{},custom:[],pin:null,lessons:[],hiddenLessons:[],autoRead:true,rate:0.9,cardsReviewed:0,tried:[]};
+const clone=o=>JSON.parse(JSON.stringify(o));
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));return Object.assign(clone(DEFAULT),s||{})}catch(e){return clone(DEFAULT)}}
+let S=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){console.warn('Sauvegarde impossible',e)}}
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+
+/* =============== Voix (synthèse vocale de l'iPad, gratuite) =============== */
+let VOICE=null;
+function pickVoice(){if(!('speechSynthesis' in window))return;const vs=speechSynthesis.getVoices().filter(v=>(v.lang||'').toLowerCase().startsWith('fr'));VOICE=vs.find(v=>/Amélie|Audrey|Aurélie|Marie|Thomas/i.test(v.name)&&v.lang==='fr-FR')||vs.find(v=>v.lang==='fr-FR')||vs[0]||null}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function say(t){if(!('speechSynthesis' in window)||!t)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';if(VOICE)u.voice=VOICE;u.rate=S.rate;u.pitch=1.1;speechSynthesis.speak(u)}
+function hush(){if('speechSynthesis' in window)speechSynthesis.cancel()}
+const plain=h=>String(h).replace(/<[^>]+>/g,'').replace(/_{2,}/g,' … ').replace(/×/g,' fois ').replace(/ − /g,' moins ').replace(/ = \?/g,' ?').replace(/ /g,'');
+
+/* =============== L'alicorne =============== */
+const PALETTES=[
+ {name:'Rose bonbon',body:'#ffffff',out:'#c9a7e8',mane:['#ff8fc8','#c77dff','#8fd3ff'],wing:'#ffd6ee',horn:'#ffcf4d',hoof:'#c77dff'},
+ {name:'Lavande',body:'#f3eaff',out:'#a98bd6',mane:['#9b6cff','#ff9fd8','#ffd36e'],wing:'#e2d4ff',horn:'#ffd36e',hoof:'#9b6cff'},
+ {name:'Ciel étoilé',body:'#eef6ff',out:'#8fb0dd',mane:['#5c7cfa','#74c0fc','#e599f7'],wing:'#d0ebff',horn:'#ffe066',hoof:'#5c7cfa'},
+ {name:'Arc-en-ciel',body:'#fffaf0',out:'#d9b48f',mane:['#ff6b6b','#ffa94d','#ffd43b','#51cf66','#4dabf7','#9775fa'],wing:'#fff0c2',horn:'#ffc9e7',hoof:'#ff8787'},
+];
+const STAGES=[
+ {n:'Œuf magique',min:0,m:''},
+ {n:'Œuf scintillant',min:10,m:'Ton œuf se met à briller… quelque chose bouge à l’intérieur !'},
+ {n:'Bébé alicorne',min:25,m:'L’œuf a éclos ! Voici {name}, ton bébé alicorne !'},
+ {n:'Petite alicorne',min:55,m:'Regarde ! Une petite corne pousse sur le front de {name} !'},
+ {n:'Alicorne apprentie',min:100,m:'{name} a ses premières ailes ! Elle fait des petits sauts.'},
+ {n:'Alicorne volante',min:160,m:'{name} sait voler maintenant !'},
+ {n:'Alicorne des étoiles',min:240,m:'La crinière de {name} scintille d’étoiles !'},
+ {n:'Gardienne de l’arc-en-ciel',min:340,m:'{name} devient la gardienne de l’arc-en-ciel !'},
+ {n:'Alicorne royale',min:470,m:'{name} reçoit sa couronne : c’est une alicorne royale !'},
+ {n:'Alicorne légendaire',min:650,m:'Incroyable ! {name} est devenue une alicorne légendaire !'}];
+const LAST=STAGES.length-1;
+/* Images personnalisées : si img/stade1.png … img/stade10.png existent, elles remplacent les dessins */
+const IMG={};
+const VARIANTS=['','-joie','-dodo'];
+function loadStage(i){return Promise.all(VARIANTS.map(v=>{const k=i+v;if(k in IMG)return null;return new Promise(res=>{const im=new Image();im.onload=()=>{IMG[k]=im.src;res()};im.onerror=()=>{IMG[k]=null;res()};im.src=`img/stade${i+1}${v}.png`})}))}
+function preloadImages(){const st=stageOf(S.stars),l=[0,st,Math.min(LAST,st+1)];if(!S.setup)l.push(5);return Promise.race([Promise.all(l.map(loadStage)),new Promise(r=>setTimeout(r,4000))])}
+const hasImages=()=>!!IMG['0'];
+let UID=0;
+const stageOf=st=>{let s=0;STAGES.forEach((x,i)=>{if(st>=x.min)s=i});return s};
+const starPath=(x,y,r)=>{let d='';for(let i=0;i<10;i++){const a=Math.PI/5*i-Math.PI/2,rr=i%2?r*0.45:r;d+=(i?'L':'M')+(x+rr*Math.cos(a)).toFixed(1)+' '+(y+rr*Math.sin(a)).toFixed(1)}return d+'Z'};
+
+function eggSVG(p,glow){
+  const u=++UID;
+  const spots=[[80,80,9],[118,70,7],[124,120,10],[78,135,8],[100,105,6]].map((s,i)=>`<circle cx="${s[0]}" cy="${s[1]}" r="${s[2]}" fill="${p.mane[i%p.mane.length]}" opacity=".75"/>`).join('');
+  const halo=glow?`<defs><radialGradient id="eg${u}"><stop offset="0" stop-color="#fff6b0" stop-opacity=".95"/><stop offset="1" stop-color="#ffd6f5" stop-opacity="0"/></radialGradient></defs><circle cx="100" cy="108" r="92" fill="url(#eg${u})"><animate attributeName="r" values="84;96;84" dur="2s" repeatCount="indefinite"/></circle>`:'';
+  const crack=glow?`<path d="M62 100 l12 8 l8 -10 l10 12 l9 -9 l11 10 l9 -8 l12 7" fill="none" stroke="${p.out}" stroke-width="3.5" stroke-linejoin="round"/><path d="M96 98 l-4 -14 l6 -6" fill="none" stroke="${p.out}" stroke-width="3" stroke-linejoin="round"/>`:'';
+  return `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">${halo}<ellipse cx="100" cy="182" rx="46" ry="7" fill="rgba(80,50,140,.12)"/>
+  <g class="egg"><path d="M100 30 C142 30 152 100 152 128 C152 160 128 180 100 180 C72 180 48 160 48 128 C48 100 58 30 100 30Z" fill="#fff" stroke="${p.out}" stroke-width="4"/>${spots}${crack}</g>
+  <path d="${starPath(40,50,9)}" fill="#ffd36e"/><path d="${starPath(165,70,7)}" fill="#ff9fd8"/><path d="${starPath(160,150,6)}" fill="#9b6cff"/></svg>`;
+}
+
+/* Réglages du dessin pour chaque stade (0 = œuf … 9 = légendaire) */
+const LOOK=[null,null,
+ {bs:.66,ws:0,horn:0},{bs:.74,ws:0,horn:.5},{bs:.84,ws:.55,horn:.8},{bs:1,ws:1,horn:1,fly:1},
+ {bs:1,ws:1,horn:1,fly:1,starry:1},{bs:1,ws:1.05,horn:1,fly:1,starry:1,rainbow:1},
+ {bs:1,ws:1.1,horn:1,fly:1,starry:1,rainbow:1,royal:1},{bs:1,ws:1.2,horn:1,fly:1,starry:1,rainbow:1,royal:1,legend:1}];
+
+function mascotSVG(stage,pal,mood){
+  const src=(mood&&IMG[stage+'-'+mood])||IMG[stage];if(src)return `<img src="${src}" alt="" class="${stage<=1?'egg-img':''}">`;
+  const p=PALETTES[pal]||PALETTES[0];
+  if(stage<=1)return eggSVG(p,stage===1);
+  const L=LOOK[stage],u=++UID,ws=L.ws,bs=L.bs;
+  const shapes=`<rect x="64" y="128" width="15" height="47" rx="7.5"/><rect x="84" y="132" width="15" height="43" rx="7.5"/>
+   <rect x="112" y="132" width="15" height="43" rx="7.5"/><rect x="128" y="128" width="15" height="47" rx="7.5"/>
+   <ellipse cx="100" cy="122" rx="46" ry="29"/><path d="M118 120 C122 96 128 84 138 72 L164 84 C154 100 148 114 142 132 Z"/>
+   <ellipse cx="152" cy="70" rx="25" ry="21"/><ellipse cx="170" cy="82" rx="14" ry="12"/><path d="M139 58 L144 34 L156 52 Z"/>`;
+  const hooves=[64,84,112,128].map(x=>`<rect x="${x}" y="165" width="15" height="10" rx="5" fill="${p.hoof}"/>`).join('');
+  const maneC=[[140,57,11],[134,69,11],[129,82,11],[125,95,10],[121,108,9],[155,51,8]];
+  const mane=maneC.map((c,i)=>`<circle cx="${c[0]}" cy="${c[1]}" r="${c[2]}" fill="${p.mane[i%p.mane.length]}" stroke="${p.out}" stroke-width="2"/>`).join('')
+   +(L.starry?maneC.slice(0,5).map((c,i)=>`<path d="${starPath(c[0]-2,c[1]+1,3.2)}" fill="#fff"><animate attributeName="opacity" values="1;.2;1" dur="${1.2+i*.3}s" repeatCount="indefinite"/></path>`).join(''):'');
+  const tail=`<path d="M56 112 C28 104 16 132 26 164 C34 150 42 140 50 134 C44 150 46 162 54 170 C58 150 60 132 62 122 Z" fill="${p.mane[0]}" stroke="${p.out}" stroke-width="2.5"/>
+   <path d="M58 116 C40 116 32 136 38 156 C44 142 52 132 60 126 Z" fill="${p.mane[1]}"/>`
+   +(L.starry?`<path d="${starPath(36,140,3.5)}" fill="#fff"/><path d="${starPath(46,124,3)}" fill="#fff"/><path d="${starPath(32,158,2.6)}" fill="#fff"/>`:'');
+  const wingFill=L.rainbow?`url(#rw${u})`:p.wing;
+  const wing=ws?`<g transform="translate(98 110) scale(${ws})"><g${L.fly?' class="flap"':''}><path d="M0 6 C-22 -20 -16 -58 12 -66 C10 -52 24 -54 22 -40 C34 -40 36 -24 26 -14 C32 -6 24 6 14 6 Z" fill="${wingFill}" stroke="${L.legend?'#ffd36e':p.out}" stroke-width="${2.5/ws}"/>
+   <path d="M4 -2 C2 -20 6 -40 12 -56 M10 0 C12 -14 16 -26 22 -36" fill="none" stroke="${p.out}" stroke-width="${1.5/ws}" stroke-linecap="round" opacity=".7"/></g></g>`:'';
+  const horn=L.horn?`<g transform="translate(157 53) scale(${L.horn}) translate(-157 -53)"><path d="M151 52 L167 14 L163 54 Z" fill="${L.legend?'#fff3b0':p.horn}" stroke="${p.out}" stroke-width="2" stroke-linejoin="round"/>
+   <path d="M154 44 L163 42 M157 35 L165 33 M160 27 L166 25" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".85"/>${L.legend?`<path d="${starPath(167,13,6)}" fill="#ffd36e"><animate attributeName="opacity" values="1;.4;1" dur="1.4s" repeatCount="indefinite"/></path>`:''}</g>`:'';
+  const crown=L.royal?`<path d="M142 48 L144 32 L151 41 L157 28 L163 41 L170 33 L170 49 Z" fill="#ffc83d" stroke="#e0a400" stroke-width="2" stroke-linejoin="round"/><circle cx="157" cy="42" r="3" fill="#ff6b9d"/>`:'';
+  const necklace=L.royal?`<path d="M128 112 Q140 124 156 104" fill="none" stroke="#ffc83d" stroke-width="3"/><circle cx="141" cy="118" r="4" fill="#ff6b9d" stroke="#e0a400" stroke-width="1.5"/><circle cx="133" cy="116" r="2.6" fill="#74c0fc"/><circle cx="150" cy="113" r="2.6" fill="#74c0fc"/>`:'';
+  const face=`<ellipse cx="160" cy="68" rx="5.5" ry="7.5" fill="#3b2f5c" class="eye"/><circle cx="162" cy="65" r="2.3" fill="#fff"/><circle cx="158.5" cy="71" r="1.1" fill="#fff"/>
+   <path d="M164.5 62 l4 -3.5" stroke="#3b2f5c" stroke-width="2" stroke-linecap="round"/>
+   <ellipse cx="166" cy="83" rx="5" ry="3" fill="#ff9fc8" opacity=".7"/><circle cx="178" cy="80" r="1.6" fill="${p.out}"/>
+   <path d="M168 89 Q173 93 178 88" fill="none" stroke="#3b2f5c" stroke-width="2" stroke-linecap="round"/>`;
+  const defs=`<defs><linearGradient id="rw${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8787"/><stop offset=".25" stop-color="#ffd43b"/><stop offset=".5" stop-color="#8ce99a"/><stop offset=".75" stop-color="#74c0fc"/><stop offset="1" stop-color="#d0bfff"/></linearGradient>
+   <radialGradient id="au${u}"><stop offset="0" stop-color="#fff6c8" stop-opacity=".9"/><stop offset=".6" stop-color="#ffd6f5" stop-opacity=".45"/><stop offset="1" stop-color="#d0bfff" stop-opacity="0"/></radialGradient></defs>`;
+  let back='';
+  if(L.legend)back+=`<circle cx="105" cy="100" r="98" fill="url(#au${u})"><animate attributeName="opacity" values="1;.6;1" dur="2.5s" repeatCount="indefinite"/></circle>
+    <path d="M22 30 L48 18 L70 34 M150 16 L178 26 L188 52" fill="none" stroke="#ffd36e" stroke-width="1.2" opacity=".8"/>`+[[22,30],[48,18],[70,34],[150,16],[178,26],[188,52]].map(s=>`<path d="${starPath(s[0],s[1],4)}" fill="#ffd36e"/>`).join('');
+  if(L.rainbow)back+=['#ff8787','#ffc078','#ffe066','#8ce99a','#74c0fc','#b197fc'].map((c,i)=>`<path d="M${12+i*7} 168 A${88-i*7} ${88-i*7} 0 0 1 ${188-i*7} 168" fill="none" stroke="${c}" stroke-width="7" opacity=".55"/>`).join('');
+  let spark='';
+  if(stage>=5)spark+=`<path d="${starPath(30,60,7)}" fill="#ffd36e"/><path d="${starPath(186,118,6)}" fill="#ff9fd8"/><path d="${starPath(18,105,5)}" fill="#9b6cff"/>`;
+  if(stage>=6)spark+=`<path d="${starPath(182,40,6)}" fill="#8fd3ff"/><path d="${starPath(64,28,4)}" fill="#ffd36e"/>`;
+  const lift=L.fly?-14:0;
+  return `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">${defs}${back}<ellipse cx="100" cy="181" rx="${(L.fly?38:55)*bs}" ry="${L.fly?4:6}" fill="rgba(80,50,140,.12)"/>${spark}
+  <g transform="translate(0 ${lift}) translate(100 176) scale(${bs}) translate(-100 -176)">${tail}
+   <g fill="${p.out}" stroke="${p.out}" stroke-width="5" stroke-linejoin="round">${shapes}</g><g fill="${p.body}">${shapes}</g>
+   ${hooves}${necklace}${mane}${crown}${horn}${face}${wing}</g></svg>`;
+}
+function stageProgress(){const s=stageOf(S.stars),n=STAGES[s+1];return n?(S.stars-STAGES[s].min)/(n.min-STAGES[s].min):1}
+const myMascot=mood=>mascotSVG(stageOf(S.stars),S.palette,mood);
+const asleep=()=>S.streak.last!==today()&&!!IMG[stageOf(S.stars)+'-dodo'];
+let petT;function petMascot(el){el.classList.remove('happy');void el.offsetWidth;el.classList.add('happy');if(IMG[stageOf(S.stars)+'-joie']){el.innerHTML=myMascot('joie');clearTimeout(petT);petT=setTimeout(()=>{if(document.body.contains(el))el.innerHTML=myMascot(asleep()?'dodo':'')},2500)}}
+
+/* =============== Exercices : maths =============== */
+function genAdd(){const a=rand(15,480),b=rand(12,450);return{title:'Calcule',html:`${a} + ${b} = ?`,speak:`Combien font ${a} plus ${b} ?`,kind:'number',answer:a+b,
+  hints:['Commence par les unités, puis les dizaines, puis les centaines. N’oublie pas les retenues !',`Décompose : ${a} = ${dec(a)} et ${b} = ${dec(b)}. Additionne les centaines ensemble, puis les dizaines, puis les unités.`]}}
+function genSub(){const a=rand(100,900),b=rand(11,a-10);return{title:'Calcule',html:`${a} − ${b} = ?`,speak:`Combien font ${a} moins ${b} ?`,kind:'number',answer:a-b,
+  hints:['Commence par les unités. Si le chiffre du haut est plus petit, pense à la retenue !',`Astuce : compte combien il faut ajouter à ${b} pour arriver à ${a}.`]}}
+function genMult(){const t=rand(2,9),n=rand(1,10);return{title:'Table de '+t,html:`${t} × ${n} = ?`,speak:`Combien font ${t} fois ${n} ?`,kind:'number',answer:t*n,
+  hints:[`${t} × ${n}, c’est ${n} fois le nombre ${t} : ${Array(Math.min(n,10)).fill(t).join(' + ')}.`,n>1?`Tu sais que ${t} × ${n-1} = ${t*(n-1)}. Il ne reste plus qu’à ajouter ${t}.`:'Multiplier par 1 ne change pas le nombre !']}}
+function genNum(){
+  const v=rand(0,3);
+  if(v===0){const n=rand(1000,9999),pl=pick([['milliers',3],['centaines',2],['dizaines',1],['unités',0]]);
+    return{title:'Les nombres',html:`Dans ${fmtN(n)}, quel est le chiffre des ${pl[0]} ?`,speak:`Dans ${n}, quel est le chiffre des ${pl[0]} ?`,kind:'number',answer:String(n).split('').reverse()[pl[1]],
+    hints:['Les unités sont tout à droite. Puis viennent les dizaines, les centaines et les milliers.',`Écris ${fmtN(n)} dans un tableau : milliers | centaines | dizaines | unités.`]}}
+  if(v===1){const a=rand(1000,9999);let b=Math.random()<0.1?a:a+pick([-1,1])*rand(1,150);b=Math.max(1000,Math.min(9999,b));
+    return{title:'Compare',html:`${fmtN(a)} &nbsp;…&nbsp; ${fmtN(b)}`,speak:`Quel signe faut-il mettre entre ${a} et ${b} ?`,kind:'choice',choices:['<','=','>'],answer:a<b?'<':a>b?'>':'=',
+    hints:['Compare d’abord le chiffre des milliers, puis celui des centaines, puis celui des dizaines…','Le signe « > » veut dire « plus grand que ». La pointe montre toujours le plus petit nombre.']}}
+  if(v===2){const n=rand(100,9999);return{title:'Écris en chiffres',html:`« ${words(n)} »`,speak:words(n),kind:'number',answer:n,
+    hints:['Cherche d’abord les milliers (le mot « mille »), puis les centaines (le mot « cent »).','Attention aux zéros : s’il n’y a pas de dizaines, on écrit un 0 à leur place.']}}
+  const d=Math.random()<0.5,n=d?rand(11,99):rand(6,49)*2;
+  return{title:d?'Le double':'La moitié',html:d?`Quel est le double de ${n} ?`:`Quelle est la moitié de ${n} ?`,kind:'number',answer:d?n*2:n/2,
+    hints:d?['Le double, c’est le nombre ajouté à lui-même.',`Calcule ${n} + ${n}. Commence par les dizaines puis les unités.`]:['La moitié, c’est partager en 2 parts égales.',`Quel nombre ajouté à lui-même donne ${n} ? Tu peux couper les dizaines en deux, puis les unités.`]};
+}
+function genDictNb(){const n=Math.random()<0.5?rand(100,999):rand(1000,9999);return{title:'Dictée de nombres',html:'Écoute bien et écris le nombre 🎧',speak:words(n),kind:'number',answer:n,
+  hints:['Appuie sur 🔊 pour réécouter le nombre autant de fois que tu veux.','Écris d’abord les milliers, puis les centaines, puis les dizaines et les unités. N’oublie pas les zéros !']}}
+const PB=[
+ ()=>{const a=rand(12,60),b=rand(5,35);return[`Léa a ${a} billes. À la récré, elle en gagne ${b}. Combien de billes a-t-elle maintenant ?`,a+b,'Elle gagne des billes : elle en a donc plus qu’avant.']},
+ ()=>{const a=rand(30,90),b=rand(5,a-5);return[`Dans le bus, il y a ${a} passagers. À l’arrêt, ${b} passagers descendent. Combien reste-t-il de passagers ?`,a-b,'Des passagers descendent : il en reste moins qu’avant.']},
+ ()=>{const n=rand(3,9),k=rand(2,6);return[`Une boîte contient ${n} crayons. Combien de crayons y a-t-il dans ${k} boîtes ?`,n*k,`On répète ${k} fois la même quantité : tu peux faire une addition répétée ou une multiplication.`]},
+ ()=>{const a=rand(15,80),b=rand(15,80);return[`Au marché, Maman achète ${a} pommes et ${b} poires. Combien de fruits a-t-elle achetés en tout ?`,a+b,'« En tout » veut dire qu’on réunit les deux quantités.']},
+ ()=>{const a=rand(20,99),b=rand(5,a-3);return[`Léo a ${a} €. Il achète un livre à ${b} €. Combien d’argent lui reste-t-il ?`,a-b,'Léo dépense de l’argent : il lui en reste moins qu’avant.']},
+ ()=>{const k=rand(2,5),q=rand(2,9);return[`On partage ${k*q} bonbons entre ${k} enfants. Chacun en a autant. Combien de bonbons a chaque enfant ?`,q,`Partager en parts égales : pense à la table de ${k}. Quel nombre multiplié par ${k} donne ${k*q} ?`]},
+ ()=>{const a=rand(4,9),b=rand(2,9);return[`Un album a ${a} pages. Sur chaque page, il y a ${b} images. Combien d’images y a-t-il en tout ?`,a*b,`Il y a ${a} pages avec le même nombre d’images : c’est une multiplication.`]},
+];
+function genPb(){const r=pick(PB)();return{title:'Problème',html:r[0],kind:'number',answer:r[1],hints:['Lis bien l’énoncé : est-ce qu’on ajoute, on enlève, ou on répète plusieurs fois ?',r[2]]}}
+
+
+/* =============== Opérations posées (avec retenues) =============== */
+const COLN=['u','d','c','m','dm'];
+const dAt=(x,i)=>{x=String(x);const k=x.length-1-i;return k>=0?x[k]:''};
+function addCarry(a,b){let c=0,any=false;for(let i=0;i<5;i++){const t=(+dAt(a,i)||0)+(+dAt(b,i)||0)+c;c=t>=10?1:0;if(c)any=true}return any}
+function subBorrow(a,b){let c=0,any=false;for(let i=0;i<5;i++){const t=+dAt(a,i)||0,u=(+dAt(b,i)||0)+c;c=t<u?1:0;if(c)any=true}return any}
+function genPoseeAdd(){const want=Math.random()<0.8;let a,b,g=0;
+  do{const da=pick([3,3,4]),db=pick([2,3,3]);a=rand(10**(da-1),10**da-1);b=rand(10**(db-1),10**db-1)}while((a+b>9999||addCarry(a,b)!==want)&&++g<80);
+  return{title:'Pose et calcule l’addition',html:`${fmtN(a)} + ${fmtN(b)}`,speak:`Pose l’addition : ${a} plus ${b}.`,kind:'posee',op:'+',a,b,answer:a+b,
+  hints:['Commence par la colonne des unités, tout à droite, puis avance vers la gauche.','Si une colonne fait 10 ou plus, écris le chiffre des unités en bas, et la retenue dans la petite case orange en haut de la colonne suivante. N’oublie pas de l’ajouter !']}}
+function genPoseeSub(){const want=Math.random()<0.8;let a,b,g=0;
+  do{const da=pick([3,3,4]),db=Math.max(2,pick([da-1,da]));a=rand(2*10**(da-1),10**da-1);b=rand(10**(db-1),Math.min(10**db-1,a-1))}while((b>=a||subBorrow(a,b)!==want)&&++g<80);
+  return{title:'Pose et calcule la soustraction',html:`${fmtN(a)} − ${fmtN(b)}`,speak:`Pose la soustraction : ${a} moins ${b}.`,kind:'posee',op:'-',a,b,answer:a-b,
+  hints:['Commence par les unités. Si le chiffre du haut est plus petit que celui du bas, il faut faire une retenue.','La retenue : écris 1 dans la petite case à gauche du chiffre du haut (il gagne 10), puis écris 1 dans la petite case sous le chiffre du bas de la colonne suivante (il faudra l’ajouter).']}}
+function pzCols(q){return q.op==='+'?Math.max(String(q.a).length,String(q.b).length)+1:String(q.a).length}
+function rPosee(q){const A=String(q.a),B=String(q.b),add=q.op==='+',n=Q.pz.n,done=Q.state!=='ask';
+  const box=(key,sm)=>`<button class="pb ${sm?'sm':''} ${!done&&Q.pz.sel===key?'sel':''} ${Q.pz.bad.includes(key)?'bad':''} ${Q.state==='ok'&&key[0]==='r'?'good':''}" ${done?'disabled':''} onclick="pzSel('${key}')">${esc(Q.pz.v[key]||'')}</button>`;
+  const row=(sign,fn,cls='')=>`<div class="pc sign ${cls}">${sign}</div>`+Array.from({length:n},(_,k)=>fn(n-1-k)).join('');
+  let h=row('',i=>`<div class="pc hd">${COLN[i]||''}</div>`,'hd');
+  if(add)h+=row('',i=>`<div class="pc carry">${i>=1?box('c'+i,1):''}</div>`,'carry');
+  h+=row('',i=>{const d=dAt(A,i);const t=d&&!add&&i<A.length-1;return `<div class="pc ${t?'hast':''}">${t?`<span class="tw">${box('t'+i,1)}</span>`:''}${d}</div>`});
+  h+=row(add?'+':'−',i=>`<div class="pc">${dAt(B,i)}</div>`);
+  if(!add)h+=row('',i=>`<div class="pc carry">${i>=1?box('c'+i,1):''}</div>`,'carry');
+  h+=`<div></div><div class="pline" style="grid-column:2/-1"></div>`;
+  h+=row('',i=>`<div class="pc">${box('r'+i)}</div>`);
+  return `<div class="pzwrap"><div class="posee" style="grid-template-columns:34px repeat(${n},78px)">${h}</div>${done?'':keypad().replace(/kp\(/g,'pzKey(')}</div>`}
+function pzSel(k){if(Q.state!=='ask')return;Q.pz.sel=k;rQuiz()}
+function pzKey(k){if(Q.state!=='ask')return;if(k==='ok')return pzCheck();const s=Q.pz.sel;if(!s)return;
+  if(k==='del')delete Q.pz.v[s];
+  else{Q.pz.v[s]=k;Q.pz.bad=Q.pz.bad.filter(x=>x!==s);const i=+s.slice(1);if(s[0]==='r'){if(i+1<Q.pz.n)Q.pz.sel='r'+(i+1)}else Q.pz.sel='r'+i}
+  rQuiz()}
+function pzCheck(){const q=curQ(),n=Q.pz.n,v=Q.pz.v;let top=-1;for(let i=0;i<n;i++)if(v['r'+i])top=i;
+  if(top<0){Q.msg='Écris ton résultat dans les grandes cases du bas 👇';Q.mt='ko';return rQuiz()}
+  for(let i=0;i<top;i++)if(!v['r'+i]){Q.msg='Il manque un chiffre dans le résultat : remplis les cases de droite à gauche.';Q.mt='ko';Q.pz.sel='r'+i;return rQuiz()}
+  let r='';for(let i=top;i>=0;i--)r+=v['r'+i];
+  const E=String(q.answer);if(+r===q.answer){check(E);return}
+  Q.pz.bad=[];for(let i=0;i<n;i++){const e=dAt(E,i),g=v['r'+i]||'';if(e!==g&&!(e===''&&g==='0'))Q.pz.bad.push('r'+i)}
+  check('faux');Q.msg='Les cases en orange ne sont pas justes : vérifie ces colonnes et tes retenues ! 🔍'+(Q.tries>=3?' Tu peux aussi demander à un adulte 🙋':'');rQuiz()}
+function genMental(){const v=rand(0,4);
+  if(v===3){const a=rand(1,9)*10;return{title:'Calcul mental',html:`${a} + ? = 100`,speak:`Combien faut-il ajouter à ${a} pour faire 100 ?`,kind:'number',answer:100-a,hints:['Compte de 10 en 10 jusqu’à 100.',`${a}, c’est ${a/10} dizaines. Combien de dizaines manque-t-il pour en avoir 10 ?`]}}
+  if(v===4){const a=rand(1,8)*100,b=rand(1,9-a/100)*100;return{title:'Calcul mental',html:`${a} + ${b} = ?`,speak:`Combien font ${a} plus ${b} ?`,kind:'number',answer:a+b,hints:['Compte les centaines : c’est comme 1 + 1, mais avec des centaines !',`${a} c’est ${a/100} centaines, ${b} c’est ${b/100} centaines.`]}}
+  let a,b,op;if(v===0){a=rand(12,89);b=rand(2,9);op='+'}else if(v===1){a=rand(23,98);b=rand(2,9);op='−'}else{a=rand(21,89);b=rand(1,4)*10;op=Math.random()<.5&&b<a?'−':'+'}
+  const ans=op==='+'?a+b:a-b;
+  return{title:'Calcul mental',html:`${a} ${op} ${b} = ?`,speak:`Combien font ${a} ${op==='+'?'plus':'moins'} ${b} ?`,kind:'number',answer:ans,
+   hints:[v===2?'Ajoute ou enlève seulement les dizaines : les unités ne bougent pas !':'Tu peux passer par la dizaine ronde la plus proche.',v===2?`${a} = ${dec(a)}. Change seulement les dizaines.`:`Exemple : pour ${a} ${op} ${b}, va d’abord jusqu’à ${op==='+'?Math.ceil(a/10)*10:Math.floor(a/10)*10}, puis continue.`]}}
+
+/* =============== Exercices : français =============== */
+const HOMO={
+ 'a/à':{c:['a','à'],h:['Essaie de remplacer par « avait ». Si la phrase veut encore dire quelque chose, on écrit « a » sans accent.','« a » vient du verbe avoir (il a). « à » est un petit mot qui indique où ou quand.']},
+ 'et/est':{c:['et','est'],h:['Essaie de remplacer par « était ». Si ça marche, on écrit « est ».','« et » veut dire « et puis » : il relie deux mots ou deux idées.']},
+ 'son/sont':{c:['son','sont'],h:['Essaie de remplacer par « étaient ». Si ça marche, on écrit « sont ».','« son » veut dire « le sien » : on peut le remplacer par « mon » ou « ton ».']},
+ 'on/ont':{c:['on','ont'],h:['Essaie de remplacer par « avaient ». Si ça marche, on écrit « ont ».','« on » peut être remplacé par « il » : c’est quelqu’un qui fait l’action.']},
+};
+const HOMO_BANK=[
+ ['a/à','Léa ___ un chat roux.','a'],['a/à','Nous allons ___ la piscine.','à'],['a/à','Mon frère ___ huit ans.','a'],['a/à','Je pense ___ toi.','à'],['a/à','Le chien ___ faim.','a'],['a/à','Tom joue ___ la balle.','à'],['a/à','Elle ___ perdu sa gomme.','a'],['a/à','On mange ___ midi.','à'],
+ ['et/est','Le ciel ___ bleu.','est'],['et/est','J’aime les fraises ___ les cerises.','et'],['et/est','Papa ___ dans le jardin.','est'],['et/est','Le chat ___ le chien dorment.','et'],['et/est','Cette fleur ___ jolie.','est'],['et/est','Il prend son sac ___ son manteau.','et'],
+ ['son/sont','Les enfants ___ dans la cour.','sont'],['son/sont','Paul range ___ cartable.','son'],['son/sont','Mes amis ___ gentils.','sont'],['son/sont','Elle promène ___ chien.','son'],['son/sont','Les oiseaux ___ sur la branche.','sont'],['son/sont','Il a oublié ___ goûter.','son'],
+ ['on/ont','Les élèves ___ fini leur travail.','ont'],['on/ont','Demain, ___ ira à la plage.','on'],['on/ont','Mes cousins ___ un grand jardin.','ont'],['on/ont','Ce soir, ___ regarde un film.','on'],['on/ont','Les chats ___ des moustaches.','ont'],['on/ont','Quand il pleut, ___ reste à la maison.','on'],
+];
+const buildHomo=([k,s,a])=>({title:'Complète avec : '+HOMO[k].c.join(' ou '),html:s.replace('___','<mark>____</mark>'),speak:s.replace('___',' … ')+' Choisis : '+HOMO[k].c.join(' ou '),kind:'choice',choices:HOMO[k].c,answer:a,hints:HOMO[k].h});
+
+const VERBS={'être':['suis','es','est','sommes','êtes','sont'],'avoir':['ai','as','a','avons','avez','ont'],'aller':['vais','vas','va','allons','allez','vont'],'faire':['fais','fais','fait','faisons','faites','font'],
+ 'chanter':['chante','chantes','chante','chantons','chantez','chantent'],'jouer':['joue','joues','joue','jouons','jouez','jouent'],'aimer':['aime','aimes','aime','aimons','aimez','aiment'],
+ 'finir':['finis','finis','finit','finissons','finissez','finissent'],'dire':['dis','dis','dit','disons','dites','disent'],'venir':['viens','viens','vient','venons','venez','viennent'],
+ 'pouvoir':['peux','peux','peut','pouvons','pouvez','peuvent'],'prendre':['prends','prends','prend','prenons','prenez','prennent']};
+const PRON=[['Je'],['Tu'],['Il','Elle','On'],['Nous'],['Vous'],['Ils','Elles']];
+const ENDINGS=['Avec « je », le verbe se termine souvent par -e ou -s.','Avec « tu », le verbe se termine presque toujours par -s.','Avec « il », « elle » ou « on », le verbe se termine souvent par -e, -t ou -d.','Avec « nous », le verbe se termine presque toujours par -ons.','Avec « vous », le verbe se termine presque toujours par -ez.','Avec « ils » ou « elles », le verbe se termine souvent par -ent ou -ont.'];
+const SPECIAL=['être','avoir','aller','faire','dire','venir','pouvoir','prendre'];
+function genConj(){const v=pick(Object.keys(VERBS)),p=rand(0,5),form=VERBS[v][p];let pr=pick(PRON[p]);if(p===0&&/^[aeiouéh]/.test(form))pr='J’';
+  const others=shuffle([...new Set(VERBS[v])].filter(f=>f!==form)).slice(0,3);
+  const h2=SPECIAL.includes(v)?`« ${v} » est un verbe spécial : récite-le dans ta tête en commençant par « je ».`:v==='finir'?'« finir » se conjugue avec -iss- quand on est plusieurs : nous fin-iss-ons.':`« ${v} » est un verbe en -er : il se conjugue comme « chanter ».`;
+  return{title:'Conjugue au présent',html:`${pr}${pr.endsWith('’')?'':' '}<mark>____</mark> <span class="small">(${v})</span>`,speak:`Conjugue le verbe ${v} au présent, avec ${pr==='J’'?'je':pr.toLowerCase()}.`,kind:'choice',choices:shuffle([form,...others]),answer:form,hints:[ENDINGS[p],h2]}}
+
+const NATURE_BANK=[['Le chat dort sur le canapé.','chat','nom'],['Le chat dort sur le canapé.','dort','verbe'],['Ma sœur porte une robe rouge.','rouge','adjectif'],['Ma sœur porte une robe rouge.','une','déterminant'],
+ ['Les enfants jouent dans la cour.','jouent','verbe'],['Les enfants jouent dans la cour.','Les','déterminant'],['Un petit oiseau chante.','petit','adjectif'],['Un petit oiseau chante.','oiseau','nom'],
+ ['Le gentil chien court vite.','gentil','adjectif'],['Le gentil chien court vite.','court','verbe'],['Cette maison est grande.','maison','nom'],['Cette maison est grande.','Cette','déterminant'],
+ ['Nous mangeons une pomme.','mangeons','verbe'],['Nous mangeons une pomme.','pomme','nom'],['La mer est calme.','calme','adjectif'],['Mon vélo est neuf.','Mon','déterminant']];
+const buildNature=([s,w,n])=>({title:'Quelle est la nature du mot ?',html:s.replace(new RegExp('(^|\\s)'+w+'(?=[\\s.])'),'$1<mark>'+w+'</mark>'),speak:`Dans la phrase : ${s} Quelle est la nature du mot ${w} ?`,kind:'choice',choices:['nom','verbe','adjectif','déterminant'],answer:n,
+  hints:['Un nom désigne une personne, un animal ou une chose. Un verbe dit ce qu’on fait. Un adjectif dit comment c’est. Un déterminant est le petit mot devant le nom.','Astuce : un verbe change si on dit « hier » ou « demain ». Devant un nom, on peut mettre « le » ou « un ».']});
+
+const PLURAL_BANK=[['un cheval','des chevaux',['des chevals','des chevaux','des chevaus']],['un bateau','des bateaux',['des bateaus','des bateaux','des bateau']],['un jeu','des jeux',['des jeus','des jeux','des jeu']],
+ ['un bijou','des bijoux',['des bijous','des bijoux','des bijou']],['un trou','des trous',['des troux','des trous','des trou']],['un journal','des journaux',['des journals','des journaux','des journaus']],
+ ['un oiseau','des oiseaux',['des oiseaus','des oiseaux','des oiseau']],['une souris','des souris',['des souriss','des souris','des sourix']],['un nez','des nez',['des nezs','des nez','des nezes']],
+ ['un genou','des genoux',['des genous','des genoux','des genou']],['un ballon','des ballons',['des ballon','des ballons','des ballonx']],['un feu','des feux',['des feus','des feux','des feu']],
+ ['un clou','des clous',['des cloux','des clous','des clou']],['un animal','des animaux',['des animals','des animaux','des animales']]];
+const buildPlural=([s,p,c])=>({title:'Mets au pluriel',html:`${s} → ?`,speak:`Comment écrit-on ${s} au pluriel ?`,kind:'choice',choices:shuffle(c),answer:p,
+  hints:['En général, on ajoute un -s au pluriel. Mais certains mots sont spéciaux !','Les mots en -al deviennent souvent -aux. Les mots en -eau et -eu prennent un -x. Les mots qui finissent déjà par -s, -x ou -z ne changent pas. Bijou, caillou, chou, genou, hibou, joujou et pou prennent un -x !']});
+
+/* =============== Exercices : sciences =============== */
+const SCI_BANK=[
+ {q:'Lequel de ces éléments est un être vivant ?',a:'Un arbre',c:['Un arbre','Un caillou','Un nuage','Une chaise'],h:['Un être vivant naît, grandit, se nourrit, se reproduit et meurt.','Lequel de ces éléments grandit tout seul ?']},
+ {q:'De quoi une plante a-t-elle besoin pour grandir ?',a:'D’eau et de lumière',c:['D’eau et de lumière','De sucre et de lait','De sable seulement','De rien du tout'],h:['Pense à ce que tu donnes à une plante en pot.','Si on la laisse dans un placard sombre sans l’arroser, elle fane.']},
+ {q:'Comment s’appelle l’eau quand elle devient solide ?',a:'La glace',c:['La glace','La vapeur','La pluie','La rosée'],h:['L’eau peut être liquide, solide ou gazeuse.','Que se passe-t-il si on met de l’eau au congélateur ?']},
+ {q:'À quelle température l’eau gèle-t-elle ?',a:'0 °C',c:['0 °C','10 °C','50 °C','100 °C'],h:['C’est quand il fait très, très froid dehors en hiver.','À 100 °C, l’eau bout. Pour geler, il faut beaucoup plus froid.']},
+ {q:'Que mange un animal herbivore ?',a:'Des plantes',c:['Des plantes','De la viande','Des insectes','Des poissons'],h:['« Herbi- » fait penser à un mot que tu connais…','La vache est herbivore. Que mange-t-elle dans le pré ?']},
+ {q:'Que devient une chenille ?',a:'Un papillon',c:['Un papillon','Une abeille','Une coccinelle','Une araignée'],h:['La chenille se transforme dans une chrysalide.','C’est un insecte avec de grandes ailes colorées.']},
+ {q:'Lequel de ces animaux est un mammifère ?',a:'Le dauphin',c:['Le dauphin','Le requin','La truite','Le crocodile'],h:['Les mammifères nourrissent leurs petits avec du lait.','Attention : un mammifère peut vivre dans l’eau !']},
+ {q:'Que devient l’eau quand on la chauffe très fort ?',a:'De la vapeur',c:['De la vapeur','De la glace','Du sable','Du sel'],h:['Regarde au-dessus d’une casserole d’eau qui bout.','L’eau passe de l’état liquide à l’état gazeux.']},
+ {q:'Quel organe nous permet de respirer ?',a:'Les poumons',c:['Les poumons','L’estomac','Le cœur','Les os'],h:['Pose ta main sur ta poitrine et respire fort : qu’est-ce qui se gonfle ?','Le cœur fait circuler le sang, mais ce n’est pas lui qui respire.']},
+ {q:'Combien de pattes a un insecte ?',a:'6',c:['4','6','8','10'],h:['L’araignée n’est pas un insecte : elle a 8 pattes.','Un insecte a moins de pattes qu’une araignée, mais plus qu’un chien.']},
+ {q:'Quel objet est attiré par un aimant ?',a:'Un trombone en fer',c:['Un trombone en fer','Une gomme','Une feuille de papier','Un crayon en bois'],h:['Un aimant attire certains métaux.','Cherche l’objet en métal.']},
+ {q:'Quel astre nous donne la lumière du jour ?',a:'Le Soleil',c:['Le Soleil','La Lune','Mars','Une étoile filante'],h:['Il se lève le matin et se couche le soir.','La Lune, on la voit surtout la nuit.']},
+];
+const buildSci=x=>({title:'Découvrir le monde',html:x.q,kind:'choice',choices:shuffle(x.c),answer:x.a,hints:x.h});
+
+const SUBJECTS={
+ maths:{label:'Maths',ic:'🔢',color:'#4dabf7',topics:[
+  {id:'add',label:'Additions posées',ic:'➕',gen:genPoseeAdd,n:5},{id:'sub',label:'Soustractions posées',ic:'➖',gen:genPoseeSub,n:5},{id:'mental',label:'Calcul mental',ic:'⚡',gen:genMental},{id:'mult',label:'Tables de multiplication',ic:'✖️',gen:genMult},
+  {id:'num',label:'Les nombres jusqu’à 10 000',ic:'🔟',gen:genNum},{id:'dict',label:'Dictée de nombres',ic:'🎧',gen:genDictNb},{id:'pb',label:'Petits problèmes',ic:'🧩',gen:genPb}]},
+ francais:{label:'Français',ic:'📚',color:'#ff7fbf',topics:[
+  {id:'homo',label:'a/à, et/est, son/sont, on/ont',ic:'🔤',bank:HOMO_BANK,build:buildHomo},{id:'conj',label:'Conjugaison au présent',ic:'📝',gen:genConj},
+  {id:'nature',label:'Nom, verbe, adjectif…',ic:'🏷️',bank:NATURE_BANK,build:buildNature},{id:'plur',label:'Le pluriel',ic:'👯',bank:PLURAL_BANK,build:buildPlural}]},
+ sciences:{label:'Sciences',ic:'🔬',color:'#2fb36b',topics:[{id:'monde',label:'Découvrir le monde',ic:'🌍',bank:SCI_BANK,build:buildSci}]},
+};
+const N_Q=8;
+function makeQuestions(tp){const N=tp.n||N_Q;if(tp.bank)return shuffle(tp.bank).slice(0,N).map(tp.build);
+  const out=[],seen=new Set();let guard=0;while(out.length<N&&guard++<200){const q=tp.gen();if(!seen.has(q.html+q.speak)){seen.add(q.html+q.speak);out.push(q)}}return out}
+
+/* =============== Cartes mémoire (répétition espacée) =============== */
+const DECKS=[{id:'tables',label:'Tables de multiplication',ic:'✖️'},{id:'conj',label:'Être, avoir, aller, faire',ic:'📝'},{id:'sci',label:'Sciences',ic:'🔬'},{id:'perso',label:'Mes leçons',ic:'📒'}];
+const BUILTIN=(()=>{const c=[];
+  for(let t=2;t<=9;t++)for(let n=1;n<=10;n++)c.push({id:`t${t}x${n}`,deck:'tables',front:`${t} × ${n}`,back:String(t*n)});
+  const pr=['je','tu','il','nous','vous','ils'];
+  ['être','avoir','aller','faire'].forEach(v=>VERBS[v].forEach((f,i)=>c.push({id:`c-${v}-${i}`,deck:'conj',front:`${v} — ${pr[i]}`,back:(i===0&&/^[aeiou]/.test(f)?'j’':pr[i]+' ')+f})));
+  [['Les 3 états de l’eau','solide (glace), liquide, gazeux (vapeur)'],['Un animal qui mange de la viande est…','un carnivore'],['Un animal qui mange des plantes est…','un herbivore'],['Un animal qui mange de tout est…','un omnivore'],
+   ['Les 5 sens','la vue, l’ouïe, l’odorat, le goût, le toucher'],['Le cœur sert à…','faire circuler le sang'],['Une graine qui germe devient…','une plante'],['Les 4 saisons','printemps, été, automne, hiver'],
+   ['Un être vivant…','naît, grandit, se nourrit, se reproduit et meurt'],['L’eau bout à…','100 °C']].forEach((x,i)=>c.push({id:'s'+i,deck:'sci',front:x[0],back:x[1]}));
+  return c})();
+const allCards=()=>BUILTIN.concat(S.custom);
+const INTERVALS=[0,1,2,4,8,16];
+function deckQueue(deck){const t=today(),due=[],fresh=[];allCards().filter(c=>deck.startsWith('L:')?c.lesson===deck.slice(2):c.deck===deck).forEach(c=>{const st=S.cards[c.id];if(!st)fresh.push(c);else if(st.due<=t)due.push(c)});
+  const d=shuffle(due).slice(0,10);return d.concat(fresh.slice(0,Math.max(0,Math.min(5,10-d.length))))}
+
+/* =============== Badges =============== */
+const BADGES=[
+ {id:'first',ic:'🌟',n:'Première étoile',d:'Terminer une première session',t:()=>S.sessions>=1},
+ {id:'hatch',ic:'🥚',n:'Éclosion',d:'Faire éclore l’œuf magique',t:()=>stageOf(S.stars)>=2},
+ {id:'perfect',ic:'💯',n:'Sans faute',d:'Réussir toute une session du premier coup',t:c=>c&&c.perfect},
+ {id:'explorer',ic:'🧭',n:'Exploratrice',d:'Jouer en maths, en français et en sciences',t:()=>['maths','francais','sciences'].every(x=>S.tried.includes(x))},
+ {id:'streak3',ic:'🔥',n:'3 jours de suite',d:'Réviser 3 jours d’affilée',t:()=>S.streak.count>=3},
+ {id:'streak7',ic:'🌈',n:'Semaine magique',d:'Réviser 7 jours d’affilée',t:()=>S.streak.count>=7},
+ {id:'sess10',ic:'🎒',n:'Super élève',d:'Terminer 10 sessions',t:()=>S.sessions>=10},
+ {id:'cards50',ic:'🃏',n:'Mémoire d’éléphant',d:'Réviser 50 cartes mémoire',t:()=>S.cardsReviewed>=50},
+ {id:'fly',ic:'🪽',n:'Premier envol',d:'Atteindre le stade « Alicorne volante »',t:()=>stageOf(S.stars)>=5},
+ {id:'rainbow',ic:'🌈',n:'Arc-en-ciel',d:'Atteindre le stade « Gardienne de l’arc-en-ciel »',t:()=>stageOf(S.stars)>=7},
+ {id:'royal',ic:'👑',n:'Alicorne royale',d:'Atteindre le stade « Alicorne royale »',t:()=>stageOf(S.stars)>=8},
+ {id:'legend',ic:'💫',n:'Légende',d:'Atteindre le dernier stade : « Alicorne légendaire »',t:()=>stageOf(S.stars)>=9},
+];
+function checkBadges(ctx){const got=BADGES.filter(b=>!S.badges.includes(b.id)&&b.t(ctx));got.forEach(b=>S.badges.push(b.id));if(got.length){save();got.forEach((b,i)=>setTimeout(()=>toast(`${b.ic} Nouveau badge : ${b.n} !`),800+i*2600))}}
+
+/* =============== Petits effets =============== */
+let toastT;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2400)}
+function confetti(n=30){const em=['⭐','✨','💜','🌸','🌈','💫'];for(let i=0;i<n;i++){const s=document.createElement('span');s.className='confetti';s.textContent=pick(em);s.style.left=Math.random()*100+'vw';s.style.animationDuration=(2+Math.random()*2)+'s';s.style.animationDelay=Math.random()*0.6+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),5000)}}
+function touchStreak(){const t=today();if(S.streak.last===t)return;S.streak.count=S.streak.last===addDays(t,-1)?S.streak.count+1:1;S.streak.last=t}
+function addStars(n){const before=stageOf(S.stars);S.stars+=n;const after=stageOf(S.stars);return after>before?after:null}
+async function showEvolution(st){await loadStage(st);loadStage(Math.min(LAST,st+1));const m=document.createElement('div');m.className='modal';
+  m.innerHTML=`<div class="card"><h1>Waouh ! ✨</h1><div class="mascot happy">${mascotSVG(st,S.palette,'joie')}</div><h2>${esc(STAGES[st].m.replace('{name}',S.name))}</h2><p class="small" style="font-size:19px">Nouveau stade : « ${STAGES[st].n} »</p><button class="btn pink" id="evok">Trop bien !</button></div>`;
+  document.body.appendChild(m);confetti(40);say('Waouh ! '+STAGES[st].m.replace('{name}',S.name));m.querySelector('#evok').onclick=()=>{m.remove();render()}}
+
+/* =============== Navigation =============== */
+let VIEW={name:'home'};
+function go(name,arg){hush();VIEW={name,arg};window.scrollTo(0,0);render()}
+function render(){if(!S.setup&&VIEW.name!=='setup')VIEW={name:'setup',step:0};
+  ({home:rHome,lessons:rLessons,lesson:rLesson,subject:rSubject,quiz:rQuiz,result:rResult,decks:rDecks,flash:rFlash,badges:rBadges,setup:rSetup,parent:rParent})[VIEW.name]()}
+const backBtn=(to='home',arg)=>`<button class="pill" onclick="go('${to}'${arg?`,'${arg}'`:''})">⬅ Retour</button>`;
+
+/* ---------- Mise en route ---------- */
+let SETUP={pal:0,name:''};
+function rSetup(){
+  $app.innerHTML=`<div class="card center"><h1>Bienvenue dans Étoilia ! 🌟</h1>
+   <p style="font-size:21px">Une alicorne magique va grandir avec toi.<br>Chaque fois que tu révises, tu gagnes des étoiles ⭐ pour la faire évoluer.</p>
+   ${hasImages()?`<div class="mascot" style="max-width:300px;margin:0 auto">${mascotSVG(5,0,'joie')}</div><h2>Donne-lui un prénom</h2>`:`<h2>1. Choisis ses couleurs</h2><div class="palettes">${PALETTES.map((p,i)=>`<button class="pal ${SETUP.pal===i?'sel':''}" onclick="SETUP.pal=${i};rSetup()">${mascotSVG(5,i)}${p.name}</button>`).join('')}</div>
+   <h2>2. Donne-lui un prénom</h2>`}<input id="nm" class="field center" maxlength="16" placeholder="Son prénom…" value="${esc(SETUP.name)}" oninput="SETUP.name=this.value">
+   <div style="margin-top:20px"><button class="btn pink" onclick="finishSetup()">C’est parti ! ✨</button></div></div>`}
+function finishSetup(){const n=SETUP.name.trim();if(!n){toast('Choisis un prénom pour ton alicorne 🦄');return}
+  S.name=n;S.palette=SETUP.pal;S.setup=true;save();go('home');setTimeout(()=>say(`Voici ton œuf magique ! Gagne des étoiles pour faire éclore ${n}.`),300)}
+
+/* ---------- Accueil ---------- */
+function rHome(){const st=stageOf(S.stars),nx=STAGES[st+1],pct=Math.round(stageProgress()*100);
+  const msgs=asleep()?[`Zzz… ${esc(S.name)} fait la sieste. Termine une session pour la réveiller ! 😴`,'Zzz… Zzz… (Elle rêve d’étoiles ✨)']:st<=1?[`Ton œuf frémit… Gagne des étoiles pour faire éclore ${esc(S.name)} !`,'Il se passe quelque chose dans cet œuf… 🥚✨']
+   :[`Coucou ! C’est ${esc(S.name)} ! On révise ensemble ?`,'Chaque étoile me rend plus forte ! ⭐','Tu es vraiment douée, tu sais ? 💜','J’ai hâte de voir mes ailes grandir ! 🪽','Une petite session et je brille encore plus ✨'];
+  const doneToday=S.streak.last===today();const due=DECKS.reduce((a,d)=>a+deckQueue(d.id).length,0);
+  $app.innerHTML=`<div class="top"><div class="pill">⭐ ${S.stars}</div><div class="pill">🔥 ${S.streak.count} jour${S.streak.count>1?'s':''}</div><div class="grow"></div><button class="pill" onclick="go('parent')">🔒 Parents</button></div>
+  <div class="home"><div class="card mascot-card"><div class="bubble">${pick(msgs)}</div>
+   <div class="mascot" onclick="petMascot(this)">${myMascot(asleep()?'dodo':'')}</div>
+   <div class="mname">${esc(S.name)}</div><div class="mstage">${STAGES[st].n}</div><div class="bar"><div style="width:${pct}%"></div></div>
+   <div class="small">${nx?`Encore ${nx.min-S.stars} ⭐ pour devenir « ${nx.n} »`:'Ton alicorne est devenue une légende ! 💫'}</div></div>
+  <div class="menu">
+   <div class="defi">${doneToday?'✅ Défi du jour réussi ! Bravo !':'🎯 Défi du jour : termine une session pour garder ta série 🔥'}</div>
+   ${Object.entries(SUBJECTS).filter(([k])=>k!=='lecons').map(([k,s])=>`<button class="big" style="background:${s.color}" onclick="go('subject','${k}')"><span class="ic">${s.ic}</span>${s.label}</button>`).join('')}
+   <button class="big" style="background:#9b6cff" onclick="go('decks')">${due?`<span class="tag">${due}</span>`:''}<span class="ic">🃏</span>Cartes mémoire</button>
+   <button class="big" style="background:#14b8a6" onclick="go('lessons')">${S.lessons.length?`<span class="tag">${S.lessons.length}</span>`:''}<span class="ic">📒</span>Mes leçons</button>
+   <button class="big" style="background:#ffb238" onclick="go('badges')"><span class="ic">🏅</span>Badges (${S.badges.length}/${BADGES.length})</button>
+  </div></div>`}
+
+/* ---------- Choix du thème ---------- */
+function rSubject(){const k=VIEW.arg,s=SUBJECTS[k];
+  $app.innerHTML=`<div class="top">${backBtn()}<h1 style="margin:0">${s.ic} ${s.label}</h1></div><div class="topics">
+  ${s.topics.map(t=>{const st=S.stats[k+'.'+t.id];const pct=st&&st.ok+st.ko?Math.round(100*st.ok/(st.ok+st.ko)):null;
+    return `<button class="topic" onclick="startQuiz('${k}','${t.id}')"><span class="ic">${t.ic}</span><span>${t.label}<span class="small">${pct===null?'Nouveau !':'Réussite : '+pct+' %'}</span></span></button>`}).join('')}</div>`}
+
+/* ---------- Quiz ---------- */
+let Q=null;
+function startQuiz(k,id){const tp=SUBJECTS[k].topics.find(t=>t.id===id);Q={k,id,label:tp.label,qs:makeQuestions(tp),i:0,stars:0,res:[]};resetQ();VIEW={name:'quiz'};render();autoSpeak()}
+function resetQ(){Object.assign(Q,{tries:0,hints:0,wrong:[],input:'',state:'ask',msg:'',mt:''});const q=Q.qs[Q.i];Q.pz=q&&q.kind==='posee'?{v:{},sel:'r0',bad:[],n:pzCols(q)}:null}
+const curQ=()=>Q.qs[Q.i];
+function autoSpeak(){if(S.autoRead){const q=curQ();say(q.speak||plain(q.html))}}
+function sayQ(){const q=curQ();say(q.speak||plain(q.html))}
+function stat(ok){const key=Q.k+'.'+Q.id;S.stats[key]=S.stats[key]||{ok:0,ko:0};S.stats[key][ok?'ok':'ko']++}
+const PRAISE=['Bravo ! 🎉','Super ! ⭐','Génial ! ✨','Excellent ! 💜','Trop fort ! 🌈','Parfait ! 🦄'];
+function check(val){if(Q.state!=='ask')return;const q=curQ();
+  if(norm(val)===norm(q.answer)){const g=(Q.tries===0&&Q.hints===0)?2:1;Q.stars+=g;Q.res[Q.i]=g===2?'ok':'mid';stat(true);Q.state='ok';const p=pick(PRAISE);Q.msg=`${p} +${g} ⭐`;Q.mt='ok';say(p.replace(/[^\p{L}\s!]/gu,''));rQuiz();
+    const m=document.querySelector('.qmini');if(m){m.classList.add('happy')}return true}
+  Q.tries++;stat(false);
+  if(Q.hints<q.hints.length){Q.hints++;Q.msg='Pas tout à fait… Lis l’indice et réessaie ! 💪'}else Q.msg=Q.tries>=3?'Ce n’est pas grave ! Tu peux demander à un adulte de t’aider 🙋':'Pas tout à fait… Réessaie ! 💪';
+  Q.mt='ko';rQuiz();return false}
+function pickChoice(i){const q=curQ();if(!check(q.choices[i])){if(!Q.wrong.includes(i))Q.wrong.push(i);rQuiz()}}
+function kp(k){if(Q.state!=='ask')return;if(k==='del')Q.input=Q.input.slice(0,-1);else if(k==='ok'){if(Q.input){if(!check(Q.input)){Q.input='';rQuiz()}}return}else if(Q.input.length<6)Q.input+=k;rQuiz()}
+function showHint(){const q=curQ();if(Q.hints<q.hints.length){Q.hints++;rQuiz();say(q.hints[Q.hints-1])}}
+function askHelp(){const q=curQ();S.help.push({date:today(),topic:SUBJECTS[Q.k].label+' — '+Q.label,q:plain(q.html)});Q.res[Q.i]='help';Q.state='help';
+  Q.msg='Pas de souci 💜 Demande à papa ou maman de t’expliquer. Je garde cette question pour plus tard.';Q.mt='help';save();rQuiz();say('Pas de souci. Demande à papa ou maman de t’expliquer.')}
+function nextQ(){Q.i++;if(Q.i>=Q.qs.length)return finishQuiz();resetQ();rQuiz();autoSpeak()}
+function finishQuiz(){const ok=Q.res.filter(r=>r==='ok').length,perfect=ok===Q.qs.length;const bonus=perfect?3:0;Q.total=Q.stars+bonus;Q.perfect=perfect;
+  const evo=addStars(Q.total);S.sessions++;touchStreak();if(!S.tried.includes(Q.k))S.tried.push(Q.k);
+  S.history.push({date:today(),subj:Q.k,topic:Q.label,n:Q.qs.length,ok,mid:Q.res.filter(r=>r==='mid').length,help:Q.res.filter(r=>r==='help').length});if(S.history.length>200)S.history.shift();
+  save();checkBadges({perfect});VIEW={name:'result'};render();if(perfect)confetti();if(evo)setTimeout(()=>showEvolution(evo),900)}
+const keypad=()=>`<div class="keypad">${['1','2','3','4','5','6','7','8','9'].map(d=>`<button class="key" onclick="kp('${d}')">${d}</button>`).join('')}<button class="key del" onclick="kp('del')">⌫</button><button class="key" onclick="kp('0')">0</button><button class="key ok" onclick="kp('ok')">✓</button></div>`;
+function rQuiz(){const q=curQ();
+  const dots=Q.qs.map((_,k)=>`<span class="dot ${k<Q.i||(k===Q.i&&Q.state!=='ask')?(Q.res[k]||''):''} ${k===Q.i?'cur':''}"></span>`).join('');
+  let ans;if(q.kind==='posee')ans=rPosee(q);else if(q.kind==='choice')ans=`<div class="choices">${q.choices.map((c,k)=>{const good=Q.state==='ok'&&norm(c)===norm(q.answer),bad=Q.wrong.includes(k);
+     return `<button class="choice ${bad?'bad':''} ${good?'good':''}" ${bad||Q.state!=='ask'?'disabled':''} onclick="pickChoice(${k})">${esc(c)}</button>`}).join('')}</div>`;
+  else ans=`<div class="numwrap"><div class="numbox ${Q.state==='ok'?'good':''}">${Q.state==='ok'?fmtN(q.answer):(Q.input?esc(Q.input):'<span class="ph">?</span>')}</div>${Q.state==='ask'?keypad():''}</div>`;
+  const hints=q.hints.slice(0,Q.hints).map(h=>`<div class="hint">💡 ${esc(h)}</div>`).join('');
+  const acts=Q.state==='ask'?`<button class="btn light" onclick="showHint()" ${Q.hints>=q.hints.length?'disabled':''}>💡 Un indice</button><button class="btn light" onclick="askHelp()">🙋 Je demande à un adulte</button>`
+    :`<button class="btn pink" onclick="nextQ()">${Q.i===Q.qs.length-1?'Voir mes étoiles ⭐':'Suivant ➜'}</button>`;
+  $app.innerHTML=`<div class="qhead"><button class="pill" onclick="if(confirm('Arrêter la session ? Les étoiles de cette session seront perdues.'))go('home')">✕</button><div class="dots">${dots}</div><div class="pill">⭐ ${Q.stars}</div></div>
+  <div class="card qcard"><div class="qtitle">${esc(q.title)} <button class="speak" onclick="sayQ()" aria-label="Écouter">🔊</button></div><div class="qtext">${q.html}</div>
+   <div class="qmini mascot">${myMascot(Q.state==='ok'?'joie':'')}</div></div>
+  ${ans}${Q.msg?`<div class="fb ${Q.mt}">${Q.msg}</div>`:''}${hints}<div class="actions">${acts}</div>`}
+
+/* ---------- Résultat ---------- */
+function rResult(){const ok=Q.res.filter(r=>r==='ok').length;
+  const msg=Q.perfect?'Sans aucune faute ! Incroyable ! 🏆':ok>=Q.qs.length*0.6?'Très beau travail ! 💪':'Tu as bien travaillé, continue comme ça ! 🌱';
+  $app.innerHTML=`<div class="card center"><h1>${msg}</h1><div class="mascot happy" style="max-width:300px;margin:0 auto">${myMascot('joie')}</div>
+   <div class="stars-big">+${Q.total} ⭐</div>${Q.perfect?'<p class="small">Dont 3 ⭐ de bonus « sans faute »</p>':''}
+   <p style="font-size:20px">${ok} réponse${ok>1?'s':''} trouvée${ok>1?'s':''} du premier coup sur ${Q.qs.length}.</p>
+   <div class="actions"><button class="btn light" onclick="startQuiz('${Q.k}','${Q.id}')">🔁 Rejouer</button><button class="btn pink" onclick="go('home')">🏠 Accueil</button></div></div>`;
+  say(`${msg.replace(/[^\p{L}\s!,']/gu,'')} Tu gagnes ${Q.total} étoiles !`)}
+
+/* ---------- Cartes mémoire ---------- */
+let F=null;
+function rDecks(){$app.innerHTML=`<div class="top">${backBtn()}<h1 style="margin:0">🃏 Cartes mémoire</h1></div>
+  <p style="font-size:19px">Regarde la carte, essaie de te souvenir de la réponse, puis retourne-la. Sois honnête : les cartes que tu ne savais pas reviendront plus souvent !</p>
+  <div class="topics">${DECKS.map(d=>{const n=deckQueue(d.id).length,tot=allCards().filter(c=>c.deck===d.id).length;
+    const sub=!tot?'Papa ou maman peuvent y ajouter tes leçons':n?`${n} carte${n>1?'s':''} à revoir`:'Rien à revoir aujourd’hui ✨';
+    return `<button class="topic" ${n?'':'disabled'} onclick="startFlash('${d.id}')"><span class="ic">${d.ic}</span><span>${d.label}<span class="small">${sub}</span></span></button>`}).join('')}</div>`}
+function startFlash(deck){F={deck,q:deckQueue(deck),i:0,shown:false,again:new Set(),known:0};VIEW={name:'flash'};render();if(S.autoRead)say(plain(F.q[0].front))}
+function rFlash(){const c=F.q[F.i];
+  $app.innerHTML=`<div class="qhead"><button class="pill" onclick="go('decks')">✕</button><div class="dots"><span class="pill">${F.i+1} / ${F.q.length}</span></div><div class="pill">⭐ ${F.known}</div></div>
+  <div class="card flash"><div class="front">${esc(c.front)} <button class="speak" onclick="say(plain(F.q[F.i].${F.shown?'back':'front'}))">🔊</button></div>
+   ${F.shown?`<div class="back">${esc(c.back)}</div>`:'<div class="small">Dans ta tête… tu connais la réponse ?</div>'}</div>
+  <div class="actions">${F.shown?`<button class="btn red" onclick="flashAns(false)">😕 Je ne savais pas</button><button class="btn green" onclick="flashAns(true)">😄 Je savais !</button>`
+   :`<button class="btn pink" onclick="F.shown=true;rFlash();if(S.autoRead)say(plain(F.q[F.i].back))">Retourner la carte 🔄</button>`}</div>`}
+function flashAns(ok){const c=F.q[F.i],t=today(),st=S.cards[c.id]||{box:0};S.cardsReviewed++;
+  if(ok){st.box=Math.min(5,st.box+1);st.due=addDays(t,INTERVALS[st.box]);if(!F.again.has(c.id))F.known++}
+  else{st.box=1;st.due=addDays(t,1);if(!F.again.has(c.id)){F.again.add(c.id);F.q.push(c)}}
+  S.cards[c.id]=st;F.i++;F.shown=false;
+  if(F.i>=F.q.length){const evo=addStars(F.known);touchStreak();save();checkBadges();
+    $app.innerHTML=`<div class="card center"><h1>Paquet terminé ! 🎉</h1><div class="mascot happy" style="max-width:280px;margin:0 auto">${myMascot('joie')}</div><div class="stars-big">+${F.known} ⭐</div>
+     <p style="font-size:20px">Les cartes difficiles reviendront bientôt pour t’entraîner.</p><div class="actions"><button class="btn pink" onclick="go('home')">🏠 Accueil</button></div></div>`;
+    say(`Bravo ! Tu gagnes ${F.known} étoiles !`);if(evo)setTimeout(()=>showEvolution(evo),900);return}
+  save();rFlash();if(S.autoRead)say(plain(F.q[F.i].front))}
+
+/* ---------- Badges ---------- */
+function rBadges(){$app.innerHTML=`<div class="top">${backBtn()}<h1 style="margin:0">🏅 Mes badges</h1></div><div class="badges">
+ ${BADGES.map(b=>{const has=S.badges.includes(b.id);return `<div class="badge ${has?'':'locked'}"><div class="ic">${has?b.ic:'🔒'}</div><b>${b.n}</b><span class="small">${b.d}</span></div>`}).join('')}</div>`}
+
+
+/* =============== Leçons importées (photo -> Claude -> appli) =============== */
+const MAT={maths:{ic:'🔢',n:'Maths'},francais:{ic:'📚',n:'Français'},sciences:{ic:'🔬',n:'Sciences'},autre:{ic:'📒',n:'Autre'}};
+const PROMPT=`Tu vas m’aider à créer des révisions pour mon enfant de 8 ans, en CE2. Je t’envoie la photo d’une leçon de son cahier.
+
+À partir de cette leçon UNIQUEMENT (n’ajoute pas de notions qui n’y sont pas), prépare :
+1. une fiche de révision : 3 à 6 points courts, avec des mots simples pour un enfant de CE2 ;
+2. 6 à 12 cartes mémoire (une question courte et sa réponse courte) ;
+3. 8 à 10 questions de quiz. Chaque question a 3 ou 4 choix avec une seule bonne réponse. Exception : si la réponse est un nombre entier, ne mets pas de choix. Pour chaque question, écris 2 indices progressifs qui aident à réfléchir SANS jamais donner la réponse.
+
+Réponds UNIQUEMENT avec un bloc de code JSON, exactement dans ce format :
+{
+  "etoilia": 1,
+  "titre": "Titre court de la leçon",
+  "matiere": "francais",
+  "fiche": ["Premier point", "Deuxième point"],
+  "cartes": [{"q": "Question", "r": "Réponse"}],
+  "quiz": [
+    {"q": "Question à choix", "choix": ["Réponse A", "Réponse B", "Réponse C"], "r": "Réponse B", "indices": ["Indice 1", "Indice 2"]},
+    {"q": "Question dont la réponse est un nombre", "r": "12", "indices": ["Indice 1", "Indice 2"]}
+  ]
+}
+
+« matiere » vaut "maths", "francais", "sciences" ou "autre". La valeur de « r » doit être recopiée exactement depuis « choix ». Si la photo est illisible, dis-le au lieu d’inventer.`;
+
+const DB={open(){return this.p||(this.p=new Promise((res,rej)=>{const r=indexedDB.open('etoilia',1);r.onupgradeneeded=()=>r.result.createObjectStore('photos');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
+  async tx(mode,fn){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction('photos',mode),st=t.objectStore('photos'),r=fn(st);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)})},
+  put(k,v){return this.tx('readwrite',st=>st.put(v,k))},get(k){return this.tx('readonly',st=>st.get(k))},del(k){return this.tx('readwrite',st=>st.delete(k))},
+  async all(){const keys=await this.tx('readonly',st=>st.getAllKeys()),o={};for(const k of keys)o[k]=await this.get(k);return o}};
+function readPhoto(file){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{const sc=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement('canvas');
+  c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',0.82))};im.onerror=rej;im.src=url})}
+
+function parseLesson(txt){const a=txt.indexOf('{'),b=txt.lastIndexOf('}');if(a<0)throw new Error('Je ne trouve pas le bloc de code dans le texte collé.');if(b<a)throw new Error('Le texte collé est incomplet. Recopiez tout le bloc de code de Claude.');
+  let d;try{d=JSON.parse(txt.slice(a,b+1).replace(/[“”]/g,'"'))}catch(e){throw new Error('Le texte collé est incomplet ou abîmé. Recopiez tout le bloc de code de Claude.')}
+  const str=x=>typeof x==='string'||typeof x==='number'?String(x).trim():'';
+  const titre=str(d.titre);if(!titre)throw new Error('La leçon n’a pas de titre.');
+  const matiere=MAT[d.matiere]?d.matiere:'autre';
+  const fiche=(Array.isArray(d.fiche)?d.fiche:[]).map(str).filter(Boolean).slice(0,12);
+  const cartes=(Array.isArray(d.cartes)?d.cartes:[]).map(c=>({q:str(c&&c.q),r:str(c&&c.r)})).filter(c=>c.q&&c.r).slice(0,30);
+  const quiz=[];(Array.isArray(d.quiz)?d.quiz:[]).forEach(x=>{if(!x)return;const q=str(x.q),r=str(x.r),ind=(Array.isArray(x.indices)?x.indices:[]).map(str).filter(Boolean).slice(0,3);if(!q||!r)return;
+    const ch=(Array.isArray(x.choix)?x.choix:[]).map(str).filter(Boolean);
+    if(ch.length>=2){if(!ch.some(c=>norm(c)===norm(r)))return;quiz.push({q,choix:[...new Set(ch)].slice(0,4),r,ind})}else if(/^\d+$/.test(r.replace(/\s/g,'')))quiz.push({q,r:r.replace(/\s/g,''),ind})});
+  if(!fiche.length&&!cartes.length&&!quiz.length)throw new Error('La leçon est vide : rien à importer.');
+  return{titre,matiere,fiche,cartes,quiz}}
+function buildLessonQ(x){return{title:x.t||'Quiz de la leçon',html:esc(x.q),speak:x.q,kind:x.choix?'choice':'number',choices:x.choix?shuffle(x.choix):null,answer:x.r,
+  hints:x.ind.length?x.ind:['Relis ta fiche de révision : la réponse s’y trouve !']}}
+SUBJECTS.lecons={label:'Mes leçons',ic:'📒',color:'#14b8a6',get topics(){return S.lessons.filter(l=>l.quiz.length).map(l=>({id:l.id,label:l.titre,ic:MAT[l.matiere].ic,bank:l.quiz.map(x=>Object.assign({t:'Quiz : '+l.titre},x)),build:buildLessonQ,n:10}))}};
+
+async function importLesson(){const txt=document.getElementById('lt').value;const files=[...(document.getElementById('lp').files||[])];
+  let L;try{L=parseLesson(txt)}catch(e){toast('⚠️ '+e.message);return}
+  const id='L'+Date.now();L.id=id;L.date=today();L.photos=0;
+  if(files.length){try{const ph=[];for(const f of files.slice(0,6))ph.push(await readPhoto(f));await DB.put(id,ph);L.photos=ph.length}catch(e){toast('⚠️ La photo n’a pas pu être enregistrée')}}
+  S.lessons.unshift(L);L.cartes.forEach((c,i)=>S.custom.push({id:id+'c'+i,deck:'perso',lesson:id,front:c.q,back:c.r}));save();
+  toast(`✅ « ${L.titre} » ajoutée : ${L.cartes.length} cartes, ${L.quiz.length} questions`);rParent()}
+function delLesson(id){const L=S.lessons.find(l=>l.id===id);if(!L||!confirm(`Supprimer la leçon « ${L.titre} » (fiche, cartes, quiz et photos) ?`))return;
+  if(L.bundled&&!S.hiddenLessons.includes(id))S.hiddenLessons.push(id);S.lessons=S.lessons.filter(l=>l.id!==id);S.custom=S.custom.filter(c=>{if(c.lesson===id){delete S.cards[c.id];return false}return true});save();DB.del(id).catch(()=>{});rParent()}
+async function addPhotos(id,inp){const L=S.lessons.find(l=>l.id===id),files=[...(inp.files||[])];if(!L||!files.length)return;
+  try{const ph=(await DB.get(id))||[];for(const f of files.slice(0,6))ph.push(await readPhoto(f));await DB.put(id,ph);L.photos=ph.length;save();toast(`📷 Photo ajoutée à « ${L.titre} »`);rParent()}catch(e){toast('⚠️ La photo n’a pas pu être enregistrée')}}
+async function copyPrompt(){try{await navigator.clipboard.writeText(PROMPT);toast('📋 Consigne copiée ! Collez-la dans Claude avec la photo')}catch(e){const d=document.getElementById('pd');d.open=true;const t=document.getElementById('ptx');t.focus();t.select();toast('Sélectionnez le texte et copiez-le')}}
+
+
+/* Leçons livrées avec l'appli (lecons/lecons.js) : ajoutées ou mises à jour automatiquement */
+function syncBundled(){const B=window.LECONS||[];let ch=false;
+  B.forEach(b=>{if(S.hiddenLessons.includes(b.id))return;const ex=S.lessons.find(l=>l.id===b.id);if(ex&&(ex.v||0)>=b.v)return;
+    let L;try{L=parseLesson(JSON.stringify(b))}catch(e){console.warn('Leçon '+b.id,e);return}
+    Object.assign(L,{id:b.id,v:b.v,date:ex?ex.date:today(),photos:ex?ex.photos||0:0,urls:b.photos||[],bundled:true});
+    S.custom=S.custom.filter(c=>c.lesson!==b.id);L.cartes.forEach((c,i)=>S.custom.push({id:b.id+'c'+i,deck:'perso',lesson:b.id,front:c.q,back:c.r}));
+    if(ex)S.lessons[S.lessons.indexOf(ex)]=L;else S.lessons.push(L);ch=true});
+  if(ch)save()}
+
+/* ---------- Mes leçons (côté enfant) ---------- */
+function rLessons(){$app.innerHTML=`<div class="top">${backBtn()}<h1 style="margin:0">📒 Mes leçons</h1></div>
+  ${S.lessons.length?`<div class="topics">${S.lessons.map(l=>`<button class="topic" onclick="go('lesson','${l.id}')"><span class="ic">${MAT[l.matiere].ic}</span><span>${esc(l.titre)}<span class="small">${MAT[l.matiere].n} · ajoutée le ${frDate(l.date)}</span></span></button>`).join('')}</div>`
+  :`<div class="card center"><div style="font-size:60px">📸</div><h2>Pas encore de leçon</h2><p style="font-size:19px">Papa ou maman peuvent ajouter ici les leçons de ton cahier.</p></div>`}`}
+function rLesson(){const l=S.lessons.find(x=>x.id===VIEW.arg);if(!l)return go('lessons');const due=deckQueue('L:'+l.id).length;
+  $app.innerHTML=`<div class="top">${backBtn('lessons')}<h1 style="margin:0;font-size:28px">${MAT[l.matiere].ic} ${esc(l.titre)}</h1></div>
+  ${l.fiche.length?`<div class="card"><div class="qtitle">Ma fiche de révision <button class="speak" onclick="readFiche()">🔊</button></div><ul class="fiche">${l.fiche.map(f=>`<li>${esc(f)}</li>`).join('')}</ul></div>`:''}
+  <div class="actions">${l.quiz.length?`<button class="btn pink" onclick="startQuiz('lecons','${l.id}')">✏️ Faire le quiz</button>`:''}
+   ${l.cartes.length?`<button class="btn" ${due?'':'disabled'} onclick="startFlash('L:${l.id}')">🃏 ${due?`Réviser les cartes (${due})`:'Cartes : rien à revoir aujourd’hui'}</button>`:''}</div>
+  ${l.urls&&l.urls.length?`<div class="sect"><h2>📷 La leçon de mon cahier</h2><div class="photos">${l.urls.map((u,i)=>`<img src="${esc(u)}" alt="Page ${i+1}" onclick="zoomPhoto(this.src)">`).join('')}</div></div>`:''}
+  ${l.photos?`<div class="sect"><h2>📷 La leçon de mon cahier</h2><div class="photos" id="phs"><span class="small">Chargement…</span></div></div>`:''}`;
+  if(l.photos)DB.get(l.id).then(ph=>{const el=document.getElementById('phs');if(el)el.innerHTML=(ph||[]).map((u,i)=>`<img src="${u}" alt="Photo ${i+1}" onclick="zoomPhoto(this.src)">`).join('')||'<span class="small">Photo introuvable</span>'}).catch(()=>{})}
+function readFiche(){const l=S.lessons.find(x=>x.id===VIEW.arg);if(l)say(l.titre+'. '+l.fiche.join('. '))}
+function zoomPhoto(src){const m=document.createElement('div');m.className='modal';m.innerHTML=`<img src="${src}" style="max-width:100%;max-height:100%;border-radius:16px;background:#fff">`;m.onclick=()=>m.remove();document.body.appendChild(m)}
+
+/* ---------- Espace parents ---------- */
+let P={unlocked:false,tab:'prog',buf:'',mode:null,first:''};
+function rParent(){if(!P.unlocked)return rPin();
+  const tabs=[['prog','📈 Progrès'],['help','🙋 À revoir'],['cards','📸 Leçons'],['set','⚙️ Réglages']];
+  $app.innerHTML=`<div class="top"><button class="pill" onclick="P.unlocked=false;go('home')">⬅ Quitter</button><h1 style="margin:0">Espace parents</h1></div>
+  <div class="tabs">${tabs.map(t=>`<button class="tab ${P.tab===t[0]?'on':''}" onclick="P.tab='${t[0]}';rParent()">${t[1]}${t[0]==='help'&&S.help.length?' ('+S.help.length+')':''}</button>`).join('')}</div>
+  <div class="card">${({prog:pProg,help:pHelp,cards:pCards,set:pSet})[P.tab]()}</div>`}
+function rPin(){if(!P.mode)P.mode=S.pin?'enter':'create';
+  const title={enter:'Code parent',create:'Créez un code parent (4 chiffres)',confirm:'Confirmez le code'}[P.mode];
+  $app.innerHTML=`<div class="top">${backBtn()}</div><div class="card center"><h1>🔒 ${title}</h1>
+   <div class="pindots">${[0,1,2,3].map(i=>`<span class="${i<P.buf.length?'on':''}"></span>`).join('')}</div>
+   <div style="display:flex;justify-content:center">${keypad().replace(/kp\(/g,'pinKey(')}</div>
+   ${P.mode==='enter'?'<p><button class="btn light" style="font-size:16px" onclick="forgotPin()">Code oublié ?</button></p>':''}</div>`}
+function pinKey(k){if(k==='del')P.buf=P.buf.slice(0,-1);else if(k!=='ok'&&P.buf.length<4)P.buf+=k;
+  if(P.buf.length===4){const b=P.buf;P.buf='';
+    if(P.mode==='enter'){if(b===S.pin){P.unlocked=true;P.mode=null}else toast('Code incorrect')}
+    else if(P.mode==='create'){P.first=b;P.mode='confirm'}
+    else{if(b===P.first){S.pin=b;save();P.unlocked=true;P.mode=null;toast('Code enregistré ✅')}else{toast('Les codes ne correspondent pas');P.mode='create'}}}
+  rParent()}
+function forgotPin(){const a=rand(23,48),b=rand(17,39);const r=prompt(`Pour réinitialiser le code, calculez ${a} × ${b} :`);if(r&&+r===a*b){S.pin=null;save();P.mode='create';toast('Choisissez un nouveau code');rParent()}else if(r)toast('Réponse incorrecte')}
+const pctTag=p=>`<span class="pct" style="background:${p>=80?'#2fb36b':p>=60?'#ffb238':'#ff6b6b'}">${p} %</span>`;
+function pProg(){const mastered=Object.values(S.cards).filter(c=>c.box>=3).length;
+  let rows='';for(const [k,s] of Object.entries(SUBJECTS))for(const t of s.topics){const st=S.stats[k+'.'+t.id];if(!st)continue;const n=st.ok+st.ko;rows+=`<tr><td>${s.ic} ${t.label}</td><td>${pctTag(Math.round(100*st.ok/n))}</td><td>${n}</td></tr>`}
+  const hist=S.history.slice(-12).reverse().map(h=>`<tr><td>${frDate(h.date)}</td><td>${SUBJECTS[h.subj].ic} ${esc(h.topic)}</td><td>${h.ok}/${h.n}${h.mid?` <span class="small">(+${h.mid} avec aide)</span>`:''}${h.help?` <span class="small">· ${h.help} 🙋</span>`:''}</td></tr>`).join('');
+  return `<div class="row" style="margin-bottom:12px"><div class="pill">⭐ ${S.stars} étoiles</div><div class="pill">📚 ${S.sessions} sessions</div><div class="pill">🔥 ${S.streak.count} j de suite</div><div class="pill">🃏 ${mastered} cartes maîtrisées</div></div>
+  <h2>Réussite par thème</h2>${rows?`<table><tr><th>Thème</th><th>Réussite</th><th>Réponses</th></tr>${rows}</table><p class="small">Réussite = bonnes réponses / toutes les tentatives (une erreur avant de trouver compte comme une tentative ratée).</p>`:'<p class="small">Pas encore de données.</p>'}
+  <div class="sect"><h2>Dernières sessions</h2>${hist?`<table><tr><th>Date</th><th>Thème</th><th>Du 1er coup</th></tr>${hist}</table>`:'<p class="small">Aucune session pour l’instant.</p>'}</div>`}
+function pHelp(){if(!S.help.length)return '<h2>Questions à revoir ensemble</h2><p class="small">Quand votre enfant appuie sur « Je demande à un adulte », la question apparaît ici.</p>';
+  return `<h2>Questions à revoir ensemble</h2><p class="small">Votre enfant a demandé de l’aide sur ces questions. Une fois expliquées, vous pouvez les effacer.</p>
+  <table><tr><th>Date</th><th>Thème</th><th>Question</th><th></th></tr>${S.help.map((h,i)=>`<tr><td>${frDate(h.date)}</td><td>${esc(h.topic)}</td><td>${esc(h.q)}</td><td><button class="btn light" style="padding:6px 12px;font-size:16px" onclick="S.help.splice(${i},1);save();rParent()">✓ Vu</button></td></tr>`).join('')}</table>`}
+function pCards(){return `<h2>📸 Ajouter une leçon à partir d’une photo</h2>
+  <ol class="steps">
+   <li><b>Prenez la leçon en photo</b> et ouvrez <b>Claude</b> (application ou claude.ai).</li>
+   <li>Envoyez la photo à Claude avec cette consigne : <button class="btn" style="padding:8px 14px;font-size:17px" onclick="copyPrompt()">📋 Copier la consigne</button>
+    <details id="pd"><summary class="small">Voir la consigne</summary><textarea id="ptx" class="field" readonly style="min-height:160px;font-size:14px">${esc(PROMPT)}</textarea></details></li>
+   <li>Claude répond avec un bloc de code : <b>copiez-le en entier</b> (bouton « Copier » du bloc) et collez-le ici :
+    <textarea id="lt" class="field" placeholder="Collez ici la réponse de Claude…"></textarea></li>
+   <li><span class="small">Facultatif :</span> joignez la photo pour que votre enfant puisse relire sa leçon : <input id="lp" type="file" accept="image/*" multiple style="font-size:16px;margin-top:6px"></li>
+  </ol>
+  <button class="btn green" onclick="importLesson()">✅ Importer la leçon</button>
+  <div class="sect"><h2>Leçons importées (${S.lessons.length})</h2>${S.lessons.length?`<table>${S.lessons.map(l=>`<tr><td>${MAT[l.matiere].ic} <b>${esc(l.titre)}</b><br><span class="small">${frDate(l.date)} · ${l.fiche.length} points · ${l.cartes.length} cartes · ${l.quiz.length} questions${l.photos||(l.urls&&l.urls.length)?' · 📷':''}</span></td>
+   <td style="white-space:nowrap"><button class="btn light" style="padding:6px 12px;font-size:16px" onclick="P.unlocked=false;go('lesson','${l.id}')">👁️ Voir</button> <label class="btn light" style="padding:6px 12px;font-size:16px">📷<input type="file" accept="image/*" multiple style="display:none" onchange="addPhotos('${l.id}',this)"></label> <button class="btn light" style="padding:6px 12px;font-size:16px" onclick="delLesson('${l.id}')">🗑️</button></td></tr>`).join('')}</table>`:'<p class="small">Aucune leçon pour l’instant.</p>'}</div>
+  <div class="sect"><h2>Ajouter une carte à la main</h2><p class="small">La carte apparaîtra dans « Cartes mémoire → Mes leçons ».</p>
+  <label class="lbl">Question (recto)</label><input id="cf" class="field" style="font-size:20px" placeholder="Ex. : Le féminin de « boulanger »">
+  <label class="lbl">Réponse (verso)</label><input id="cb" class="field" style="font-size:20px" placeholder="Ex. : boulangère">
+  <div style="margin-top:12px"><button class="btn" onclick="addCard()">➕ Ajouter la carte</button></div>
+  ${S.custom.filter(c=>!c.lesson).length?`<table style="margin-top:12px">${S.custom.map((c,i)=>c.lesson?'':`<tr><td>${esc(c.front)}</td><td>${esc(c.back)}</td><td><button class="btn light" style="padding:6px 12px;font-size:16px" onclick="delCard(${i})">🗑️</button></td></tr>`).join('')}</table>`:''}</div>`}
+function addCard(){const f=document.getElementById('cf').value.trim(),b=document.getElementById('cb').value.trim();if(!f||!b){toast('Remplissez la question et la réponse');return}
+  S.custom.push({id:'u'+Date.now(),deck:'perso',front:f,back:b});save();toast('Carte ajoutée ✅');rParent()}
+function delCard(i){if(confirm('Supprimer cette carte ?')){delete S.cards[S.custom[i].id];S.custom.splice(i,1);save();rParent()}}
+function pSet(){return `<h2>Réglages</h2>
+  <div class="toggle">Lire les questions à voix haute automatiquement<button class="btn ${S.autoRead?'green':'light'}" style="padding:8px 16px;font-size:17px" onclick="S.autoRead=!S.autoRead;save();rParent()">${S.autoRead?'Oui':'Non'}</button></div>
+  <div class="toggle">Vitesse de la voix<span class="row">${[[0.75,'Lente'],[0.9,'Normale'],[1,'Rapide']].map(r=>`<button class="btn ${S.rate===r[0]?'':'light'}" style="padding:8px 14px;font-size:16px" onclick="S.rate=${r[0]};save();rParent();say('Bonjour, je lis à cette vitesse.')">${r[1]}</button>`).join('')}</span></div>
+  <div class="toggle">Prénom de l’alicorne<span class="row"><input id="rn" class="field" style="font-size:18px;width:200px;padding:8px 12px" value="${esc(S.name)}"><button class="btn light" style="padding:8px 14px;font-size:16px" onclick="const v=document.getElementById('rn').value.trim();if(v){S.name=v;save();toast('Prénom changé ✅')}">OK</button></span></div>
+  ${hasImages()?'':`<div class="toggle">Couleurs de l’alicorne<span class="row">${PALETTES.map((p,i)=>`<button class="btn ${S.palette===i?'':'light'}" style="padding:8px 12px;font-size:15px" onclick="S.palette=${i};save();rParent()">${p.name}</button>`).join('')}</span></div>`}
+  <div class="toggle">Code parent<button class="btn light" style="padding:8px 14px;font-size:16px" onclick="P.unlocked=false;P.mode='create';go('parent')">Changer le code</button></div>
+  <div class="sect"><h2>Sauvegarde</h2><p class="small">Les données restent uniquement sur cette tablette. Faites une sauvegarde de temps en temps (dans l’app Fichiers ou par e-mail) pour ne rien perdre.</p>
+  <div class="row"><button class="btn" onclick="exportData()">💾 Sauvegarder</button><label class="btn light">📂 Restaurer<input type="file" accept=".json,application/json" style="display:none" onchange="importData(this)"></label>
+  <button class="btn red" onclick="resetAll()">Tout effacer</button></div></div>`}
+async function exportData(){const name='etoilia-sauvegarde-'+today()+'.json',data=JSON.stringify(Object.assign({},S,{_photos:await DB.all().catch(()=>({}))}));
+  try{const file=new File([data],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Sauvegarde Étoilia'});return}}catch(e){if(e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+function importData(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(typeof d.stars!=='number')throw 0;
+  if(!confirm('Remplacer toutes les données actuelles par cette sauvegarde ?'))return;const ph=d._photos;delete d._photos;S=Object.assign(clone(DEFAULT),d);save();if(ph)for(const k in ph)DB.put(k,ph[k]).catch(()=>{});toast('Sauvegarde restaurée ✅');rParent()}catch(e){toast('Ce fichier n’est pas une sauvegarde Étoilia')}};r.readAsText(f)}
+function resetAll(){if(confirm('Effacer TOUTES les données (étoiles, progrès, cartes) ? C’est définitif.')&&confirm('Vraiment sûr ? Pensez à sauvegarder avant.')){localStorage.removeItem(KEY);S=load();P={unlocked:false,tab:'prog',buf:'',mode:null,first:''};SETUP={pal:0,name:''};go('setup')}}
+
+syncBundled();
+preloadImages().then(render);
+</script>
+</body>
+</html>
