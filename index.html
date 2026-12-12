@@ -42,6 +42,7 @@ h1{font-size:34px;margin:0 0 12px}h2{font-size:26px;margin:0 0 12px}
 .bubble:after{content:"";position:absolute;bottom:-12px;left:50%;margin-left:-12px;border:12px solid transparent;border-top-color:#f6f0ff;border-bottom:0}
 .mascot svg,.mascot img{width:100%;max-width:330px;height:auto;animation:float 3.2s ease-in-out infinite}
 .mascot img{display:block;margin:0 auto}
+.mph{width:100%;max-width:330px;aspect-ratio:1/1;margin:0 auto}
 .mascot img.egg-img{animation:wobble 2.4s ease-in-out infinite;transform-origin:50% 92%}
 .flap{animation:flap 1.6s ease-in-out infinite;transform-origin:10px 4px}
 @keyframes flap{50%{transform:rotate(-14deg) scaleY(.9)}}
@@ -242,6 +243,7 @@ const VARIANTS=['','-joie','-dodo'];
 function loadStage(i){return Promise.all(VARIANTS.map(v=>{const k=i+v;if(k in IMG)return null;return new Promise(res=>{const im=new Image();im.onload=()=>{IMG[k]=im.src;res()};im.onerror=()=>{IMG[k]=null;res()};im.src=`img/stade${i+1}${v}.png`})}))}
 function preloadImages(){const st=stageOf(S.stars),l=[0,st,Math.min(LAST,st+1)];if(!S.setup)l.push(5);return Promise.race([Promise.all(l.map(loadStage)),new Promise(r=>setTimeout(r,4000))])}
 const hasImages=()=>!!IMG['0'];
+const PEND={};
 let UID=0;
 const stageOf=st=>{let s=0;STAGES.forEach((x,i)=>{if(st>=x.min)s=i});return s};
 const starPath=(x,y,r)=>{let d='';for(let i=0;i<10;i++){const a=Math.PI/5*i-Math.PI/2,rr=i%2?r*0.45:r;d+=(i?'L':'M')+(x+rr*Math.cos(a)).toFixed(1)+' '+(y+rr*Math.sin(a)).toFixed(1)}return d+'Z'};
@@ -263,6 +265,7 @@ const LOOK=[null,null,
  {bs:1,ws:1.1,horn:1,fly:1,starry:1,rainbow:1,royal:1},{bs:1,ws:1.2,horn:1,fly:1,starry:1,rainbow:1,royal:1,legend:1}];
 
 function mascotSVG(stage,pal,mood){
+  if(hasImages()&&!(stage in IMG)){if(!PEND[stage]){PEND[stage]=1;loadStage(stage).then(()=>render())}return '<div class="mph"></div>'}
   const src=(mood&&IMG[stage+'-'+mood])||IMG[stage];if(src)return `<img src="${src}" alt="" class="${stage<=1?'egg-img':''}">`;
   const p=PALETTES[pal]||PALETTES[0];
   if(stage<=1)return eggSVG(p,stage===1);
@@ -664,7 +667,7 @@ function parseLesson(txt){const a=txt.indexOf('{'),b=txt.lastIndexOf('}');if(a<0
     if(ch.length>=2){if(!ch.some(c=>norm(c)===norm(r)))return;quiz.push({q,choix:[...new Set(ch)].slice(0,4),r,ind})}else if(/^\d+$/.test(r.replace(/\s/g,'')))quiz.push({q,r:r.replace(/\s/g,''),ind})});
   if(!fiche.length&&!cartes.length&&!quiz.length)throw new Error('La leçon est vide : rien à importer.');
   return{titre,matiere,fiche,cartes,quiz}}
-function buildLessonQ(x){return{title:x.t||'Quiz de la leçon',html:esc(x.q),speak:x.q,kind:x.choix?'choice':'number',choices:x.choix?shuffle(x.choix):null,answer:x.r,
+function buildLessonQ(x){return{title:x.t||'Quiz de la leçon',html:esc(x.q).replace(/_{3,}/g,'<mark>____</mark>'),speak:x.q.replace(/_{3,}/g,' … '),kind:x.choix?'choice':'number',choices:x.choix?shuffle(x.choix):null,answer:x.r,
   hints:x.ind.length?x.ind:['Relis ta fiche de révision : la réponse s’y trouve !']}}
 SUBJECTS.lecons={label:'Mes leçons',ic:'📒',color:'#14b8a6',get topics(){return S.lessons.filter(l=>l.quiz.length).map(l=>({id:l.id,label:l.titre,ic:MAT[l.matiere].ic,bank:l.quiz.map(x=>Object.assign({t:'Quiz : '+l.titre},x)),build:buildLessonQ,n:10}))}};
 
