@@ -90,6 +90,15 @@ h1{font-size:34px;margin:0 0 12px}h2{font-size:26px;margin:0 0 12px}
 .numbox{min-width:260px;background:#fff;border-radius:22px;padding:14px 24px;font-size:44px;font-weight:900;text-align:center;box-shadow:inset 0 0 0 3px #d9ccf5;min-height:80px;letter-spacing:2px}
 .numbox.good{background:var(--green);color:#fff;box-shadow:none}
 .numbox .ph{color:#cfc3ea}
+.sheet{background:#fff;color:#111;padding:28px;border-radius:16px;font-size:18px;line-height:1.4}
+.sheet h1{font-size:26px;margin:0 0 6px}.sheet h2{font-size:21px;margin:22px 0 8px;border-bottom:2px solid #ddd;padding-bottom:4px}
+.phead{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px}
+.prap{background:#f6f2ff;border-radius:10px;padding:8px 14px;font-size:16px}.prap ul{margin:4px 0 0;padding-left:20px}
+.pq{margin:14px 0;break-inside:avoid}.pq svg{max-width:150px;display:block;margin:6px 0}.pq .small{display:none}
+.ch{display:inline-block;margin:6px 22px 0 0}.line{display:inline-block;border-bottom:1.5px solid #333;min-width:260px;height:28px}
+.pbox{width:300px;height:150px;margin-top:6px;border:1px solid #bbb;background-image:linear-gradient(#ddd 1px,transparent 1px),linear-gradient(90deg,#ddd 1px,transparent 1px);background-size:20px 20px}
+.pagebreak{break-before:page;height:30px}.pcor{font-size:16px}
+@media print{body{background:#fff!important}.noprint{display:none!important}#app{padding:0!important;max-width:none!important}.sheet{padding:0;border-radius:0}}
 .txtwrap{display:flex;flex-direction:column;align-items:center;gap:12px;max-width:560px;margin:0 auto}
 .keypad{display:grid;grid-template-columns:repeat(3,92px);gap:10px}
 .key{background:#fff;border-radius:18px;height:72px;font-size:32px;font-weight:900;box-shadow:0 5px 0 rgba(90,60,140,.15)}
@@ -168,8 +177,8 @@ label.lbl{display:block;font-weight:800;margin:12px 0 6px}
 <body>
 <div id="app"></div>
 <div id="toast"></div>
-<script src="lecons/lecons.js"></script>
-<script src="exercices.js"></script>
+<script src="lecons/lecons.js?v=2026-12-12c"></script>
+<script src="exercices.js?v=2026-12-12c"></script>
 <script>
 'use strict';
 /* =============== Utilitaires =============== */
@@ -203,7 +212,12 @@ function dec(n){const s=String(n),p=[];for(let i=0;i<s.length;i++){const d=+s[i]
 
 /* =============== Sauvegarde (uniquement sur la tablette) =============== */
 const KEY='etoilia-v1';
-const DEFAULT={setup:false,name:'',palette:0,stars:0,sessions:0,streak:{last:null,count:0},badges:[],history:[],stats:{},help:[],cards:{},custom:[],pin:null,voice:null,lessons:[],hiddenLessons:[],autoRead:true,rate:0.9,cardsReviewed:0,tried:[],cycle:0,cycleBase:0,sanctuary:[],seen:{}};
+/* Mise à jour automatique : si une nouvelle version est en ligne, on recharge (sauf en plein exercice) */
+const APP_V='2026-12-12c';
+function checkUpdate(){if(location.protocol==='file:')return;fetch('index.html?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const APP_V='([^']+)'/.exec(t);
+  if(m&&m[1]!==APP_V&&!['quiz','flash'].includes(VIEW.name)&&sessionStorage.getItem('etoilia-upd')!==m[1]){sessionStorage.setItem('etoilia-upd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setTimeout(checkUpdate,4000);
+const DEFAULT={setup:false,name:'',palette:0,stars:0,sessions:0,streak:{last:null,count:0},badges:[],history:[],stats:{},help:[],cards:{},custom:[],pin:null,voice:null,lessons:[],hiddenLessons:[],autoRead:true,rate:0.9,cardsReviewed:0,tried:[],cycle:0,cycleBase:0,sanctuary:[],seen:{},rec:{},miss:{}};
 const clone=o=>JSON.parse(JSON.stringify(o));
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));return Object.assign(clone(DEFAULT),s||{})}catch(e){return clone(DEFAULT)}}
 let S=load();
@@ -548,6 +562,55 @@ function pickFresh(key,bank,N){const seen=new Set(S.seen[key]||[]);let fresh=shu
 function makeQuestions(tp,key){const N=tp.n||N_Q;if(tp.bank)return(key?pickFresh(key,tp.bank,N):shuffle(tp.bank).slice(0,N)).map(tp.build);
   const out=[],seen=new Set();let guard=0;while(out.length<N&&guard++<200){const q=tp.gen();if(!seen.has(q.html+q.speak)){seen.add(q.html+q.speak);out.push(q)}}return out}
 
+/* =============== Rattrapage : questions ratées + réussite sur les 10 dernières réponses =============== */
+const hsh=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33+s.charCodeAt(i))|0;return(h>>>0).toString(36)};
+const mKey=q=>hsh((q.html||'')+'|'+(q.speak||'')+'|'+q.answer);
+function recordQ(){const q=curQ(),key=Q.k+'.'+Q.id,r=Q.res[Q.i];if(!q||!r)return;const good=r==='ok';
+  const rc=S.rec[key]=S.rec[key]||[];rc.push(good?1:0);if(rc.length>10)rc.shift();
+  const L=S.miss[key]=S.miss[key]||[],k=mKey(q),e=L.find(m=>m.k===k);
+  if(!good){if(e){e.n++;e.ok=[]}else{L.push({k,q:clone(q),n:1,ok:[],d:today()});if(L.length>15){L.sort((a,b)=>b.n-a.n);L.pop()}}}
+  else if(e){if(!e.ok.includes(today()))e.ok.push(today());if(e.ok.length>=2)L.splice(L.indexOf(e),1)}
+  if(!L.length)delete S.miss[key]}
+const recPct=key=>{const r=S.rec[key]||[];return r.length?Math.round(100*r.reduce((a,b)=>a+b,0)/r.length):null};
+function topicOf(key){const i=key.indexOf('.'),k=key.slice(0,i),id=key.slice(i+1),s=SUBJECTS[k];const t=s&&s.topics.find(t=>t.id===id);return t?{k,id,s,t}:null}
+function weakTopics(){return Object.keys(S.rec).filter(key=>S.rec[key].length>=5&&recPct(key)<80&&topicOf(key))}
+function rattrQs(key,N,forPrint){const o=topicOf(key);N=N||Math.min(o.t.n||N_Q,8);
+  const L=(S.miss[key]||[]).slice().sort((a,b)=>b.n-a.n).slice(0,Math.ceil(N*0.6)).map(m=>clone(m.q)),seen=new Set(L.map(mKey));
+  let extra=[];try{extra=makeQuestions(Object.assign({},o.t,{n:N+4}),forPrint?null:key)}catch(e){}
+  for(const q of extra){if(L.length>=N)break;const k=mKey(q);if(!seen.has(k)){seen.add(k);L.push(q)}}
+  return shuffle(L)}
+function startRattr(key){const o=topicOf(key);if(!o)return go('rattr');
+  Q={k:o.k,id:o.id,label:'Rattrapage — '+o.t.label,rattr:true,qs:rattrQs(key),i:0,stars:0,res:[],wb:weakTopics()};resetQ();VIEW={name:'quiz'};render();autoSpeak()}
+function rappelOf(key){const o=topicOf(key);if(o&&o.k==='lecons'){const l=S.lessons.find(l=>l.id===o.id);if(l&&l.fiche.length)return l.fiche}
+  const h=[];(S.miss[key]||[]).forEach(m=>(m.q.hints||[]).forEach(x=>{if(!h.includes(x))h.push(x)}));return h.slice(0,6)}
+const qText=q=>q.title==='Dictée de nombres'?'Dictée : '+q.speak:plain(q.html).replace(/\s+/g,' ').trim()+(q.kind==='posee'?' (à poser)':'');
+function rRattr(){const W=weakTopics();
+  $app.innerHTML=`<div class="top">${backBtn()}<h1 style="margin:0">🩹 Rattrapage</h1></div>
+  ${W.length?`<p class="center" style="font-size:19px">Ces thèmes sont encore un peu difficiles. On s’entraîne pour les rattraper !<br>Repasse au-dessus de 80 % et gagne <b>5 ⭐ bonus</b>.</p><div class="topics">${W.map(key=>{const o=topicOf(key),n=(S.miss[key]||[]).length;
+    return `<button class="topic" onclick="go('rappel','${key}')"><span class="ic">${o.t.ic}</span><span>${esc(o.t.label)}<span class="small">${o.s.label} · ${recPct(key)} %${n?` · ${n} question${n>1?'s':''} à revoir`:''}</span></span></button>`}).join('')}</div>`
+  :`<div class="card center"><div style="font-size:60px">🌟</div><h2>Rien à rattraper !</h2><p style="font-size:19px">Bravo, tu réussis tous tes thèmes à plus de 80 %.</p></div>`}`}
+function sayRappel(){say(rappelOf(VIEW.arg).join(' '))}
+function rRappel(){const key=VIEW.arg,o=topicOf(key);if(!o)return go('rattr');const R=rappelOf(key);
+  $app.innerHTML=`<div class="top">${backBtn('rattr')}<h1 style="margin:0;font-size:28px">${o.t.ic} ${esc(o.t.label)}</h1></div>
+  <div class="card"><div class="qtitle">📖 Je relis avant de commencer ${R.length?'<button class="speak" onclick="sayRappel()" aria-label="Écouter">🔊</button>':''}</div>
+  ${R.length?`<ul class="fiche">${R.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`:'<p style="font-size:19px">Prends ton temps et lis bien chaque question. Tu peux demander un indice 💡.</p>'}</div>
+  <div class="actions"><button class="btn pink" onclick="startRattr('${key}')">🩹 C’est parti !</button></div>`}
+
+/* Fiche à imprimer (espace parents) */
+function printQ(q,n){const h=q.title==='Dictée de nombres'?'Écris le nombre que l’adulte te dicte :':q.kind==='posee'?'Pose et calcule : <b>'+q.html+'</b>':q.html;
+  let a='';if(q.kind==='choice')a=`<div>${q.choices.map(c=>`<span class="ch">☐ ${esc(c)}</span>`).join('')}</div>`;
+  else if(q.kind==='posee')a='<div class="pbox"></div>';else a='<div><span class="line"></span></div>';
+  return `<div class="pq"><b>${n}.</b> ${h}${a}</div>`}
+function buildSheet(){const W=weakTopics();let keys=W.length?W:Object.keys(S.miss).filter(topicOf);keys=keys.slice(0,6);let n=0;const cor=[];
+  const body=keys.map(key=>{const o=topicOf(key),R=rappelOf(key).filter(f=>!/🔊|Appuie|bouton/.test(f)).map(f=>f.replace(/ dans la petite case orange/,'').replace(/ \(petite case\)/,'')).slice(0,4),qs=rattrQs(key,o.t.gen&&o.t.n&&o.t.n<6?4:6,true);
+    return `<div class="ptopic"><h2>${o.t.ic} ${esc(o.t.label)}</h2>${R.length?`<div class="prap"><b>Je retiens :</b><ul>${R.map(f=>`<li>${esc(f)}</li>`).join('')}</ul></div>`:''}
+    ${qs.map(q=>{n++;cor.push(`<li><b>${esc(o.t.label)}</b> : ${q.title==='Dictée de nombres'?`à dicter « ${esc(q.speak)} » → `:''}${esc(q.kind==='number'||q.kind==='posee'?fmtN(q.answer):q.answer)}</li>`);return printQ(q,n)}).join('')}</div>`}).join('');
+  return `<div class="sheet"><div class="phead"><h1>🩹 Fiche de rattrapage</h1><div>Prénom : ____________ &nbsp; Date : ${frDate(today())}</div></div>${body||'<p>Rien à rattraper pour l’instant.</p>'}
+   ${n?`<div class="pagebreak"></div><h1>✅ Corrigé (pour l’adulte)</h1><ol class="pcor">${cor.join('')}</ol>`:''}</div>`}
+function rFiche(){if(!P.unlocked)return go('parent');if(!VIEW.sheet)VIEW.sheet=buildSheet();
+  $app.innerHTML=`<div class="top noprint"><button class="pill" onclick="go('parent')">⬅ Retour</button><div class="grow"></div><button class="btn light" onclick="VIEW.sheet=null;rFiche()">🔄 Autres exercices</button><button class="btn pink" onclick="window.print()">🖨️ Imprimer</button></div>
+  <p class="small noprint">Les exercices reprennent les questions ratées et en ajoutent de nouvelles du même genre. Le corrigé est sur une page à part, à la fin.</p>${VIEW.sheet}`}
+
 /* =============== Cartes mémoire (répétition espacée) =============== */
 const DECKS=[{id:'add',label:'Tables d’addition',ic:'➕'},{id:'tables',label:'Tables de multiplication',ic:'✖️'},{id:'conj',label:'Être, avoir, aller, faire',ic:'📝'},{id:'sci',label:'Sciences',ic:'🔬'},{id:'perso',label:'Mes leçons',ic:'📒'}];
 const BUILTIN=(()=>{const c=[];
@@ -597,7 +660,7 @@ async function showEvolution(st){const STAGES=STG();await loadStage(st);loadStag
 let VIEW={name:'home'};
 function go(name,arg){hush();VIEW={name,arg};window.scrollTo(0,0);render()}
 function render(){if(!S.setup&&VIEW.name!=='setup')VIEW={name:'setup',step:0};
-  ({home:rHome,lessons:rLessons,lesson:rLesson,subject:rSubject,quiz:rQuiz,result:rResult,decks:rDecks,flash:rFlash,badges:rBadges,sanct:rSanct,egg:rEgg,setup:rSetup,parent:rParent})[VIEW.name]()}
+  ({home:rHome,lessons:rLessons,lesson:rLesson,subject:rSubject,quiz:rQuiz,result:rResult,decks:rDecks,flash:rFlash,badges:rBadges,sanct:rSanct,egg:rEgg,rattr:rRattr,rappel:rRappel,fiche:rFiche,setup:rSetup,parent:rParent})[VIEW.name]()}
 const backBtn=(to='home',arg)=>`<button class="pill" onclick="go('${to}'${arg?`,'${arg}'`:''})">⬅ Retour</button>`;
 
 /* ---------- Mise en route ---------- */
@@ -627,6 +690,7 @@ function rHome(){const STAGES=STG(),st=stageOf(S.stars),nx=STAGES[st+1],pct=Math
    ${Object.entries(SUBJECTS).filter(([k])=>k!=='lecons').map(([k,s])=>`<button class="big" style="background:${s.color}" onclick="go('subject','${k}')"><span class="ic">${s.ic}</span>${s.label}</button>`).join('')}
    <button class="big" style="background:#9b6cff" onclick="go('decks')">${due?`<span class="tag">${due}</span>`:''}<span class="ic">🃏</span>Cartes mémoire</button>
    <button class="big" style="background:#14b8a6" onclick="go('lessons')">${S.lessons.length?`<span class="tag">${S.lessons.length}</span>`:''}<span class="ic">📒</span>Mes leçons</button>
+   ${(()=>{const n=weakTopics().length;return n?`<button class="big" style="background:#ff6b6b" onclick="go('rattr')"><span class="tag">${n}</span><span class="ic">🩹</span>Rattrapage</button>`:''})()}
    ${S.sanctuary.length?`<button class="big" style="background:#e8590c" onclick="go('sanct')"><span class="ic">🏰</span>Mon sanctuaire</button>`:''}
    <button class="big" style="background:#ffb238" onclick="go('badges')"><span class="ic">🏅</span>Badges (${S.badges.length}/${BADGES.length})</button>
   </div></div>`}
@@ -639,7 +703,7 @@ function rSubject(){const k=VIEW.arg,s=SUBJECTS[k];
 
 /* ---------- Quiz ---------- */
 let Q=null;
-function startQuiz(k,id){const tp=SUBJECTS[k].topics.find(t=>t.id===id);Q={k,id,label:tp.label,qs:makeQuestions(tp,k+'.'+id),i:0,stars:0,res:[]};resetQ();VIEW={name:'quiz'};render();autoSpeak()}
+function startQuiz(k,id){const tp=SUBJECTS[k].topics.find(t=>t.id===id);Q={k,id,label:tp.label,qs:makeQuestions(tp,k+'.'+id),i:0,stars:0,res:[],wb:weakTopics()};resetQ();VIEW={name:'quiz'};render();autoSpeak()}
 function resetQ(){Object.assign(Q,{tries:0,hints:0,wrong:[],input:'',state:'ask',msg:'',mt:''});const q=Q.qs[Q.i];Q.pz=q&&q.kind==='posee'?{v:{},sel:'r0',bad:[],n:pzCols(q)}:null}
 const curQ=()=>Q.qs[Q.i];
 function autoSpeak(){if(S.autoRead){const q=curQ();say(q.speak||plain(q.html))}}
@@ -664,8 +728,8 @@ function tcheck(){if(Q.state!=='ask')return;const el=document.getElementById('ti
 function showHint(){const q=curQ();if(Q.hints<q.hints.length){Q.hints++;rQuiz();say(q.hints[Q.hints-1])}}
 function askHelp(){const q=curQ();S.help.push({date:today(),topic:SUBJECTS[Q.k].label+' — '+Q.label,q:plain(q.html)});Q.res[Q.i]='help';Q.state='help';
   Q.msg='Pas de souci 💜 Demande à papa ou maman de t’expliquer. Je garde cette question pour plus tard.';Q.mt='help';save();rQuiz();say('Pas de souci. Demande à papa ou maman de t’expliquer.')}
-function nextQ(){Q.i++;if(Q.i>=Q.qs.length)return finishQuiz();resetQ();rQuiz();autoSpeak()}
-function finishQuiz(){const ok=Q.res.filter(r=>r==='ok').length,perfect=ok===Q.qs.length;const bonus=perfect?3:0;Q.total=Q.stars+bonus;Q.perfect=perfect;
+function nextQ(){recordQ();Q.i++;if(Q.i>=Q.qs.length)return finishQuiz();resetQ();rQuiz();autoSpeak()}
+function finishQuiz(){const ok=Q.res.filter(r=>r==='ok').length,perfect=ok===Q.qs.length;const bonus=perfect?3:0;const W=weakTopics();Q.fixed=(Q.wb||[]).filter(k=>!W.includes(k)).map(k=>topicOf(k).t.label);Q.total=Q.stars+bonus+5*Q.fixed.length;Q.perfect=perfect;
   const evo=addStars(Q.total);S.sessions++;touchStreak();if(!S.tried.includes(Q.k))S.tried.push(Q.k);
   S.history.push({date:today(),subj:Q.k,topic:Q.label,n:Q.qs.length,ok,mid:Q.res.filter(r=>r==='mid').length,help:Q.res.filter(r=>r==='help').length});if(S.history.length>200)S.history.shift();
   save();checkBadges({perfect});VIEW={name:'result'};render();if(perfect)confetti();if(evo)setTimeout(()=>showEvolution(evo),900)}
@@ -689,9 +753,9 @@ function rQuiz(){const q=curQ();
 function rResult(){const ok=Q.res.filter(r=>r==='ok').length;
   const msg=Q.perfect?'Sans aucune faute ! Incroyable ! 🏆':ok>=Q.qs.length*0.6?'Très beau travail ! 💪':'Tu as bien travaillé, continue comme ça ! 🌱';
   $app.innerHTML=`<div class="card center"><h1>${msg}</h1><div class="mascot happy" style="max-width:300px;margin:0 auto">${myMascot('joie')}</div>
-   <div class="stars-big">+${Q.total} ⭐</div>${Q.perfect?'<p class="small">Dont 3 ⭐ de bonus « sans faute »</p>':''}
+   <div class="stars-big">+${Q.total} ⭐</div>${Q.perfect?'<p class="small">Dont 3 ⭐ de bonus « sans faute »</p>':''}${Q.fixed&&Q.fixed.length?`<div class="fb ok">🩹 Tu as rattrapé ${Q.fixed.map(f=>'« '+esc(f)+' »').join(', ')} ! +${5*Q.fixed.length} ⭐</div>`:''}
    <p style="font-size:20px">${ok} réponse${ok>1?'s':''} trouvée${ok>1?'s':''} du premier coup sur ${Q.qs.length}.</p>
-   <div class="actions"><button class="btn light" onclick="startQuiz('${Q.k}','${Q.id}')">🔁 Rejouer</button><button class="btn pink" onclick="go('home')">🏠 Accueil</button></div></div>`;
+   <div class="actions"><button class="btn light" onclick="${Q.rattr?`startRattr('${Q.k}.${Q.id}')`:`startQuiz('${Q.k}','${Q.id}')`}">🔁 Rejouer</button><button class="btn pink" onclick="go('home')">🏠 Accueil</button></div></div>`;
   say(`${msg.replace(/[^\p{L}\s!,']/gu,'')} Tu gagnes ${Q.total} étoiles !`)}
 
 /* ---------- Cartes mémoire ---------- */
@@ -845,10 +909,10 @@ function zoomPhoto(src){const m=document.createElement('div');m.className='modal
 /* ---------- Espace parents ---------- */
 let P={unlocked:false,tab:'prog',buf:'',mode:null,first:''};
 function rParent(){if(!P.unlocked)return rPin();
-  const tabs=[['prog','📈 Progrès'],['help','🙋 À revoir'],['cards','📸 Leçons'],['set','⚙️ Réglages']];
+  const tabs=[['prog','📈 Progrès'],['weak','🩹 Rattrapage'],['help','🙋 À revoir'],['cards','📸 Leçons'],['set','⚙️ Réglages']];
   $app.innerHTML=`<div class="top"><button class="pill" onclick="P.unlocked=false;go('home')">⬅ Quitter</button><h1 style="margin:0">Espace parents</h1></div>
   <div class="tabs">${tabs.map(t=>`<button class="tab ${P.tab===t[0]?'on':''}" onclick="P.tab='${t[0]}';rParent()">${t[1]}${t[0]==='help'&&S.help.length?' ('+S.help.length+')':''}</button>`).join('')}</div>
-  <div class="card">${({prog:pProg,help:pHelp,cards:pCards,set:pSet})[P.tab]()}</div>`}
+  <div class="card">${({prog:pProg,weak:pWeak,help:pHelp,cards:pCards,set:pSet})[P.tab]()}</div>`}
 function rPin(){if(!P.mode)P.mode=S.pin?'enter':'create';
   const title={enter:'Code parent',create:'Créez un code parent (4 chiffres)',confirm:'Confirmez le code'}[P.mode];
   $app.innerHTML=`<div class="top">${backBtn()}</div><div class="card center"><h1>🔒 ${title}</h1>
@@ -869,6 +933,13 @@ function pProg(){const mastered=Object.values(S.cards).filter(c=>c.box>=3).lengt
   return `<div class="row" style="margin-bottom:12px"><div class="pill">⭐ ${S.stars} étoiles</div><div class="pill">📚 ${S.sessions} sessions</div><div class="pill">🔥 ${S.streak.count} j de suite</div><div class="pill">🃏 ${mastered} cartes maîtrisées</div></div>
   <h2>Réussite par thème</h2>${rows?`<table><tr><th>Thème</th><th>Réussite</th><th>Réponses</th></tr>${rows}</table><p class="small">Réussite = bonnes réponses / toutes les tentatives (une erreur avant de trouver compte comme une tentative ratée).</p>`:'<p class="small">Pas encore de données.</p>'}
   <div class="sect"><h2>Dernières sessions</h2>${hist?`<table><tr><th>Date</th><th>Thème</th><th>Du 1er coup</th></tr>${hist}</table>`:'<p class="small">Aucune session pour l’instant.</p>'}</div>`}
+function pWeak(){const W=weakTopics();
+  const all=Object.entries(S.miss).filter(([k])=>topicOf(k)).flatMap(([k,L])=>L.map(m=>({k,m}))).sort((a,b)=>b.m.n-a.m.n).slice(0,15);
+  return `<h2>Thèmes à rattraper</h2>${W.length?`<table><tr><th>Thème</th><th>10 dernières réponses</th><th>Questions ratées</th></tr>${W.map(k=>{const o=topicOf(k);return `<tr><td>${o.s.ic} ${esc(o.t.label)}</td><td>${pctTag(recPct(k))}</td><td>${(S.miss[k]||[]).length}</td></tr>`}).join('')}</table>`
+    :'<p class="small">Aucun thème sous 80 % pour l’instant (il faut au moins 5 réponses dans un thème pour le juger).</p>'}
+  <div class="actions" style="justify-content:flex-start"><button class="btn pink" onclick="go('fiche')" ${Object.keys(S.miss).length?'':'disabled'}>🖨️ Préparer une fiche à imprimer</button></div>
+  <div class="sect"><h2>Questions qui reviennent le plus</h2>${all.length?`<table><tr><th>Thème</th><th>Question</th><th>Réponse</th><th>Ratée</th></tr>${all.map(({k,m})=>`<tr><td>${esc(topicOf(k).t.label)}</td><td>${esc(qText(m.q))}</td><td>${esc(m.q.kind==='number'||m.q.kind==='posee'?fmtN(m.q.answer):m.q.answer)}</td><td>${m.n}×</td></tr>`).join('')}</table>
+    <p class="small">Une question sort de cette liste quand elle est réussie du premier coup, deux jours différents.</p>`:'<p class="small">Aucune question ratée enregistrée pour l’instant.</p>'}</div>`}
 function pHelp(){if(!S.help.length)return '<h2>Questions à revoir ensemble</h2><p class="small">Quand votre enfant appuie sur « Je demande à un adulte », la question apparaît ici.</p>';
   return `<h2>Questions à revoir ensemble</h2><p class="small">Votre enfant a demandé de l’aide sur ces questions. Une fois expliquées, vous pouvez les effacer.</p>
   <table><tr><th>Date</th><th>Thème</th><th>Question</th><th></th></tr>${S.help.map((h,i)=>`<tr><td>${frDate(h.date)}</td><td>${esc(h.topic)}</td><td>${esc(h.q)}</td><td><button class="btn light" style="padding:6px 12px;font-size:16px" onclick="S.help.splice(${i},1);save();rParent()">✓ Vu</button></td></tr>`).join('')}</table>`}
