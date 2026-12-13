@@ -185,7 +185,9 @@ function genFracColor(){const shape=Math.random()<0.5?'pie':'bar';
     hints:['La moitié, c’est une part sur deux.','Partage les parts en deux groupes pareils : colorie un des deux groupes.']}}
   const d=P([2,3,4,5,6,8]),n=R(1,d-1);return{title:'Colorie la fraction',html:`Colorie <b style="font-size:1.25em">${n}/${d}</b> de la figure.`,speak:`Colorie ${frWord(n,d)} de la figure.`,kind:'widget',w0:{t:'frac',shape,d,on:[]},answer:String(n),
    hints:['Le nombre du bas dit en combien de parts la figure est coupée. Le nombre du haut dit combien de parts il faut colorier.','Touche une part pour la colorier, touche-la encore pour l’effacer.']}}
-function genFrac(){if(Math.random()<0.35)return genFracColor();let v=R(0,3),d=P([2,3,4,5,6,8,10]),n=R(1,d-1);
+function genFracLine(){const d=P([2,3,4,5,6,8]),n=R(1,d-1);return{title:'Fractions sur la droite',html:`Place la fraction <b style="font-size:1.25em">${n}/${d}</b> sur la droite.`,speak:`Place ${frWord(n,d)} sur la droite graduée.`,
+  kind:'widget',w0:{t:'line',a:0,b:1,n:d,sub:1,labels:[0,d],frac:1,pos:null},answer:String(n),hints:['Entre 0 et 1, la droite est coupée en parts égales : compte-les. C’est le nombre du bas.','Pars de 0 et avance d’autant de parts que le nombre du haut.']}}
+function genFrac(){{const r=Math.random();if(r<0.3)return genFracColor();if(r<0.45)return genFracLine()}let v=R(0,3),d=P([2,3,4,5,6,8,10]),n=R(1,d-1);
   if(v<=1){const ans=n+'/'+d,pool=[`${d}/${n}`,`${n}/${d+P([1,2])}`,`${d-n}/${d}`,`${n+1}/${d}`,`${n}/${d*2}`].filter(x=>x!==ans&&!/^0\//.test(x));
     return{title:'Les fractions',html:'Quelle fraction de la figure est coloriée ?'+fracDraw(n,d),speak:'Quelle fraction de la figure est coloriée ?',kind:'choice',choices:four(ans,pool),answer:ans,
      hints:['Compte en combien de parts égales la figure est partagée : c’est le nombre du bas.','Compte ensuite les parts coloriées : c’est le nombre du haut.']}}
@@ -231,7 +233,13 @@ function genSol(){if(Math.random()<0.45){const x=P(SOLQ);return{title:'Les solid
    hints:['Regarde la forme de ses faces : carrés, rectangles, triangles ou ronds ?','Les traits en pointillés montrent les bords cachés derrière.']}}
 /* Angles droits et symétrie */
 const SYM='AHIMOTUVWXY'.split(''),NSYM='FGJLNPQRSZ'.split('');
-function genSym(){const v=R(0,2);
+function genSymGrid(){const vert=Math.random()<0.65,cols=10,rows=8;const inHalf=(r,c)=>vert?(c>=0&&c<cols/2&&r>=0&&r<rows):(r>=0&&r<rows/2&&c>=0&&c<cols);
+  const set=new Set();let r=R(1,rows-2),c=vert?R(1,cols/2-1):R(1,cols-2);if(!vert)r=R(0,rows/2-1);set.add(r+'-'+c);const size=R(5,8);let g=0;
+  while(set.size<size&&g++<200){const [dr,dc]=P([[0,1],[0,-1],[1,0],[-1,0]]);const nr=r+dr,nc=c+dc;if(inHalf(nr,nc)){r=nr;c=nc;set.add(r+'-'+c)}}
+  const fixed=[...set],mir=fixed.map(k=>{const[a,b]=k.split('-').map(Number);return vert?a+'-'+(cols-1-b):(rows-1-a)+'-'+b});
+  return{title:'La symétrie',html:`Complète la figure : colorie son symétrique par rapport à l’axe rouge.`,speak:'Complète la figure : colorie son symétrique par rapport à l’axe rouge.',kind:'widget',w0:{t:'symg',cols,rows,axis:vert?'v':'h',fixed,on:[]},answer:symKey(mir),
+   hints:['Chaque case verte a une jumelle de l’autre côté de l’axe rouge, exactement à la même distance de l’axe.','Pour chaque case verte, compte les cases jusqu’à l’axe, puis compte pareil de l’autre côté. Les cases restent sur la même '+(vert?'ligne':'colonne')+'.']}}
+function genSym(){if(Math.random()<0.4)return genSymGrid();const v=R(0,2);
   if(v===0){const right=Math.random()<0.5,th=right?90:P([45,60,120,135]),rot=R(0,359)*Math.PI/180,x0=100,y0=100,L=80;const e=a=>[(x0+L*Math.cos(a)).toFixed(0),(y0+L*Math.sin(a)).toFixed(0)];
     const p1=e(rot),p2=e(rot+th*Math.PI/180);
     return{title:'L’angle droit',html:'Cet angle est-il un angle droit ?'+svg(200,200,`<g stroke="#6b4fa0" stroke-width="5" stroke-linecap="round"><line x1="${x0}" y1="${y0}" x2="${p1[0]}" y2="${p1[1]}"/><line x1="${x0}" y1="${y0}" x2="${p2[0]}" y2="${p2[1]}"/></g><circle cx="${x0}" cy="${y0}" r="5" fill="#ff6b9d"/>`,200),

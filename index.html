@@ -275,9 +275,9 @@ label.lbl{display:block;font-weight:800;margin:12px 0 6px}
 <body>
 <div id="app"></div>
 <div id="toast"></div>
-<script src="lecons/lecons.js?v=2026-12-14s"></script>
-<script src="exercices.js?v=2026-12-14s"></script>
-<script src="programme.js?v=2026-12-14s"></script>
+<script src="lecons/lecons.js?v=2026-12-14t"></script>
+<script src="exercices.js?v=2026-12-14t"></script>
+<script src="programme.js?v=2026-12-14t"></script>
 <script>
 'use strict';
 /* =============== Utilitaires =============== */
@@ -312,7 +312,7 @@ function dec(n){const s=String(n),p=[];for(let i=0;i<s.length;i++){const d=+s[i]
 /* =============== Sauvegarde (uniquement sur la tablette) =============== */
 const KEY='etoilia-v1';
 /* Mise à jour automatique : si une nouvelle version est en ligne, on recharge (sauf en plein exercice) */
-const APP_V='2026-12-14s';
+const APP_V='2026-12-14t';
 function checkUpdate(){if(location.protocol==='file:')return;fetch('index.html?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const APP_V='([^']+)'/.exec(t);
   if(m&&m[1]!==APP_V&&!['quiz','flash'].includes(VIEW.name)&&sessionStorage.getItem('etoilia-upd')!==m[1]){sessionStorage.setItem('etoilia-upd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setTimeout(checkUpdate,4000);
@@ -515,7 +515,7 @@ function genSub(){const a=rand(100,900),b=rand(11,a-10);return{title:'Calcule',h
   hints:['Commence par les unités. Si le chiffre du haut est plus petit, pense à la retenue !',`Astuce : compte combien il faut ajouter à ${b} pour arriver à ${a}.`]}}
 function genMult(){const t=rand(2,9),n=rand(1,10);return{title:'Table de '+t,html:`${t} × ${n} = ?`,speak:`Combien font ${t} fois ${n} ?`,kind:'number',answer:t*n,
   hints:[`${t} × ${n}, c’est ${n} fois le nombre ${t} : ${Array(Math.min(n,10)).fill(t).join(' + ')}.`,n>1?`Tu sais que ${t} × ${n-1} = ${t*(n-1)}. Il ne reste plus qu’à ajouter ${t}.`:'Multiplier par 1 ne change pas le nombre !']}}
-function genNum(){if(Math.random()<0.3)return genBlocs();
+function genNum(){{const r=Math.random();if(r<0.25)return genBlocs();if(r<0.45)return genLine()}
   const v=rand(0,3);
   if(v===0){const n=rand(1000,9999),pl=pick([['milliers',3],['centaines',2],['dizaines',1],['unités',0]]);
     return{title:'Les nombres',html:`Dans ${fmtN(n)}, quel est le chiffre des ${pl[0]} ?`,speak:`Dans ${n}, quel est le chiffre des ${pl[0]} ?`,kind:'number',answer:String(n).split('').reverse()[pl[1]],
@@ -652,15 +652,39 @@ function wHTML(q){const w=Q.w,ask=Q.state==='ask';
   if(w.t==='blocs'){const btn=(k,dl,l)=>`<button class="wb" ${ask?`onclick="wBloc('${k}',${dl})"`:'disabled'}>${l}</button>`;
     const col=(k,ic,n)=>`<div class="wcol"><div class="wlab">${ic}<br><b>${n}</b></div><div class="wrow">${btn(k,-1,'➖')}<span class="wn">${w[k]}</span>${btn(k,1,'➕')}</div></div>`;
     return `${blocksSVG(w.c,w.d,w.u)}<div class="wcols">${col('c','🟨 Plaques','centaines')}${col('d','🟦 Barres','dizaines')}${col('u','🟪 Cubes','unités')}</div>`}
+  if(w.t==='line')return lineSVG(w,null,ask)+`<div class="small" style="font-size:16px">Touche la droite ou fais glisser la flèche rose 👆</div>`;
+  if(w.t==='symg'){const C=44,on=w.on,fx=w.fixed;let g='';for(let r=0;r<w.rows;r++)for(let c=0;c<w.cols;c++){const k=r+'-'+c,f=fx.includes(k),o=on.includes(k);
+      g+=`<rect x="${2+c*C}" y="${2+r*C}" width="${C}" height="${C}" fill="${f?'#69db7c':o?'#ff8fc8':'#fff'}" stroke="#c5b6e6" stroke-width="1.5" ${ask&&!f?`onclick="wSym('${k}')"`:''} style="cursor:pointer"/>`}
+    const ax=w.axis==='v'?`<line x1="${2+w.cols/2*C}" y1="-4" x2="${2+w.cols/2*C}" y2="${w.rows*C+8}" stroke="#e03131" stroke-width="4" stroke-dasharray="10 6"/>`:`<line x1="-4" y1="${2+w.rows/2*C}" x2="${w.cols*C+8}" y2="${2+w.rows/2*C}" stroke="#e03131" stroke-width="4" stroke-dasharray="10 6"/>`;
+    return `<svg viewBox="-6 -6 ${w.cols*C+16} ${w.rows*C+16}" width="${w.cols*C+16}" style="max-width:100%;touch-action:manipulation">${g}${ax}</svg><div class="small" style="font-size:16px">Touche les cases pour colorier le symétrique de la figure verte 🖍️</div>`}
   return ''}
-function wVal(q){const w=Q.w;if(w.t==='frac')return String(w.on.length);if(w.t==='clock')return (w.h%12)+':'+w.m;if(w.t==='blocs')return String(w.c*100+w.d*10+w.u);return ''}
-function wCheck(){const q=curQ();if(Q.state!=='ask')return;check(wVal(q))}
+const LN={L:30,R:570,y:70};
+function lineSVG(w,arrow,interactive){const total=w.n*w.sub,X=i=>(LN.L+(LN.R-LN.L)*i/total).toFixed(1),y=LN.y;let s=`<line x1="${LN.L-12}" y1="${y}" x2="${LN.R+12}" y2="${y}" stroke="#4a3a75" stroke-width="4" stroke-linecap="round"/>`;
+  for(let i=0;i<=total;i++){const maj=i%w.sub===0;s+=`<line x1="${X(i)}" y1="${y-(maj?15:8)}" x2="${X(i)}" y2="${y+(maj?15:8)}" stroke="#4a3a75" stroke-width="${maj?3:2}"/>`}
+  for(const j of w.labels){const v=w.frac?(j===0?'0':j===w.n?'1':''):fmtN(w.a+j*(w.b-w.a)/w.n);s+=`<text x="${X(j*w.sub)}" y="${y+40}" text-anchor="middle" font-size="20" font-weight="800" fill="#4a3a75">${v}</text>`}
+  const mk=(id,pos,col,vis)=>`<g id="${id}" transform="translate(${pos==null?X(0):X(pos)},0)" style="opacity:${vis?1:0}"><polygon points="0,${y-4} -13,${y-36} 13,${y-36}" fill="${col}" stroke="#fff" stroke-width="2"/></g>`;
+  if(arrow!=null)s+=mk('warr',arrow,'#1c7ed6',true);else s+=mk('wcur',w.pos,'#ff4f9a',w.pos!=null);
+  return `<svg ${arrow==null?'id="wline"':''} viewBox="0 0 600 120" width="600" style="max-width:100%;display:block;margin:6px auto;${interactive?'touch-action:none;cursor:pointer':''}">${s}</svg>`}
+function wSym(k){if(Q.state!=='ask')return;const o=Q.w.on,i=o.indexOf(k);if(i<0)o.push(k);else o.splice(i,1);wRedraw()}
+const symKey=a=>a.slice().sort((x,y)=>{const[a1,b1]=x.split('-').map(Number),[a2,b2]=y.split('-').map(Number);return a1-a2||b1-b2}).join(',');
+function genLine(){const t=pick(['c','m','dm','s100','s1000']);let a=0,b,n=10,sub=2,labels=[0,5,10];
+  if(t==='c')b=100;else if(t==='m')b=1000;else if(t==='dm')b=10000;else if(t==='s100'){a=rand(1,8)*100;b=a+100;sub=1;labels=[0,10]}else{a=rand(1,8)*1000;b=a+1000;sub=1;labels=[0,10]}
+  const total=n*sub,step=(b-a)/total;let k;do{k=rand(1,total-1)}while(labels.includes(k/sub));const val=a+k*step,maj=(b-a)/n;
+  const hints=['Regarde les nombres écrits sous la droite. De combien avance-t-on d’un grand trait au suivant ?',`Ici, chaque grand trait ajoute ${fmtN(maj)}${sub>1?`, et chaque petit trait ajoute ${fmtN(maj/2)}`:''}. Compte à partir du nombre le plus proche.`];
+  if(Math.random()<0.45)return{title:'La droite graduée',html:'Quel nombre indique la flèche bleue ?'+lineSVG({a,b,n,sub,labels},k,false),speak:'Quel nombre indique la flèche bleue sur la droite graduée ?',kind:'number',answer:val,hints};
+  return{title:'La droite graduée',html:`Place le nombre <b>${fmtN(val)}</b> sur la droite.`,speak:`Place le nombre ${val} sur la droite graduée.`,kind:'widget',w0:{t:'line',a,b,n,sub,labels,pos:null},answer:String(val),hints}}
+function wVal(q){const w=Q.w;if(w.t==='line')return w.pos==null?'':String(w.frac?w.pos:w.a+w.pos*(w.b-w.a)/(w.n*w.sub));if(w.t==='symg')return symKey(w.on);if(w.t==='frac')return String(w.on.length);if(w.t==='clock')return (w.h%12)+':'+w.m;if(w.t==='blocs')return String(w.c*100+w.d*10+w.u);return ''}
+function wCheck(){const q=curQ();if(Q.state!=='ask')return;const v=wVal(q);if(v===''){toast(Q.w.t==='line'?'Place d’abord la flèche sur la droite 👆':'Colorie d’abord les cases 🖍️');return}check(v)}
 function wRedraw(){const b=document.getElementById('wbox');if(b){b.innerHTML=wHTML(curQ());wBind(curQ())}}
 function wFrac(k){if(Q.state!=='ask')return;const o=Q.w.on,i=o.indexOf(k);if(i<0)o.push(k);else o.splice(i,1);wRedraw()}
 function wBloc(k,dl){if(Q.state!=='ask')return;Q.w[k]=Math.max(0,Math.min(9,Q.w[k]+dl));wRedraw()}
+function lineBind(){const sv=document.getElementById('wline');if(!sv||Q.state!=='ask')return;let down=false;const w=Q.w,total=w.n*w.sub;
+  const set=ev=>{const r=sv.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*600;w.pos=Math.max(0,Math.min(total,Math.round((x-LN.L)/(LN.R-LN.L)*total)));const g=document.getElementById('wcur');
+    if(g){g.setAttribute('transform',`translate(${(LN.L+(LN.R-LN.L)*w.pos/total).toFixed(1)},0)`);g.style.opacity=1}};
+  sv.onpointerdown=ev=>{ev.preventDefault();down=true;try{sv.setPointerCapture(ev.pointerId)}catch(_){}set(ev)};sv.onpointermove=ev=>{if(down)set(ev)};sv.onpointerup=sv.onpointercancel=()=>{down=false}}
 function clockHands(){const w=Q.w,set=(id,ang,len)=>{const e=document.getElementById(id);if(!e)return;const r=ang*Math.PI/180;e.setAttribute('x2',(120+len*Math.sin(r)).toFixed(1));e.setAttribute('y2',(120-len*Math.cos(r)).toFixed(1))};
   set('hm',w.m*6,90);set('hh',(w.h%12)*30+w.m*0.5,58)}
-function wBind(q){if(!Q.w||Q.w.t!=='clock')return;clockHands();const sv=document.getElementById('wclock');if(!sv||Q.state!=='ask')return;let hand=null;
+function wBind(q){if(Q.w&&Q.w.t==='line')return lineBind();if(!Q.w||Q.w.t!=='clock')return;clockHands();const sv=document.getElementById('wclock');if(!sv||Q.state!=='ask')return;let hand=null;
   const ang=ev=>{const r=sv.getBoundingClientRect(),x=ev.clientX-r.left-r.width/2,y=ev.clientY-r.top-r.height/2;return [(Math.atan2(x,-y)*180/Math.PI+360)%360,Math.hypot(x,y)/(r.width/2)]};
   const dif=(a,b)=>{const d=Math.abs(a-b)%360;return d>180?360-d:d};
   const move=ev=>{if(!hand)return;const [a]=ang(ev),w=Q.w;if(hand==='m'){w.m=Math.round(a/30)*5%60}else{let h=Math.round((a-w.m*0.5)/30);h=((h%12)+12)%12;w.h=h||12}clockHands()};
