@@ -175,6 +175,13 @@ h1{font-size:34px;margin:0 0 12px}h2{font-size:26px;margin:0 0 12px}
 .treasure{position:absolute;font-size:52px;background:none;border:none;padding:0;animation:wobble 1s ease-in-out infinite;filter:drop-shadow(0 0 10px #fff)}
 .gstar{position:absolute;font-size:46px;background:none;border:none;padding:0;line-height:1;touch-action:manipulation;z-index:2}
 .gpet{position:absolute;left:50%;bottom:2%;width:30%;transform:translateX(-50%);pointer-events:none}.gpet img,.gpet svg{max-width:100%!important}
+.gbub{position:absolute;left:50%;top:6%;transform:translateX(-50%);background:#fff;border-radius:22px;padding:12px 22px;font-size:26px;font-weight:700;box-shadow:0 4px 14px rgba(90,60,140,.25);z-index:3;white-space:nowrap}
+.gbub:after{content:'';position:absolute;left:50%;bottom:-14px;margin-left:-12px;border:12px solid transparent;border-top-color:#fff;border-bottom:0}
+.gbub.pop{animation:gbpop .35s}@keyframes gbpop{0%{transform:translateX(-50%) scale(.6)}70%{transform:translateX(-50%) scale(1.08)}100%{transform:translateX(-50%) scale(1)}}
+.rchoice{font-size:58px;background:#fff;border-radius:20px;padding:8px 18px;border:none;box-shadow:0 3px 0 rgba(90,60,140,.12);touch-action:manipulation;transition:transform .15s}
+.rchoice.good{background:#d3f9d8;box-shadow:inset 0 0 0 4px #51cf66;transform:scale(1.1)}.rchoice.bad{background:#ffe3e3;box-shadow:inset 0 0 0 4px #ff6b6b}
+.scene.panier{touch-action:none}.scene.panier .gpet{transition:left .08s linear}
+.gitem{position:absolute;font-size:46px;line-height:1;pointer-events:none;z-index:2}
 .gscore{position:absolute;top:12px;right:12px;background:rgba(255,255,255,.92);border-radius:16px;padding:6px 14px;font-weight:900;font-size:22px;z-index:3}
 .shopgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
 .item{background:#fff;border-radius:20px;padding:14px;text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center;box-shadow:0 4px 0 rgba(90,60,140,.10)}.item .iic{font-size:54px}
@@ -257,8 +264,8 @@ label.lbl{display:block;font-weight:800;margin:12px 0 6px}
 <body>
 <div id="app"></div>
 <div id="toast"></div>
-<script src="lecons/lecons.js?v=2026-12-14l"></script>
-<script src="exercices.js?v=2026-12-14l"></script>
+<script src="lecons/lecons.js?v=2026-12-14m"></script>
+<script src="exercices.js?v=2026-12-14m"></script>
 <script>
 'use strict';
 /* =============== Utilitaires =============== */
@@ -293,7 +300,7 @@ function dec(n){const s=String(n),p=[];for(let i=0;i<s.length;i++){const d=+s[i]
 /* =============== Sauvegarde (uniquement sur la tablette) =============== */
 const KEY='etoilia-v1';
 /* Mise à jour automatique : si une nouvelle version est en ligne, on recharge (sauf en plein exercice) */
-const APP_V='2026-12-14l';
+const APP_V='2026-12-14m';
 function checkUpdate(){if(location.protocol==='file:')return;fetch('index.html?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const APP_V='([^']+)'/.exec(t);
   if(m&&m[1]!==APP_V&&!['quiz','flash'].includes(VIEW.name)&&sessionStorage.getItem('etoilia-upd')!==m[1]){sessionStorage.setItem('etoilia-upd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setTimeout(checkUpdate,4000);
@@ -822,7 +829,7 @@ async function showEvolution(st){const STAGES=STG();const hk=S.cycle+':'+S.cycle
 let VIEW={name:'home'};
 function go(name,arg){hush();if(typeof stopGame==='function')stopGame();if(typeof WALK!=='undefined'&&WALK)clearTimeout(WALK.t);VIEW={name,arg};window.scrollTo(0,0);render();if(name==='home')setTimeout(()=>xmasGift25(),700)}
 function render(){if(!S.setup&&VIEW.name!=='setup')VIEW={name:'setup',step:0};
-  ({home:rHome,lessons:rLessons,lesson:rLesson,subject:rSubject,quiz:rQuiz,result:rResult,decks:rDecks,flash:rFlash,badges:rBadges,sanct:rSanct,hab:rHab,walk:rWalk,game:rGame,shop:rShop,egg:rEgg,rattr:rRattr,rappel:rRappel,fiche:rFiche,setup:rSetup,parent:rParent})[VIEW.name]()}
+  ({home:rHome,lessons:rLessons,lesson:rLesson,subject:rSubject,quiz:rQuiz,result:rResult,decks:rDecks,flash:rFlash,badges:rBadges,sanct:rSanct,hab:rHab,walk:rWalk,game:rGame,repas:rRepas,panier:rPanier,shop:rShop,egg:rEgg,rattr:rRattr,rappel:rRappel,fiche:rFiche,setup:rSetup,parent:rParent})[VIEW.name]()}
 const backBtn=(to='home',arg)=>`<button class="pill" onclick="go('${to}'${arg?`,'${arg}'`:''})">⬅ Retour</button>`;
 
 /* ---------- Mise en route ---------- */
@@ -998,7 +1005,7 @@ setInterval(()=>{if(document.hidden)return;const imgs=[...document.querySelector
   const m=img.closest('.mascot');if(m&&Math.random()<0.5)react(m,'wiggle');setTimeout(()=>{if(img.isConnected&&img.classList.contains('isjoy')){img.src=src;img.classList.remove('isjoy')}},5000)},6000);
 function react(el,cls){if(!el)return;el.classList.remove('happy','yum','nope','yawn','wiggle');void el.offsetWidth;el.classList.add(cls);clearTimeout(el._rt);el._rt=setTimeout(()=>el.classList.remove(cls),2200)}
 /* =============== Sanctuaire de jeu : sablier, pépites, soins, balades, mini-jeu, boutique =============== */
-const PLAYV=['hab','walk','game'];
+const PLAYV=['hab','walk','game','repas','panier'];
 const FOODS={alicorne:[['🥕','carotte','fav'],['🍎','pomme','like'],['🍭','barbe à papa','like'],['🥦','brocoli','bof']],
  dragon:[['🌶️','piment','fav'],['🫑','poivron grillé','like'],['🍖','viande grillée','like'],['🥬','salade','bof']],
  hippogriffe:[['🍎','pomme dorée','fav'],['🥕','carotte','like'],['🍯','miel','like'],['🧅','oignon','bof']],
@@ -1054,7 +1061,7 @@ const SNOW=Array.from({length:36},()=>{const z=6+Math.random()*7,d=7+Math.random
 function xm(){if(!S.xmas||typeof S.xmas!=='object')S.xmas={day:null,where:null,x:0,y:0,found:false,n:0};return S.xmas}
 function xmasToday(){const X=xm(),t=today();if(X.day!==t){X.day=t;X.where=pick(['sanctuaire','habitat','balade']);const left=Math.random()<.5;X.x=left?rand(5,14):rand(84,93);X.y=rand(58,80);X.found=false;save()}return X}
 function xmasLayer(name){if(!isXmas())return '';let h=`<div class="snow">${SNOW}</div>`;const X=xmasToday();
-  if(!X.found&&VIEW.name!=='game'&&(VIEW.name==='sanct'?'sanctuaire':name.split('-')[0])===X.where)h+=`<button class="xgift" aria-label="Cadeau" style="left:${X.x}%;top:${X.y}%" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation();openXGift(this)">🎁</button>`;
+  if(!X.found&&!['game','repas','panier'].includes(VIEW.name)&&(VIEW.name==='sanct'?'sanctuaire':name.split('-')[0])===X.where)h+=`<button class="xgift" aria-label="Cadeau" style="left:${X.x}%;top:${X.y}%" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation();openXGift(this)">🎁</button>`;
   return h}
 function openXGift(b){const X=xm();if(X.found)return;X.found=true;X.n=(X.n||0)+1;b.classList.add('open');setTimeout(()=>b.remove(),500);
   const r=Math.random();let msg;
@@ -1120,7 +1127,7 @@ function addLove(i,n){const b=loveLv(i);S.play.love[i]=(S.play.love[i]||0)+n;con
 const COOL={};function lovingAct(i,a,n){const k=i+a,t=Date.now();if(COOL[k]&&t-COOL[k]<15000)return false;COOL[k]=t;addLove(i,n);return true}
 /* Envie du jour */
 function wishOf(){playDay();if(!S.play.wish&&S.sanctuary.length){const i=rand(0,S.sanctuary.length-1);
-  const opts=[{a:'feed',t:'a envie de son plat préféré 😋'},{a:'brush',t:'a envie d’un bon brossage 🫧'},{a:'game',t:'veut jouer à attraper les étoiles ⭐'},
+  const opts=[{a:'feed',t:'a envie de son plat préféré 😋'},{a:'brush',t:'a envie d’un bon brossage 🫧'},{a:'game',t:'veut jouer à attraper les étoiles ⭐'},{a:'repas',t:'veut jouer au bon repas 🍽️'},{a:'panier',t:'veut jouer au panier volant 🧺'},
    ...PLACES.filter(p=>p.free||S.play.own.includes('l_'+p.id)).map(p=>({a:'walk:'+p.id,t:`rêve d’aller se promener : ${p.n.toLowerCase()} ${p.ic}`}))];
   S.play.wish=Object.assign({i,done:false},pick(opts));save()}return S.play.wish}
 function doneAct(i,a){const w=S.play.wish;if(w&&!w.done&&w.i===i&&w.a===a){w.done=true;S.play.peps+=5;addLove(i,8);setTimeout(()=>{toast('🌟 Envie du jour réalisée ! +5 🪙');confetti(25)},900)}}
@@ -1160,7 +1167,7 @@ function habTray(i){const C=CREATURES[S.sanctuary[i].c]||CREATURES[0];
     const tr=SHOP.filter(s=>s.cat==='treat'&&S.play.inv[s.id]).map(s=>`<div class="food" data-food="${s.id}">${s.ic}<span class="cnt">${S.play.inv[s.id]}</span></div>`).join('');
     return `<div class="tray">${base}${tr}</div>`}
   if(HAB.mode==='play'){const toys=SHOP.filter(s=>s.cat==='toy'&&S.play.own.includes(s.id));
-    return `<div class="tray"><button class="actbtn" onclick="go('game',${i})">⭐<span>Attrape les étoiles</span></button>${toys.map(t=>`<button class="actbtn" onclick="useToy(${i},'${t.id}')">${t.ic}<span>${t.n}</span></button>`).join('')}
+    return `<div class="tray"><button class="actbtn" onclick="go('game',${i})">⭐<span>Attrape les étoiles</span></button><button class="actbtn" onclick="go('repas',${i})">🍽️<span>Le bon repas</span></button><button class="actbtn" onclick="go('panier',${i})">🧺<span>Le panier volant</span></button>${toys.map(t=>`<button class="actbtn" onclick="useToy(${i},'${t.id}')">${t.ic}<span>${t.n}</span></button>`).join('')}
      ${toys.length?'':'<span class="small" style="align-self:center">D’autres jouets t’attendent à la boutique 🛍️</span>'}</div>`}
   return ''}
 function bindTray(i){document.querySelectorAll('.food').forEach(f=>f.onpointerdown=e=>startDrag(e,f,i))}
@@ -1222,12 +1229,52 @@ function gameLoop(ts){if(!GAME)return;const sc=document.getElementById('scene');
   const dt=Math.min(0.25,(ts-(GAME.lt||ts))/1000);GAME.lt=ts;
   sc.querySelectorAll('.gstar').forEach(s=>{const y=+s.dataset.y+(+s.dataset.v)*60*dt;s.dataset.y=y;s.style.top=y+'px';if(y>H)s.remove()});GAME.raf=requestAnimationFrame(gameLoop)}
 function stopGame(){if(!GAME)return;clearInterval(GAME.iv);clearInterval(GAME.sp);cancelAnimationFrame(GAME.raf);GAME=null}
-function endGame(){const g=GAME;stopGame();if(!g)return;const x=S.sanctuary[g.i];lovingAct(g.i,'game',Math.min(6,2+Math.floor(g.score/8)));doneAct(g.i,'game');
-  if(g.score>(S.play.best||0)){S.play.best=g.score;save()}
+function endGame(){const g=GAME;stopGame();if(!g)return;const x=S.sanctuary[g.i],k=g.kind||'game',bk=k==='game'?'best':'best_'+k;lovingAct(g.i,k,Math.min(6,2+Math.floor(g.score/(k==='repas'?4:8))));doneAct(g.i,k);
+  if(g.score>(S.play[bk]||0)){S.play[bk]=g.score;save()}
   const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="card center"><h1>Bravo ! 🌟</h1><div class="mascot happy" style="max-width:220px;margin:0 auto">${mascotSVG(LAST,S.palette,'joie',x.c)}</div>
-   <h2>Tu as attrapé ${g.score} point${g.score>1?'s':''} !</h2><p class="small">Ton record : ${S.play.best||g.score}</p><div class="actions"><button class="btn light" id="g1">🔁 Rejouer</button><button class="btn pink" id="g2">Retour</button></div></div>`;
-  document.body.appendChild(m);say(`Bravo ! Tu as attrapé ${g.score} points ! ${x.name} adore jouer avec toi.`);
-  m.querySelector('#g1').onclick=()=>{m.remove();if(S.play.sec>0)rGame();else go('sanct')};m.querySelector('#g2').onclick=()=>{m.remove();go('hab',g.i)}}
+   <h2>Tu as ${k==='repas'?'gagné':'attrapé'} ${g.score} point${g.score>1?'s':''} !</h2><p class="small">Ton record : ${S.play[bk]||g.score}</p><div class="actions"><button class="btn light" id="g1">🔁 Rejouer</button><button class="btn pink" id="g2">Retour</button></div></div>`;
+  document.body.appendChild(m);say(`Bravo ! Tu as ${k==='repas'?'gagné':'attrapé'} ${g.score} points ! ${x.name} adore jouer avec toi.`);
+  m.querySelector('#g1').onclick=()=>{m.remove();if(S.play.sec>0)go(k,g.i);else go('sanct')};m.querySelector('#g2').onclick=()=>{m.remove();go('hab',g.i)}}
+
+/* ---- Mini-jeu : le bon repas (lire ce que l'animal demande et le lui donner vite) ---- */
+function foodPool(cid){const seen={},out=[];const add=(e,n,cat)=>{if(seen[e])return;seen[e]=1;out.push({e,n,cat})};
+  (FOODS[cid]||FOODS.alicorne).forEach(([e,n,r])=>add(e,n,r));Object.keys(FOODS).forEach(c=>FOODS[c].forEach(([e,n])=>add(e,n,'other')));
+  SHOP.filter(s=>s.cat==='treat').forEach(s=>add(s.ic,s.n.toLowerCase(),'treat'));return out}
+function gameShell(i,bg,x,help){return hud(`<button class="pill" onclick="go('hab',${i})">⬅ Arrêter</button>`)+`<div ${sceneAttr(bg)}>${fallback(bg)}<div class="mascot gpet" id="gpet">${mascotSVG(LAST,S.palette,'joie',x.c)}</div><div class="gscore" id="gs">⭐ 0 · ⏱ 30</div>`}
+function gameTimer(){GAME.iv=setInterval(()=>{GAME.left--;updGame();if(GAME.left<=0)endGame()},1000)}
+function rRepas(){const i=+VIEW.arg,x=S.sanctuary[i];if(!x||S.play.sec<=0)return go('sanct');if(needImg(x,rRepas))return;const C=CREATURES[x.c]||CREATURES[0],bg='habitat-'+C.id;stopGame();
+  $app.innerHTML=gameShell(i,bg,x)+`<div class="gbub" id="gbub"></div></div><div class="tray" id="rch"></div>
+   <p class="center" style="font-size:19px">Lis ce que ${esc(x.name)} demande et donne-le-lui vite ! 💖 = son plat préféré</p>`;
+  GAME={kind:'repas',i,score:0,left:30,pool:foodPool(C.id),cid:C.id,lock:false,n:0};gameTimer();repasRound()}
+function repasRound(){if(!GAME||GAME.kind!=='repas')return;const g=GAME,fav=g.pool.find(f=>f.cat==='fav');g.n++;
+  const wantFav=g.n%4===0&&fav;let ans=wantFav?fav:pick(g.pool.filter(f=>f.cat!=='bof'&&f.e!==g.last));g.last=ans.e;g.fav=!!wantFav;g.ans=ans;
+  const others=g.pool.filter(f=>f.e!==ans.e).sort(()=>Math.random()-.5).slice(0,3),ch=[ans,...others].sort(()=>Math.random()-.5);
+  const b=document.getElementById('gbub'),t=document.getElementById('rch');if(!b||!t)return;
+  b.innerHTML=wantFav?'Mon plat <b>préféré</b> ! 💖':`Je voudrais : <b>${esc(ans.n)}</b>`;b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');
+  t.innerHTML=ch.map(f=>`<button class="rchoice" data-e="${f.e}">${f.e}</button>`).join('');
+  t.querySelectorAll('.rchoice').forEach(bt=>bt.onpointerdown=ev=>{ev.preventDefault();repasPick(bt)})}
+function repasPick(bt){const g=GAME;if(!g||g.lock)return;const ok=bt.dataset.e===g.ans.e,p=document.getElementById('gpet'),sc=document.getElementById('scene');g.lock=true;
+  const r=sc.getBoundingClientRect(),q=p.getBoundingClientRect(),cx=q.left-r.left+q.width/2,cy=q.top-r.top+q.height/3;
+  if(ok){g.score+=g.fav?2:1;if(g.fav)S.play.tastes[g.cid+g.ans.e]='fav';bt.classList.add('good');fx(g.fav?'💖':'😋',cx,cy);react(p,'yum');updGame();setTimeout(()=>{if(GAME===g){g.lock=false;repasRound()}},450)}
+  else{bt.classList.add('bad');react(p,'nope');fx('😕',cx,cy);document.querySelectorAll('.rchoice').forEach(b=>{if(b.dataset.e===g.ans.e)b.classList.add('good')});
+    if(g.fav)say(`Mon plat préféré, c’est : ${g.ans.n} !`);setTimeout(()=>{if(GAME===g){g.lock=false;repasRound()}},1300)}}
+
+/* ---- Mini-jeu : le panier volant (déplacer l'animal pour attraper les friandises, éviter ce qu'il n'aime pas) ---- */
+function rPanier(){const i=+VIEW.arg,x=S.sanctuary[i];if(!x||S.play.sec<=0)return go('sanct');if(needImg(x,rPanier))return;const C=CREATURES[x.c]||CREATURES[0],bg='habitat-'+C.id;stopGame();
+  $app.innerHTML=gameShell(i,bg,x)+`</div><p class="center" style="font-size:19px">Fais glisser ${esc(x.name)} pour attraper ses friandises ! 💖 = 3 points · Évite ce qu’il n’aime pas 😕</p>`;
+  const sc=document.getElementById('scene');sc.classList.add('panier');
+  const own=FOODS[C.id]||FOODS.alicorne;GAME={kind:'panier',i,score:0,left:30,px:50,cid:C.id,items:own.map(([e,n,r])=>({e,r})).concat(SHOP.filter(s=>s.cat==='treat').map(s=>({e:s.ic,r:'like'})))};
+  const mv=ev=>{if(!GAME||GAME.kind!=='panier')return;const r=sc.getBoundingClientRect();GAME.px=Math.max(12,Math.min(88,(ev.clientX-r.left)/r.width*100));document.getElementById('gpet').style.left=GAME.px+'%'};
+  sc.onpointerdown=ev=>{ev.preventDefault();mv(ev)};sc.onpointermove=ev=>{if(ev.pointerType!=='mouse'||ev.buttons)mv(ev)};
+  gameTimer();GAME.sp=setInterval(panierDrop,900);GAME.raf=requestAnimationFrame(panierLoop)}
+function panierDrop(){const sc=document.getElementById('scene'),g=GAME;if(!sc||!g)return;const bof=g.items.filter(t=>t.r==='bof'),rest=g.items.filter(t=>t.r!=='bof');
+  const t=Math.random()<0.22&&bof.length?pick(bof):Math.random()<0.25?g.items.find(t=>t.r==='fav'):pick(rest);
+  const s=document.createElement('span');s.className='gitem';s.textContent=t.e;s.dataset.r=t.r;s.dataset.y=-60;s.dataset.v=(1+Math.random()*0.8+Math.min(0.8,g.score/60)).toFixed(2);s.style.left=rand(6,86)+'%';s.style.top='-60px';sc.appendChild(s)}
+function panierLoop(ts){const g=GAME;if(!g||g.kind!=='panier')return;const sc=document.getElementById('scene'),p=document.getElementById('gpet');if(!sc||!p)return stopGame();
+  const dt=Math.min(0.25,(ts-(g.lt||ts))/1000);g.lt=ts;const H=sc.clientHeight,r=sc.getBoundingClientRect(),q=p.getBoundingClientRect(),top=q.top-r.top+q.height*0.15,bot=q.top-r.top+q.height*0.6,L=q.left-r.left+q.width*0.15,R=q.right-r.left-q.width*0.15;
+  sc.querySelectorAll('.gitem').forEach(s=>{const y=+s.dataset.y+(+s.dataset.v)*60*dt;s.dataset.y=y;s.style.top=y+'px';const cx=s.offsetLeft+s.offsetWidth/2,cy=y+s.offsetHeight/2;
+    if(cy>top&&cy<bot&&cx>L&&cx<R){const rr=s.dataset.r;s.remove();if(rr==='bof'){g.score=Math.max(0,g.score-1);fx('😕',cx,cy);react(p,'nope')}else{g.score+=rr==='fav'?3:1;fx(rr==='fav'?'💖':'✨',cx,cy)}updGame();return}
+    if(y>H)s.remove()});g.raf=requestAnimationFrame(panierLoop)}
 
 /* ---- Boutique ---- */
 let SHOPTAB='treat';
