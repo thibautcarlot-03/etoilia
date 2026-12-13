@@ -266,8 +266,8 @@ label.lbl{display:block;font-weight:800;margin:12px 0 6px}
 <body>
 <div id="app"></div>
 <div id="toast"></div>
-<script src="lecons/lecons.js?v=2026-12-14o"></script>
-<script src="exercices.js?v=2026-12-14o"></script>
+<script src="lecons/lecons.js?v=2026-12-14p"></script>
+<script src="exercices.js?v=2026-12-14p"></script>
 <script>
 'use strict';
 /* =============== Utilitaires =============== */
@@ -302,7 +302,7 @@ function dec(n){const s=String(n),p=[];for(let i=0;i<s.length;i++){const d=+s[i]
 /* =============== Sauvegarde (uniquement sur la tablette) =============== */
 const KEY='etoilia-v1';
 /* Mise à jour automatique : si une nouvelle version est en ligne, on recharge (sauf en plein exercice) */
-const APP_V='2026-12-14o';
+const APP_V='2026-12-14p';
 function checkUpdate(){if(location.protocol==='file:')return;fetch('index.html?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const APP_V='([^']+)'/.exec(t);
   if(m&&m[1]!==APP_V&&!['quiz','flash'].includes(VIEW.name)&&sessionStorage.getItem('etoilia-upd')!==m[1]){sessionStorage.setItem('etoilia-upd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setTimeout(checkUpdate,4000);
@@ -1288,14 +1288,14 @@ function rCache(){const i=+VIEW.arg,x=S.sanctuary[i];if(!x||S.play.sec<=0)return
   sc.onpointerdown=ev=>{ev.preventDefault();cacheTap(ev)};cacheRound()}
 function cacheUpd(){const e=document.getElementById('gs');if(e&&GAME)e.textContent=`🔍 ${Math.min(GAME.round,CACHE_N)} / ${CACHE_N} · ⭐ ${GAME.score}`}
 function cacheRound(){const g=GAME;if(!g||g.kind!=='cache')return;g.round++;g.taps=0;g.lock=false;const p=document.getElementById('gpet');if(!p)return;
-  p.classList.remove('found');const k=Math.min(4,g.round-1);p.style.opacity=CACHE_OP[k];p.style.width=CACHE_W[k]+'%';p.style.left=rand(3,100-CACHE_W[k]-3)+'%';p.style.top='0px';const sc=document.getElementById('scene'),H=sc.clientHeight,ph=p.offsetHeight||H*.4;p.style.top=Math.round(rand(Math.round(H*.1),Math.max(Math.round(H*.1),Math.round(H-ph-H*.03))))+'px';cacheUpd();
+  p.style.transition='none';p.style.opacity=0;p.classList.remove('found');const k=Math.min(4,g.round-1);p.style.width=CACHE_W[k]+'%';p.style.left=rand(3,100-CACHE_W[k]-3)+'%';p.style.top='0px';const sc=document.getElementById('scene'),H=sc.clientHeight,ph=p.offsetHeight||H*.4;p.style.top=Math.round(rand(Math.round(H*.1),Math.max(Math.round(H*.1),Math.round(H-ph-H*.03))))+'px';void p.offsetWidth;p.style.opacity=CACHE_OP[k];void p.offsetWidth;p.style.transition='';cacheUpd();
   const h=document.getElementById('chint');if(h&&g.round>1)h.textContent=`Oh ! ${g.name} s’est caché ailleurs… Cherche bien ! 🔍`}
 function cacheTap(ev){const g=GAME;if(!g||g.kind!=='cache'||g.lock)return;const sc=document.getElementById('scene'),p=document.getElementById('gpet'),r=sc.getBoundingClientRect(),q=p.getBoundingClientRect(),h=document.getElementById('chint');
   const x=ev.clientX-r.left,y=ev.clientY-r.top;g.taps++;
   if(ev.clientX>q.left+q.width*.1&&ev.clientX<q.right-q.width*.1&&ev.clientY>q.top+q.height*.05&&ev.clientY<q.bottom-q.height*.05){g.lock=true;const pts=g.taps<=4?3:g.taps<=8?2:1;g.score+=pts;
     p.classList.add('found');p.style.opacity=1;p.innerHTML=mascotSVG(LAST,S.palette,'joie',S.sanctuary[g.i].c);fxBurst2(p,sc);cacheUpd();
     if(h)h.textContent=`Trouvé ! 🎉 +${pts} point${pts>1?'s':''}`;say(pick(['Tu m’as trouvé !','Bravo, je ne pensais pas que tu me trouverais !','Oh non, tu m’as vu !']));
-    setTimeout(()=>{if(GAME!==g)return;if(g.round>=CACHE_N)return endGame();p.innerHTML=mascotSVG(LAST,S.palette,'',S.sanctuary[g.i].c);cacheRound()},1800);return}
+    setTimeout(()=>{if(GAME!==g)return;if(g.round>=CACHE_N)return endGame();p.style.opacity=0;setTimeout(()=>{if(GAME!==g)return;p.innerHTML=mascotSVG(LAST,S.palette,'',S.sanctuary[g.i].c);cacheRound()},700)},1800);return}
   const d=Math.hypot(x-(q.left-r.left+q.width/2),y-(q.top-r.top+q.height/2))/Math.hypot(r.width,r.height);
   const [e,t]=d<.13?['🔥','Tu brûles !']:d<.26?['☀️','Chaud !']:d<.42?['🌤️','Tiède…']:['❄️','Froid !'];fx(e,x,y);if(h)h.textContent=`${e} ${t}`}
 function fxBurst2(p,sc){const r=sc.getBoundingClientRect(),q=p.getBoundingClientRect(),cx=q.left-r.left+q.width/2,cy=q.top-r.top+q.height/3;for(let k=0;k<6;k++)setTimeout(()=>fx(pick(['💖','✨','🎉']),cx+rand(-60,60),cy+rand(-30,40)),k*90)}
