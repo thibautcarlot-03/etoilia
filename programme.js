@@ -120,6 +120,89 @@ const VOC=[
  {q:'Quel est le radical de « jardinage » ?',a:'jardin',c:['jardin','age','jar','nage'],h:['Le radical est le morceau commun à tous les mots de la famille.','Pense à « jardinier », « jardiner »…']}];
 const buildVoc=x=>({title:'Vocabulaire',html:x.q,speak:x.q,kind:'choice',choices:MIX(x.c),answer:x.a,hints:x.h});
 
+/* ================= TYPES ET FORMES DE PHRASES ================= */
+const TYP={déclarative:['Le chat dort sur le canapé.','Les élèves entrent en classe.','Il pleut depuis ce matin.','Ma tante habite à la montagne.','Nous avons mangé des crêpes.','Le train arrive en gare.','Les hirondelles reviennent au printemps.','Je ne trouve pas mes lunettes.','Mon frère adore les dinosaures.'],
+ interrogative:['Est-ce que tu viens jouer ?','Où as-tu caché le trésor ?','Comment s’appelle ton chien ?','Aimes-tu les épinards ?','Quand partons-nous en vacances ?','Pourquoi le ciel est-il bleu ?','Qui a mangé le gâteau ?','N’as-tu pas faim ?','Est-ce que la récréation est finie ?'],
+ impérative:['Range tes affaires.','Ferme la porte, s’il te plaît.','Mets ton manteau, il fait froid.','Ne courez pas dans le couloir !','Écoutez bien la consigne.','Lave-toi les mains avant de manger.','Prenons le bus.','Ne touche pas au four !','Sortez vos cahiers.']};
+const TYPH={déclarative:['Est-ce qu’on pose une question ? Est-ce qu’on donne un ordre ?','La phrase dit simplement quelque chose : elle donne une information.'],
+ interrogative:['Regarde bien le signe à la fin de la phrase.','La phrase attend une réponse : elle pose une question.'],
+ impérative:['Y a-t-il quelqu’un (je, tu, il, nous…) écrit devant le verbe ?','La phrase dit à quelqu’un ce qu’il doit faire : c’est un ordre ou un conseil, même avec « ne … pas ».']};
+const EXC=['Comme ce chien est drôle !','Que cette glace est bonne !','Quelle belle fleur !','Quel beau château !','Comme il fait chaud !','Que tu cours vite !','Quelles jolies chaussures !'];
+const FNEG=['Je ne trouve pas mes lunettes.','Mon cousin n’habite plus ici.','Ce bébé ne pleure jamais.','Tu ne veux rien.','Nous ne sommes pas en retard.','Le magasin n’ouvre pas le dimanche.','Elle ne mange jamais de poisson.'],
+ FAFF=['Il est interdit de fumer.','Tu dois partir sans bruit.','Le bébé pleure souvent.','Nous jouons dehors.','Elle aime les fraises.','Mon cousin habite ici.','Le magasin ouvre le dimanche.'];
+const NEGB=[['Elle','aime','les fraises'],['Nous','regardons','la télévision'],['Tu','habites','à Paris'],['Le chien','aboie','la nuit'],['Les enfants','écoutent','la maîtresse'],['Mon frère','range','sa chambre'],
+ ['Il','arrive','à l’heure'],['Vous','courez','dans le couloir'],['Léa','oublie','son cartable'],['Je','joue','dans la cour'],['Ils','entendent','le bruit'],['Papa','écrit','à mamie'],['Je','chante','sous la douche'],['Le bus','passe','devant l’école']];
+function genPhrase(){const v=R(0,9);
+  if(v<4){const t=P(Object.keys(TYP)),s=P(TYP[t]);return{title:'Les types de phrases',html:`Quel est le type de cette phrase ?<div class="ltxt" style="font-size:24px;margin-top:10px">${s}</div>`,speak:`Quel est le type de cette phrase ? ${s}`,kind:'choice',choices:['déclarative','interrogative','impérative'],answer:t,hints:TYPH[t]}}
+  if(v===4){const t=P(['déclarative','interrogative','interrogative']),s=P(TYP[t]),a=s.slice(-1);return{title:'Le signe de la fin',html:`Quel signe faut-il à la fin de cette phrase ?<div class="ltxt" style="font-size:24px;margin-top:10px">${s.slice(0,-1).trim()} <mark>__</mark></div>`,speak:`Quel signe faut-il à la fin de cette phrase ? ${s.slice(0,-1)}`,kind:'choice',choices:['.','?','!'],answer:a,
+    hints:['Que veut faire la personne qui dit cette phrase : dire quelque chose ou poser une question ?','Une question se termine par un point d’interrogation ( ? ). Une information se termine par un point ( . ).']}}
+  if(v===5){const a=P(EXC),c=MIX([a,...MIX([...TYP.déclarative,...TYP.interrogative].filter(x=>!x.includes('ne ')&&!x.includes('N’'))).slice(0,2)]);return{title:'La forme exclamative',html:'Quelle phrase est exclamative ?',speak:'Quelle phrase est exclamative ? '+c.join(' ; '),kind:'choice',choices:c,answer:a,
+    hints:['Une phrase exclamative montre une émotion : joie, surprise, admiration…','Elle se termine par un point d’exclamation ( ! ) et commence souvent par comme, que ou quel.']}}
+  if(v===6){const neg=Math.random()<0.5,s=P(neg?FNEG:FAFF);return{title:'Les formes de phrases',html:`Cette phrase est-elle à la forme affirmative ou négative ?<div class="ltxt" style="font-size:24px;margin-top:10px">${s}</div>`,speak:`Cette phrase est-elle à la forme affirmative ou négative ? ${s}`,kind:'choice',choices:['affirmative','négative'],answer:neg?'négative':'affirmative',
+    hints:['Une phrase négative a deux mots de négation autour du verbe : ne … pas, ne … jamais, ne … plus, ne … rien.','Attention : « interdit » ou « sans » ne sont pas des mots de négation de la leçon.']}}
+  const[S,Vb,C]=P(NEGB),w=P(['pas','pas','pas','jamais','plus']),ne=vow(Vb)?'n’':'ne ',Sx=S;
+  const ok=`${Sx} ${ne}${Vb} ${w} ${C}.`,bad=uniq([`${Sx} ${Vb} ${w} ${C}.`,vow(Vb)?`${Sx} ne ${Vb} ${w} ${C}.`:`${Sx} ne ${w} ${Vb} ${C}.`,`${Sx} ${ne}${Vb} ${C}.`,`${Sx} ${Vb} ne ${w} ${C}.`]).filter(x=>x!==ok);
+  const c=MIX([ok,...MIX(bad).slice(0,2)]);
+  return{title:'Mets à la forme négative',html:`Quelle est la forme négative${w==='pas'?'':` avec « ne … ${w} »`} de :<div class="ltxt" style="font-size:24px;margin-top:10px">${S} ${Vb} ${C}.</div>`,speak:`Quelle est la forme négative${w==='pas'?'':' avec ne '+w} de : ${S} ${Vb} ${C}.`,kind:'choice',choices:c,answer:ok,
+   hints:['À l’écrit, il faut deux mots de négation, placés autour du verbe.','Devant un verbe qui commence par une voyelle ou un h, « ne » devient « n’ ».']}}
+
+/* ================= SUJET ET VERBE (toucher les mots) ================= */
+const SUJV=['[Le petit chat] {mange} des croquettes.','[Les élèves] {écrivent} une poésie.','[Ma grand-mère] {prépare} une tarte aux pommes.','[Le facteur] {distribue} le courrier.',
+ 'Ce matin, [les oiseaux] {chantent} dans le jardin.','[Tom] {joue} au ballon avec son frère.','[Nous] {partirons} en vacances demain.','Hier, [le vent] {soufflait} très fort.',
+ '[Les enfants de la classe] {visitent} le musée.','[Elle] {lit} une histoire à sa petite sœur.','Dans la forêt, [les loups] {hurlent} la nuit.','[Le boulanger] {fabrique} du pain chaque matin.',
+ '[Mes cousins] {arriveront} samedi.','[Vous] {chantez} très bien.','[La maîtresse] {explique} la leçon au tableau.','[Un gros chien noir] {aboie} derrière la porte.',
+ '[Les vaches] {broutent} l’herbe du pré.','[Je] {range} ma chambre.','Autrefois, [les gens] {cuisinaient} au feu de bois.','[Le soleil] {brille} dans le ciel bleu.',
+ '[Papa et maman] {regardent} un film.','[Tu] {finiras} ton dessin ce soir.','[Les feuilles] {tombent} en automne.','Chaque soir, [mon frère] {promène} le chien.',
+ '[La petite fille] {ramasse} des coquillages sur la plage.','[Les pompiers] {éteignent} le feu.','[Le train] {part} à huit heures.','Demain, [nous] {irons} à la piscine.',
+ '[Léa et Hugo] {construisent} une cabane.','[Mon chat] {dort} sur le canapé.','Le soir, [la chouette] {chasse} les souris.','[Les camions rouges] {transportent} du sable.'];
+function parseSV(s){const end=s.slice(-1),toks=s.slice(0,-1).trim().split(' ');let inS=false;const words=[],sub=[],verb=[];
+  toks.forEach((t,i)=>{if(t.startsWith('['))inS=true;const w=t.replace(/[\[\]{}]/g,'');if(inS)sub.push(i);if(t.startsWith('{'))verb.push(i);if(t.endsWith(']'))inS=false;words.push(w)});return{words,sub,verb,end}}
+function genSujVerb(){const x=parseSV(P(SUJV)),isS=Math.random()<0.5,plain=x.words.join(' ')+x.end;
+  return isS?{title:'Trouve le sujet',html:'Touche <b>tous les mots du sujet</b> :',speak:`Touche tous les mots du sujet, dans la phrase : ${plain}`,kind:'widget',w0:{t:'mots',words:x.words,end:x.end,sel:[],multi:true},answer:x.sub.join(','),
+    hints:['Trouve d’abord le verbe, puis pose la question « Qui est-ce qui … ? ».','Le sujet peut avoir plusieurs mots (par exemple « Le petit chat ») : touche-les tous. Il n’est pas toujours au début de la phrase !']}
+   :{title:'Trouve le verbe',html:'Touche <b>le verbe</b> conjugué :',speak:`Touche le verbe, dans la phrase : ${plain}`,kind:'widget',w0:{t:'mots',words:x.words,end:x.end,sel:[],multi:false},answer:x.verb.join(','),
+    hints:['Le verbe dit ce que l’on fait ou ce qui se passe.','Dis la phrase avec « Hier, … » ou « Demain, … » : le mot qui change, c’est le verbe.']}}
+
+/* ================= LE DICTIONNAIRE ================= */
+const DBASE=[['chantaient','chanter',['chant','chante']],['chevaux','cheval',['chevals','chevau']],['belles','beau',['belle','bel']],['finissons','finir',['finis','finissent']],
+ ['journaux','journal',['journau','journals']],['mangeront','manger',['mange','mangeur']],['petites','petit',['petite','petites']],['prenait','prendre',['prend','prenais']],
+ ['allons','aller',['allon','allé']],['grandes','grand',['grande','grandir']],['dormez','dormir',['dors','dortoir']],['animaux','animal',['animau','animals']],
+ ['heureuse','heureux',['heureuse','heureusement']],['sautera','sauter',['saute','sauteur']],['vertes','vert',['verte','vertes']]];
+const DART=[{m:'cousin',n:'n. m.',s:['Le fils de l’oncle ou de la tante.','Un insecte qui ressemble au moustique.'],p:[['Mon cousin vient dormir à la maison.',1],['Un cousin m’a piqué au bras.',2]]},
+ {m:'souris',n:'n. f.',s:['Un petit animal rongeur à longue queue.','Un petit appareil qu’on fait glisser pour diriger un ordinateur.'],p:[['Le chat attrape une souris dans la grange.',1],['Clique avec la souris sur l’image.',2]]},
+ {m:'feuille',n:'n. f.',s:['La partie plate et verte qui pousse sur les branches des arbres.','Un morceau de papier.'],p:[['En automne, les feuilles tombent.',1],['Prends une feuille et un crayon.',2]]},
+ {m:'glace',n:'n. f.',s:['De l’eau devenue dure à cause du froid.','Un dessert froid et sucré.','Un miroir.'],p:[['Le lac est couvert de glace.',1],['Je voudrais une glace à la fraise.',2],['Elle se regarde dans la glace.',3]]},
+ {m:'carte',n:'n. f.',s:['Un dessin qui représente un pays, une région ou une ville.','Un petit carton avec des dessins, pour jouer.'],p:[['Cherche la France sur la carte.',1],['On joue aux cartes après le repas.',2]]},
+ {m:'pièce',n:'n. f.',s:['Une partie d’une maison (salon, chambre…).','Un morceau de métal rond qui sert à payer.','Une histoire jouée au théâtre.'],p:[['Notre appartement a quatre pièces.',1],['J’ai une pièce de deux euros.',2],['Les élèves jouent une pièce pour la fête.',3]]},
+ {m:'bouton',n:'n. m.',s:['Un petit objet rond qui sert à fermer un vêtement.','Un petit point rouge sur la peau.','Une petite touche qu’on appuie pour faire marcher un appareil.'],p:[['Il manque un bouton à ma chemise.',1],['J’ai un bouton sur le nez.',2],['Appuie sur le bouton pour allumer.',3]]},
+ {m:'avocat',n:'n. m.',s:['Une personne dont le métier est de défendre quelqu’un devant un juge.','Un fruit vert en forme de poire, avec un gros noyau.'],p:[['L’avocat parle au juge.',1],['Maman coupe un avocat pour la salade.',2]]}];
+const DGUIDE='abeille arbre balle bateau bonbon cabane canard carotte chat cheval château citron crayon dauphin dessin domino école étoile fusée girafe glace hibou jardin kiwi lapin lion livre loup maison marteau mouton navire nuage orange ours panda papillon pirate pomme radis renard robot sapin serpent soleil tapis tigre tortue train vache valise vélo zèbre'.split(' ').sort((a,b)=>a.localeCompare(b,'fr'));
+const DABR=[['n. m.','nom masculin'],['n. f.','nom féminin'],['v.','verbe'],['adj.','adjectif']];
+function genDico(){const v=R(0,9);
+  if(v<3){const[f,a,w]=P(DBASE);return{title:'Le dictionnaire',html:`Sous quel mot faut-il chercher « <b>${f}</b> » dans le dictionnaire ?`,speak:`Sous quel mot faut-il chercher ${f} dans le dictionnaire ?`,kind:'choice',choices:MIX(uniq([a,f,...w]).slice(0,4)),answer:a,
+    hints:['Dans le dictionnaire, les verbes sont écrits à l’infinitif (chanter, finir…).','Les noms et les adjectifs sont écrits au masculin singulier (un cheval, beau…).']}}
+  if(v<7){const d=P(DART),[ph,k]=P(d.p);const art=`<div class="ltxt" style="text-align:left"><b style="font-size:22px">${d.m}</b> <i>${d.n}</i><br>${d.s.map((x,i)=>`<b>${i+1}.</b> ${x}`).join('<br>')}</div>`;
+    return{title:'Lire un article de dictionnaire',html:`${art}<div style="margin-top:12px">Dans la phrase « <b>${ph}</b> », quel est le sens du mot « ${d.m} » ?</div>`,speak:`Voici l’article du dictionnaire pour le mot ${d.m}. ${d.s.map((x,i)=>'Sens '+(i+1)+' : '+x).join(' ')} Dans la phrase : ${ph} Quel est le sens du mot ${d.m} ?`,
+     kind:'choice',choices:d.s.map((x,i)=>'sens '+(i+1)),answer:'sens '+k,hints:['Un mot peut avoir plusieurs sens : le dictionnaire les numérote.','Relis la phrase, puis essaie chaque sens à la place du mot : lequel va bien ?']}}
+  if(v<9){const n=DGUIDE.length,i=R(0,n-5),j=i+R(3,4),a=DGUIDE[R(i+1,j-1)],out=MIX([...DGUIDE.slice(0,i),...DGUIDE.slice(j+1)]).slice(0,3);
+    return{title:'Les mots-repères',html:`En haut d’une page du dictionnaire, les mots-repères sont <b>${DGUIDE[i]}</b> et <b>${DGUIDE[j]}</b>.<br>Quel mot se trouve sur cette page ?`,speak:`En haut d’une page du dictionnaire, les mots-repères sont ${DGUIDE[i]} et ${DGUIDE[j]}. Quel mot se trouve sur cette page ?`,kind:'choice',choices:MIX([a,...out]),answer:a,
+     hints:['Les mots-repères sont le premier et le dernier mot de la page.','Le bon mot doit venir après « '+DGUIDE[i]+' » et avant « '+DGUIDE[j]+' » dans l’ordre alphabétique.']}}
+  const[ab,a]=P(DABR);return{title:'Le dictionnaire',html:`Dans un article de dictionnaire, que veut dire l’abréviation « <b>${ab}</b> » ?`,speak:`Dans un article de dictionnaire, que veut dire l’abréviation ${ab} ?`,kind:'choice',choices:MIX(DABR.map(x=>x[1])),answer:a,
+   hints:['L’abréviation indique la nature du mot.','n. = nom, v. = verbe, adj. = adjectif ; m. = masculin, f. = féminin.']}}
+
+/* ================= SONS [s] ET [z] ================= */
+const SZ=[['un poi___on','🐟','ss',['s','ss']],['du poi___on','☠️','s',['s','ss']],['un cou___in','👦','s',['s','ss']],['un cou___in','🛋️','ss',['s','ss']],['un de___ert','🍰','ss',['s','ss']],['un dé___ert','🏜️','s',['s','ss']],
+ ['une mai___on','🏠','s',['s','ss','z']],['une ro___e','🌹','s',['s','ss','z']],['la vai___elle','🍽️','ss',['s','ss','c']],['une ca___erole','🍲','ss',['s','ss','c']],['un oi___eau','🐦','s',['s','ss','z']],
+ ['une chemi___e','👔','s',['s','ss','z']],['la mu___ique','🎵','s',['s','ss','z']],['une cai___e','📦','ss',['s','ss','c']],['un ___èbre','🦓','z',['s','z']],['le ___oo','🦁','z',['s','z']],
+ ['on___e (11)','','z',['s','z','c']],['dou___e (12)','','z',['s','z','c']],['le ga___on','🌱','z',['s','z']],['une ___erise','🍒','c',['s','c','ç']],['un gar___on','👦','ç',['s','c','ç']],
+ ['une le___on','📖','ç',['s','ss','ç']],['un ___erpent','🐍','s',['s','ss','c']],['une pen___ée','💭','s',['s','ss','c']],['dan___er','💃','s',['s','ss','c']],['une ___igogne','','c',['s','c','ç']],
+ ['un ti___u','🧵','ss',['s','ss','c']],['une bro___e','🪥','ss',['s','ss','c']],['une mé___ange','🐦','s',['s','ss','z']],['la cla___e','🏫','ss',['s','ss','c']],['un ba___in','🏊','ss',['s','ss','c']]];
+const SZW=[['maison','[z]'],['poison','[z]'],['cousin','[z]'],['rose','[z]'],['désert','[z]'],['oiseau','[z]'],['poisson','[s]'],['coussin','[s]'],['dessert','[s]'],['serpent','[s]'],['sapin','[s]'],['penser','[s]'],['bassin','[s]'],['valise','[z]']];
+function genSZ(){if(Math.random()<0.3){const[w,a]=P(SZW);return{title:'Les sons [s] et [z]',html:`Dans le mot « <b style="font-size:1.3em">${w}</b> », la lettre <b>s</b> chante…`,speak:`Dans le mot ${w}, la lettre s fait le son s ou le son z ?`,kind:'choice',choices:['[s]','[z]'],answer:a,
+    hints:['Dis le mot à voix haute, doucement.','Entre deux voyelles, un seul s chante [z] comme une abeille ; deux s sifflent [s] comme un serpent.']}}
+  const[w,e,a,c]=P(SZ);return{title:'Complète le mot',html:`<span style="font-size:1.4em">${w.replace('___','<mark>__</mark>')}</span> ${e?`<span style="font-size:1.6em">${e}</span>`:''}`,speak:'Complète le mot. Choisis : '+c.join(', ')+'.',kind:'choice',choices:c,answer:a,
+   hints:['Regarde l’image et dis le mot à voix haute : entends-tu [s] ou [z] ?','Entre deux voyelles : s chante [z] (poison), ss siffle [s] (poisson). Les mots qui commencent par [z] s’écrivent avec z. c fait [s] devant e, i ; ç devant a, o, u.']}}
+
 /* ================= SONS : g/ge/gu, c/ç, m devant m b p ================= */
 const SONS=[
  ['g','pi___on','ge',['g','ge','gu']],['g','une ba___e','gu',['g','ge','gu']],['g','une ___irafe','g',['g','ge','gu']],['g','il man___ait','ge',['g','ge','gu']],
@@ -334,6 +417,10 @@ window.CE2={
   {id:'accord',label:'Les accords',ic:'🔗',bank:ACC,build:buildAcc,lock:1,d:'Accord sujet-verbe et accord dans le groupe du nom'},
   {id:'pronom',label:'Les pronoms',ic:'👤',bank:PRO,build:buildPro,lock:1,d:'Remplacer un groupe du nom par il, elle, ils, elles, nous, vous'},
   {id:'voc',label:'Familles de mots, préfixes, suffixes',ic:'🌳',bank:VOC,build:buildVoc,lock:1,d:'Vocabulaire : familles, préfixes, suffixes, radical'},
+  {id:'phrases',label:'Types et formes de phrases',ic:'❓',gen:genPhrase,lock:1,d:'Déclarative, interrogative, impérative ; affirmative, négative, exclamative'},
+  {id:'sujverb',label:'Le sujet et le verbe',ic:'🎯',gen:genSujVerb,lock:1,d:'Toucher le sujet ou le verbe dans une phrase'},
+  {id:'dico',label:'Le dictionnaire',ic:'📕',gen:genDico,lock:1,d:'Mots-repères, forme de base, lire un article, choisir le bon sens'},
+  {id:'sz',label:'Les sons [s] et [z]',ic:'🐍',gen:genSZ,lock:1,d:'s, ss, c, ç, z : poison ou poisson ?'},
   {id:'sons',label:'g/ge/gu, c/ç, m devant m b p',ic:'🔊',bank:SONS,build:buildSon,lock:1,d:'Orthographe des sons'},
   {id:'invar',label:'Les mots invariables',ic:'📌',bank:INV,build:buildInv,lock:1,d:'Orthographe des mots invariables (toujours, beaucoup…)'},
   {id:'lecture',label:'Compréhension de lecture',ic:'📖',bank:TXT.map(x=>Object.assign({q:x.t},x)),build:buildTxt,n:2,lock:1,d:'Lire un petit texte et répondre aux questions'}],

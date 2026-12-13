@@ -135,6 +135,7 @@ h1{font-size:34px;margin:0 0 12px}h2{font-size:26px;margin:0 0 12px}
 .ilgroups{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}.ilgroups span{border:3px solid;border-radius:14px;padding:4px 10px;font-weight:800;font-size:17px;background:#fff}
 .ilgroups i{font-style:normal;color:#fff;border-radius:50%;display:inline-block;width:24px;height:24px;text-align:center;line-height:24px;margin-right:4px;font-size:15px}
 .rprog{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:center;min-height:52px;background:#f8f0fc;border-radius:14px;padding:6px;margin:6px auto;max-width:520px}
+.mots{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin:12px 0}.mot{font:inherit;font-size:26px;padding:6px 12px;border-radius:12px;border:3px solid #d0bfff;background:#fff;color:#333;cursor:pointer;touch-action:manipulation}.mot.sel{background:#ffd43b;border-color:#f08c00}.mot.good{background:#b2f2bb;border-color:#2f9e44}.mot:disabled{opacity:1}.mpunct{font-size:28px;font-weight:bold}
 .rch{font-size:30px;background:#fff;border-radius:10px;padding:2px 4px;border:3px solid transparent;cursor:pointer}.rch.sel{border-color:#e03131;background:#ffe3e3}
 .rpad{display:flex;gap:10px;justify-content:center;margin:8px 0;flex-wrap:wrap}.rbt{font-size:40px;width:76px;height:72px;border-radius:18px;background:#fff;border:3px solid #d0bfff;touch-action:manipulation;box-shadow:0 3px 0 #d0bfff}
 .wbox{display:flex;flex-direction:column;align-items:center;gap:6px;background:#fff;border-radius:20px;padding:12px;margin:10px 0}
@@ -301,10 +302,10 @@ label.lbl{display:block;font-weight:800;margin:12px 0 6px}
 <body>
 <div id="app"></div>
 <div id="toast"></div>
-<script src="lecons/lecons.js?v=2026-12-14w"></script>
-<script src="exercices.js?v=2026-12-14w"></script>
-<script src="programme.js?v=2026-12-14w"></script>
-<script src="illus.js?v=2026-12-14w"></script>
+<script src="lecons/lecons.js?v=2026-12-14x"></script>
+<script src="exercices.js?v=2026-12-14x"></script>
+<script src="programme.js?v=2026-12-14x"></script>
+<script src="illus.js?v=2026-12-14x"></script>
 <script>
 'use strict';
 /* =============== Utilitaires =============== */
@@ -339,7 +340,7 @@ function dec(n){const s=String(n),p=[];for(let i=0;i<s.length;i++){const d=+s[i]
 /* =============== Sauvegarde (uniquement sur la tablette) =============== */
 const KEY='etoilia-v1';
 /* Mise à jour automatique : si une nouvelle version est en ligne, on recharge (sauf en plein exercice) */
-const APP_V='2026-12-14w';
+const APP_V='2026-12-14x';
 function checkUpdate(){if(location.protocol==='file:')return;fetch('index.html?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const APP_V='([^']+)'/.exec(t);
   if(m&&m[1]!==APP_V&&!['quiz','flash'].includes(VIEW.name)&&sessionStorage.getItem('etoilia-upd')!==m[1]){sessionStorage.setItem('etoilia-upd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setTimeout(checkUpdate,4000);
@@ -664,6 +665,7 @@ const buildPlural=([s,p,c])=>({title:'Mets au pluriel',html:`${s} → ?`,speak:`
 
 /* =============== Questions à manipuler au doigt (fractions à colorier, horloge, blocs) =============== */
 function wHTML(q){const w=Q.w,ask=Q.state==='ask';
+  if(w.t==='mots')return `<div class="mots">${w.words.map((x,i)=>`<button class="mot${w.sel.includes(i)?(Q.state==='ok'?' good':' sel'):''}" ${ask?`onclick="wMot(${i})"`:'disabled'}>${x}</button>`).join('')}<span class="mpunct">${w.end}</span></div><div class="small" style="font-size:16px">${w.multi?'Touche les mots du sujet, puis valide ✓':'Touche le verbe, puis valide ✓'}</div>`;
   if(w.t==='frac'){const d=w.d,on=k=>w.on.includes(k),col='#ff8fc8';let s='';
     if(w.shape==='pie'){const cx=120,cy=120,r=110;for(let k=0;k<d;k++){const a0=k*2*Math.PI/d-Math.PI/2,a1=(k+1)*2*Math.PI/d-Math.PI/2;
       s+=`<path d="M${cx} ${cy} L${(cx+r*Math.cos(a0)).toFixed(1)} ${(cy+r*Math.sin(a0)).toFixed(1)} A${r} ${r} 0 0 1 ${(cx+r*Math.cos(a1)).toFixed(1)} ${(cy+r*Math.sin(a1)).toFixed(1)} Z" fill="${on(k)?col:'#fffaf0'}" stroke="#6b4fa0" stroke-width="4" ${ask?`onclick="wFrac(${k})"`:''} style="cursor:pointer"/>`}
@@ -708,6 +710,7 @@ function robotSVG(w,tap){const C=52,n=w.n,tr=w.trail||[],pos=w.pos||w.start;let 
   w.rocks.forEach(k=>s+=at(k,'🌳'));if(w.goal)s+=at(w.goal.join('-'),'⭐');s+=at(pos.join('-'),'🤖');if(w.crash)s+=at(pos.join('-'),'💥',26);
   return `<svg viewBox="0 0 ${n*C+4} ${n*C+4}" width="${n*C+4}" style="max-width:100%;display:block;margin:4px auto;touch-action:manipulation">${s}</svg>`}
 function wRob(m){const w=Q.w;if(Q.state!=='ask'||w.run)return;if(m==='back')w.prog.pop();else if(m==='clear')w.prog=[];else if(w.prog.length<16)w.prog.push(m);w.pos=null;w.trail=null;w.crash=false;wRedraw()}
+function wMot(i){if(Q.state!=='ask')return;const w=Q.w,k=w.sel.indexOf(i);if(w.multi){if(k<0)w.sel.push(i);else w.sel.splice(k,1)}else w.sel=k<0?[i]:[];wRedraw()}
 function wRobSel(x){if(Q.state!=='ask'||Q.w.run)return;Q.w.sel=Q.w.sel===x?null:x;wRedraw()}
 function robotAnim(w,prog,done){const sim=robotSim(w,prog);w.run=true;w.pos=w.start.slice();w.trail=[sim.trail[0]];w.crash=false;wRedraw();let i=1;
   const step=()=>{if(Q.w!==w)return;if(i<sim.trail.length){w.pos=sim.trail[i].split('-').map(Number);w.trail.push(sim.trail[i]);i++;wRedraw();setTimeout(step,450)}
@@ -754,8 +757,8 @@ function genLine(){const t=pick(['c','m','dm','s100','s1000']);let a=0,b,n=10,su
   const hints=['Regarde les nombres écrits sous la droite. De combien avance-t-on d’un grand trait au suivant ?',`Ici, chaque grand trait ajoute ${fmtN(maj)}${sub>1?`, et chaque petit trait ajoute ${fmtN(maj/2)}`:''}. Compte à partir du nombre le plus proche.`];
   if(Math.random()<0.45)return{title:'La droite graduée',html:'Quel nombre indique la flèche bleue ?'+lineSVG({a,b,n,sub,labels},k,false),speak:'Quel nombre indique la flèche bleue sur la droite graduée ?',kind:'number',answer:val,hints};
   return{title:'La droite graduée',html:`Place le nombre <b>${fmtN(val)}</b> sur la droite.`,speak:`Place le nombre ${val} sur la droite graduée.`,kind:'widget',w0:{t:'line',a,b,n,sub,labels,pos:null},answer:String(val),hints}}
-function wVal(q){const w=Q.w;if(w.t==='robot')return w.mode==='write'?(w.res||''):(w.sel==null?'':String(w.sel));if(w.t==='pay')return w.paid.length?String(w.paid.reduce((a,b)=>a+b,0)):'';if(w.t==='bal')return w.on.length?String(w.on.reduce((a,b)=>a+b,0)):'';if(w.t==='line')return w.pos==null?'':String(w.frac?w.pos:w.a+w.pos*(w.b-w.a)/(w.n*w.sub));if(w.t==='symg')return symKey(w.on);if(w.t==='frac')return String(w.on.length);if(w.t==='clock')return (w.h%12)+':'+w.m;if(w.t==='blocs')return String(w.c*100+w.d*10+w.u);return ''}
-function wCheck(){const q=curQ();if(Q.state!=='ask')return;if(Q.w.t==='robot'){if(Q.w.run)return;if(Q.w.mode==='write')return robotRun()}const v=wVal(q);if(v===''){toast({line:'Place d’abord la flèche sur la droite 👆',pay:'Pose d’abord de l’argent sur le comptoir 👛',bal:'Pose d’abord des masses sur la balance ⚖️',robot:Q.w.mode==='read'?'Touche la case où arrive le robot 👆':'Touche la flèche qui est fausse 👆'}[Q.w.t]||'Colorie d’abord les cases 🖍️');return}check(v)}
+function wVal(q){const w=Q.w;if(w.t==='mots')return w.sel.length?w.sel.slice().sort((a,b)=>a-b).join(','):'';if(w.t==='robot')return w.mode==='write'?(w.res||''):(w.sel==null?'':String(w.sel));if(w.t==='pay')return w.paid.length?String(w.paid.reduce((a,b)=>a+b,0)):'';if(w.t==='bal')return w.on.length?String(w.on.reduce((a,b)=>a+b,0)):'';if(w.t==='line')return w.pos==null?'':String(w.frac?w.pos:w.a+w.pos*(w.b-w.a)/(w.n*w.sub));if(w.t==='symg')return symKey(w.on);if(w.t==='frac')return String(w.on.length);if(w.t==='clock')return (w.h%12)+':'+w.m;if(w.t==='blocs')return String(w.c*100+w.d*10+w.u);return ''}
+function wCheck(){const q=curQ();if(Q.state!=='ask')return;if(Q.w.t==='robot'){if(Q.w.run)return;if(Q.w.mode==='write')return robotRun()}const v=wVal(q);if(v===''){toast({mots:'Touche d’abord un mot de la phrase 👆',line:'Place d’abord la flèche sur la droite 👆',pay:'Pose d’abord de l’argent sur le comptoir 👛',bal:'Pose d’abord des masses sur la balance ⚖️',robot:Q.w.mode==='read'?'Touche la case où arrive le robot 👆':'Touche la flèche qui est fausse 👆'}[Q.w.t]||'Colorie d’abord les cases 🖍️');return}check(v)}
 function wRedraw(){const b=document.getElementById('wbox');if(b){b.innerHTML=wHTML(curQ());wBind(curQ())}}
 function wFrac(k){if(Q.state!=='ask')return;const o=Q.w.on,i=o.indexOf(k);if(i<0)o.push(k);else o.splice(i,1);wRedraw()}
 function wBloc(k,dl){if(Q.state!=='ask')return;Q.w[k]=Math.max(0,Math.min(9,Q.w[k]+dl));wRedraw()}
