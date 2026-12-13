@@ -180,7 +180,12 @@ function fracDraw(n,d){if(Math.random()<0.5&&d<=8){const cx=90,cy=90,r=78;let s=
   return svg(180,180,s,200)}
   const w=Math.min(52,300/d),col=MIX([...Array(d).keys()]).slice(0,n);let s='';for(let k=0;k<d;k++)s+=`<rect x="${4+k*w}" y="4" width="${w}" height="70" fill="${col.includes(k)?'#74c0fc':'#fff'}" stroke="#6b4fa0" stroke-width="3"/>`;
   return svg(8+d*w,78,s,Math.min(340,8+d*w*1.3))}
-function genFrac(){let v=R(0,3),d=P([2,3,4,5,6,8,10]),n=R(1,d-1);
+function genFracColor(){const shape=Math.random()<0.5?'pie':'bar';
+  if(Math.random()<0.2){const d=P([4,6,8]);return{title:'Colorie',html:'Colorie <b>la moitié</b> de la figure.',speak:'Colorie la moitié de la figure.',kind:'widget',w0:{t:'frac',shape,d,on:[]},answer:String(d/2),
+    hints:['La moitié, c’est une part sur deux.','Partage les parts en deux groupes pareils : colorie un des deux groupes.']}}
+  const d=P([2,3,4,5,6,8]),n=R(1,d-1);return{title:'Colorie la fraction',html:`Colorie <b style="font-size:1.25em">${n}/${d}</b> de la figure.`,speak:`Colorie ${frWord(n,d)} de la figure.`,kind:'widget',w0:{t:'frac',shape,d,on:[]},answer:String(n),
+   hints:['Le nombre du bas dit en combien de parts la figure est coupée. Le nombre du haut dit combien de parts il faut colorier.','Touche une part pour la colorier, touche-la encore pour l’effacer.']}}
+function genFrac(){if(Math.random()<0.35)return genFracColor();let v=R(0,3),d=P([2,3,4,5,6,8,10]),n=R(1,d-1);
   if(v<=1){const ans=n+'/'+d,pool=[`${d}/${n}`,`${n}/${d+P([1,2])}`,`${d-n}/${d}`,`${n+1}/${d}`,`${n}/${d*2}`].filter(x=>x!==ans&&!/^0\//.test(x));
     return{title:'Les fractions',html:'Quelle fraction de la figure est coloriée ?'+fracDraw(n,d),speak:'Quelle fraction de la figure est coloriée ?',kind:'choice',choices:four(ans,pool),answer:ans,
      hints:['Compte en combien de parts égales la figure est partagée : c’est le nombre du bas.','Compte ensuite les parts coloriées : c’est le nombre du haut.']}}
