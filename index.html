@@ -134,6 +134,9 @@ h1{font-size:34px;margin:0 0 12px}h2{font-size:26px;margin:0 0 12px}
 .ilemo{text-align:center;font-size:40px}.ilflag{display:flex;flex-direction:column;align-items:center;font-size:15px}.ilflag svg{border-radius:6px}
 .ilgroups{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}.ilgroups span{border:3px solid;border-radius:14px;padding:4px 10px;font-weight:800;font-size:17px;background:#fff}
 .ilgroups i{font-style:normal;color:#fff;border-radius:50%;display:inline-block;width:24px;height:24px;text-align:center;line-height:24px;margin-right:4px;font-size:15px}
+.rprog{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:center;min-height:52px;background:#f8f0fc;border-radius:14px;padding:6px;margin:6px auto;max-width:520px}
+.rch{font-size:30px;background:#fff;border-radius:10px;padding:2px 4px;border:3px solid transparent;cursor:pointer}.rch.sel{border-color:#e03131;background:#ffe3e3}
+.rpad{display:flex;gap:10px;justify-content:center;margin:8px 0;flex-wrap:wrap}.rbt{font-size:40px;width:76px;height:72px;border-radius:18px;background:#fff;border:3px solid #d0bfff;touch-action:manipulation;box-shadow:0 3px 0 #d0bfff}
 .wbox{display:flex;flex-direction:column;align-items:center;gap:6px;background:#fff;border-radius:20px;padding:12px;margin:10px 0}
 .wcols{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}.wcol{background:#f8f4ff;border-radius:16px;padding:8px 12px;text-align:center}.wlab{font-size:16px}
 .wrow{display:flex;align-items:center;gap:8px;margin-top:6px}.wb{font-size:26px;background:#fff;border-radius:14px;padding:6px 12px;box-shadow:0 3px 0 rgba(90,60,140,.15);touch-action:manipulation}.wn{font-size:30px;font-weight:900;min-width:30px}
@@ -298,10 +301,10 @@ label.lbl{display:block;font-weight:800;margin:12px 0 6px}
 <body>
 <div id="app"></div>
 <div id="toast"></div>
-<script src="lecons/lecons.js?v=2026-12-14v"></script>
-<script src="exercices.js?v=2026-12-14v"></script>
-<script src="programme.js?v=2026-12-14v"></script>
-<script src="illus.js?v=2026-12-14v"></script>
+<script src="lecons/lecons.js?v=2026-12-14w"></script>
+<script src="exercices.js?v=2026-12-14w"></script>
+<script src="programme.js?v=2026-12-14w"></script>
+<script src="illus.js?v=2026-12-14w"></script>
 <script>
 'use strict';
 /* =============== Utilitaires =============== */
@@ -336,7 +339,7 @@ function dec(n){const s=String(n),p=[];for(let i=0;i<s.length;i++){const d=+s[i]
 /* =============== Sauvegarde (uniquement sur la tablette) =============== */
 const KEY='etoilia-v1';
 /* Mise à jour automatique : si une nouvelle version est en ligne, on recharge (sauf en plein exercice) */
-const APP_V='2026-12-14v';
+const APP_V='2026-12-14w';
 function checkUpdate(){if(location.protocol==='file:')return;fetch('index.html?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const APP_V='([^']+)'/.exec(t);
   if(m&&m[1]!==APP_V&&!['quiz','flash'].includes(VIEW.name)&&sessionStorage.getItem('etoilia-upd')!==m[1]){sessionStorage.setItem('etoilia-upd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setTimeout(checkUpdate,4000);
@@ -690,7 +693,29 @@ function wHTML(q){const w=Q.w,ask=Q.state==='ask';
     const on=w.on.length?w.on.slice().sort((a,b)=>b-a).map(g=>`<button class="wb bw on" ${ask?`onclick="wUnbal(${g})"`:'disabled'}>${g>=1000?'1 kg':g+' g'}</button>`).join(''):'<span class="small">(vide)</span>';
     return `${balSVG(w.obj,w.on)}<div class="small" id="balmsg" style="font-size:17px;font-weight:800;min-height:24px">${tot===w.obj.g?'⚖️ Équilibre ! Les deux plateaux ont la même masse.':tot>w.obj.g?'⬇️ Le plateau des masses est plus lourd':'⬇️ Le plateau de '+w.obj.e+' est plus lourd'}</div>
      <div class="small" style="font-size:15px">Sur le plateau${ask&&w.on.length?' (touche pour retirer)':''} :</div><div class="mrow">${on}</div><div class="small" style="font-size:15px;margin-top:6px">Tes masses :</div><div class="mrow">${ws}</div>`}
+  if(w.t==='robot'){const chips=(cl)=>w.prog.map((m,i)=>`<span class="rch${w.sel===i?' sel':''}" ${cl&&ask?`onclick="wRobSel(${i})"`:''}>${RAR[m]}</span>`).join('');
+    if(w.mode==='write')return robotSVG(w,false)+`<div class="small" style="font-size:16px">Mon programme :</div><div class="rprog">${w.prog.length?chips(false):'<span class="small">(vide : touche les flèches 👇)</span>'}</div>
+      ${ask&&!w.run?`<div class="rpad">${['l','u','d','r'].map(m=>`<button class="rbt" onclick="wRob('${m}')">${RAR[m]}</button>`).join('')}</div><div class="rpad"><button class="wb" onclick="wRob('back')">⌫ Effacer</button><button class="wb" onclick="wRob('clear')">🗑️ Tout effacer</button></div>`:''}`;
+    if(w.mode==='read')return robotSVG(w,ask)+`<div class="rprog">${chips(false)}</div><div class="small" style="font-size:16px">Touche la case où arrive le robot 👆</div>`;
+    return robotSVG(w,false)+`<div class="rprog">${chips(true)}</div><div class="small" style="font-size:16px">Touche la flèche qui est fausse 👆</div>${ask&&!w.run?`<div class="rpad"><button class="wb" onclick="robotWatch()">👀 Regarder le robot</button></div>`:''}`}
   return ''}
+const RAR={u:'⬆️',d:'⬇️',l:'⬅️',r:'➡️'},RDIR={u:[0,-1],d:[0,1],l:[-1,0],r:[1,0]};
+function robotSim(w,prog){let[c,r]=w.start;const trail=[c+'-'+r];for(const m of prog){const nc=c+RDIR[m][0],nr=r+RDIR[m][1];
+  if(nc<0||nr<0||nc>=w.n||nr>=w.n||w.rocks.includes(nc+'-'+nr))return{c,r,trail,crash:true};c=nc;r=nr;trail.push(c+'-'+r)}return{c,r,trail,crash:false}}
+function robotSVG(w,tap){const C=52,n=w.n,tr=w.trail||[],pos=w.pos||w.start;let s='';
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++){const k=c+'-'+r;s+=`<rect x="${c*C+2}" y="${r*C+2}" width="${C}" height="${C}" fill="${w.sel===k?'#ffd43b':tr.includes(k)?'#eebefa':(r+c)%2?'#f3f0ff':'#fff'}" stroke="#c5b6e6" stroke-width="2" ${tap?`onclick="wRobSel('${k}')" style="cursor:pointer"`:''}/>`}
+  const at=(k,e,sz=34)=>{const[c,r]=k.split('-').map(Number);return `<text x="${c*C+2+C/2}" y="${r*C+2+C/2+sz*0.36}" text-anchor="middle" font-size="${sz}" pointer-events="none">${e}</text>`};
+  w.rocks.forEach(k=>s+=at(k,'🌳'));if(w.goal)s+=at(w.goal.join('-'),'⭐');s+=at(pos.join('-'),'🤖');if(w.crash)s+=at(pos.join('-'),'💥',26);
+  return `<svg viewBox="0 0 ${n*C+4} ${n*C+4}" width="${n*C+4}" style="max-width:100%;display:block;margin:4px auto;touch-action:manipulation">${s}</svg>`}
+function wRob(m){const w=Q.w;if(Q.state!=='ask'||w.run)return;if(m==='back')w.prog.pop();else if(m==='clear')w.prog=[];else if(w.prog.length<16)w.prog.push(m);w.pos=null;w.trail=null;w.crash=false;wRedraw()}
+function wRobSel(x){if(Q.state!=='ask'||Q.w.run)return;Q.w.sel=Q.w.sel===x?null:x;wRedraw()}
+function robotAnim(w,prog,done){const sim=robotSim(w,prog);w.run=true;w.pos=w.start.slice();w.trail=[sim.trail[0]];w.crash=false;wRedraw();let i=1;
+  const step=()=>{if(Q.w!==w)return;if(i<sim.trail.length){w.pos=sim.trail[i].split('-').map(Number);w.trail.push(sim.trail[i]);i++;wRedraw();setTimeout(step,450)}
+    else{w.crash=sim.crash;w.run=false;wRedraw();done(sim)}};setTimeout(step,450)}
+function robotRun(){const w=Q.w;if(w.run)return;if(!w.prog.length){toast('Écris d’abord le chemin avec les flèches 🤖');return}
+  robotAnim(w,w.prog,sim=>{if(Q.w!==w||Q.state!=='ask')return;const ok=!sim.crash&&sim.c===w.goal[0]&&sim.r===w.goal[1];w.res=ok?'ok':'ko';
+    if(!ok)toast(sim.crash?'💥 Aïe ! Le robot s’est cogné.':'Le robot n’est pas arrivé sur l’étoile ⭐');check(w.res)})}
+function robotWatch(){const w=Q.w;if(w.run)return;robotAnim(w,w.prog,()=>{w.run=true;wRedraw();setTimeout(()=>{if(Q.w!==w)return;w.run=false;w.pos=null;w.trail=null;w.crash=false;wRedraw()},1500)})}
 const MONEY=[5000,2000,1000,500,200,100,50,20,10],BAL_W=[1000,500,200,100,50,20,10];
 const fmtE=c=>{const e=Math.floor(c/100),r=c%100;return r?`${e},${String(r).padStart(2,'0')} €`:`${e} €`};
 function wPay(v){if(Q.state!=='ask'||Q.w.paid.length>=25)return;Q.w.paid.push(v);wRedraw()}
@@ -729,8 +754,8 @@ function genLine(){const t=pick(['c','m','dm','s100','s1000']);let a=0,b,n=10,su
   const hints=['Regarde les nombres écrits sous la droite. De combien avance-t-on d’un grand trait au suivant ?',`Ici, chaque grand trait ajoute ${fmtN(maj)}${sub>1?`, et chaque petit trait ajoute ${fmtN(maj/2)}`:''}. Compte à partir du nombre le plus proche.`];
   if(Math.random()<0.45)return{title:'La droite graduée',html:'Quel nombre indique la flèche bleue ?'+lineSVG({a,b,n,sub,labels},k,false),speak:'Quel nombre indique la flèche bleue sur la droite graduée ?',kind:'number',answer:val,hints};
   return{title:'La droite graduée',html:`Place le nombre <b>${fmtN(val)}</b> sur la droite.`,speak:`Place le nombre ${val} sur la droite graduée.`,kind:'widget',w0:{t:'line',a,b,n,sub,labels,pos:null},answer:String(val),hints}}
-function wVal(q){const w=Q.w;if(w.t==='pay')return w.paid.length?String(w.paid.reduce((a,b)=>a+b,0)):'';if(w.t==='bal')return w.on.length?String(w.on.reduce((a,b)=>a+b,0)):'';if(w.t==='line')return w.pos==null?'':String(w.frac?w.pos:w.a+w.pos*(w.b-w.a)/(w.n*w.sub));if(w.t==='symg')return symKey(w.on);if(w.t==='frac')return String(w.on.length);if(w.t==='clock')return (w.h%12)+':'+w.m;if(w.t==='blocs')return String(w.c*100+w.d*10+w.u);return ''}
-function wCheck(){const q=curQ();if(Q.state!=='ask')return;const v=wVal(q);if(v===''){toast({line:'Place d’abord la flèche sur la droite 👆',pay:'Pose d’abord de l’argent sur le comptoir 👛',bal:'Pose d’abord des masses sur la balance ⚖️'}[Q.w.t]||'Colorie d’abord les cases 🖍️');return}check(v)}
+function wVal(q){const w=Q.w;if(w.t==='robot')return w.mode==='write'?(w.res||''):(w.sel==null?'':String(w.sel));if(w.t==='pay')return w.paid.length?String(w.paid.reduce((a,b)=>a+b,0)):'';if(w.t==='bal')return w.on.length?String(w.on.reduce((a,b)=>a+b,0)):'';if(w.t==='line')return w.pos==null?'':String(w.frac?w.pos:w.a+w.pos*(w.b-w.a)/(w.n*w.sub));if(w.t==='symg')return symKey(w.on);if(w.t==='frac')return String(w.on.length);if(w.t==='clock')return (w.h%12)+':'+w.m;if(w.t==='blocs')return String(w.c*100+w.d*10+w.u);return ''}
+function wCheck(){const q=curQ();if(Q.state!=='ask')return;if(Q.w.t==='robot'){if(Q.w.run)return;if(Q.w.mode==='write')return robotRun()}const v=wVal(q);if(v===''){toast({line:'Place d’abord la flèche sur la droite 👆',pay:'Pose d’abord de l’argent sur le comptoir 👛',bal:'Pose d’abord des masses sur la balance ⚖️',robot:Q.w.mode==='read'?'Touche la case où arrive le robot 👆':'Touche la flèche qui est fausse 👆'}[Q.w.t]||'Colorie d’abord les cases 🖍️');return}check(v)}
 function wRedraw(){const b=document.getElementById('wbox');if(b){b.innerHTML=wHTML(curQ());wBind(curQ())}}
 function wFrac(k){if(Q.state!=='ask')return;const o=Q.w.on,i=o.indexOf(k);if(i<0)o.push(k);else o.splice(i,1);wRedraw()}
 function wBloc(k,dl){if(Q.state!=='ask')return;Q.w[k]=Math.max(0,Math.min(9,Q.w[k]+dl));wRedraw()}
@@ -1053,7 +1078,7 @@ function finishQuiz(){const ok=Q.res.filter(r=>r==='ok').length,perfect=ok===Q.q
 const keypad=()=>`<div class="keypad">${['1','2','3','4','5','6','7','8','9'].map(d=>`<button class="key" onclick="kp('${d}')">${d}</button>`).join('')}<button class="key del" onclick="kp('del')">⌫</button><button class="key" onclick="kp('0')">0</button><button class="key ok" onclick="kp('ok')">✓</button></div>`;
 function rQuiz(){const q=curQ();
   const dots=Q.qs.map((_,k)=>`<span class="dot ${k<Q.i||(k===Q.i&&Q.state!=='ask')?(Q.res[k]||''):''} ${k===Q.i?'cur':''}"></span>`).join('');
-  let ans;if(q.kind==='posee')ans=rPosee(q);else if(q.kind==='widget')ans=`<div class="wbox" id="wbox">${wHTML(q)}</div>${Q.state==='ask'?'<div class="actions"><button class="btn pink" style="font-size:24px" onclick="wCheck()">✓ Valider</button></div>':''}`;else if(q.kind==='choice')ans=`<div class="choices">${q.choices.map((c,k)=>{const good=Q.state==='ok'&&norm(c)===norm(q.answer),bad=Q.wrong.includes(k);
+  let ans;if(q.kind==='posee')ans=rPosee(q);else if(q.kind==='widget')ans=`<div class="wbox" id="wbox">${wHTML(q)}</div>${Q.state==='ask'?`<div class="actions"><button class="btn pink" style="font-size:24px" onclick="wCheck()">${Q.w&&Q.w.t==='robot'&&Q.w.mode==='write'?'▶️ Lancer le robot':'✓ Valider'}</button></div>`:''}`;else if(q.kind==='choice')ans=`<div class="choices">${q.choices.map((c,k)=>{const good=Q.state==='ok'&&norm(c)===norm(q.answer),bad=Q.wrong.includes(k);
      return `<button class="choice ${bad?'bad':''} ${good?'good':''}" ${bad||Q.state!=='ask'?'disabled':''} onclick="pickChoice(${k})">${esc(c)}</button>`}).join('')}</div>`;
   else if(q.kind==='text')ans=Q.state==='ask'?`<div class="txtwrap"><div class="small">✏️ Écris ta réponse :</div><input id="tin" class="field center" value="${esc(Q.input)}" oninput="Q.input=this.value" onkeydown="if(event.key==='Enter')tcheck()" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" maxlength="40"><button class="btn pink" onclick="tcheck()">✓ Valider</button></div>`
     :`<div class="numwrap"><div class="numbox ${Q.state==='ok'?'good':''}" style="font-size:32px">${esc(Q.state==='ok'?q.answer:Q.input)}</div></div>`;

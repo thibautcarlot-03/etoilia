@@ -267,6 +267,27 @@ function genQuad(){const cell=[R(0,5),R(0,4)],ans=cellName(cell);
   const end=cellName([i,j]),pool=[cellName([Math.min(5,i+1),j]),cellName([i,Math.max(0,j-1)]),cellName([Math.max(0,i-1),j]),cellName([i,Math.min(4,j+1)]),ans];
   return{title:'Le robot',html:`Le robot 🤖 part de la case <b>${ans}</b> et suit : <b style="font-size:1.2em;letter-spacing:4px">${moves.join(' ')}</b><br>Où arrive-t-il ?`+grid('🤖',cell),speak:`Le robot part de la case ${ans} et suit les flèches. Où arrive-t-il ?`,kind:'choice',choices:four(end,pool),answer:end,
    hints:['Pose ton doigt sur le robot et avance d’une case pour chaque flèche.','→ va à droite, ← à gauche, ↑ en haut, ↓ en bas.']}}
+/* Programmer le robot */
+const RBD={u:[0,-1],d:[0,1],l:[-1,0],r:[1,0]},RBO={u:'d',d:'u',l:'r',r:'l'};
+function rbWalk(n,start,len){let[c,r]=start;const p=[];for(let k=0;k<len;k++){const o=Object.keys(RBD).filter(m=>{const nc=c+RBD[m][0],nr=r+RBD[m][1];return nc>=0&&nr>=0&&nc<n&&nr<n&&!(p.length&&m===RBO[p[p.length-1]])});const m=P(o);p.push(m);c+=RBD[m][0];r+=RBD[m][1]}return{p,end:[c,r]}}
+function rbBFS(n,st,gl,rocks){const key=a=>a.join('-'),prev={[key(st)]:null},q=[st];while(q.length){const cur=q.shift();if(key(cur)===key(gl))break;
+  for(const m in RBD){const nx=[cur[0]+RBD[m][0],cur[1]+RBD[m][1]],k=key(nx);if(nx[0]<0||nx[1]<0||nx[0]>=n||nx[1]>=n||rocks.includes(k)||k in prev)continue;prev[k]=[key(cur),m];q.push(nx)}}
+  if(!(key(gl) in prev))return null;const path=[];let k=key(gl);while(prev[k]){path.unshift(prev[k][1]);k=prev[k][0]}return path}
+function genRobot(){const n=6,cell=()=>[R(0,n-1),R(0,n-1)],v=Math.random();
+  if(v<0.5){for(;;){const st=cell(),gl=cell(),d=Math.abs(st[0]-gl[0])+Math.abs(st[1]-gl[1]);if(d<3||d>8)continue;const rocks=[];const nr=R(3,6);
+      while(rocks.length<nr){const k=cell().join('-');if(k!==st.join('-')&&k!==gl.join('-')&&!rocks.includes(k))rocks.push(k)}
+      const path=rbBFS(n,st,gl,rocks);if(!path||path.length>10)continue;
+      return{title:'Programme le robot',html:'Écris le programme pour que le robot 🤖 aille jusqu’à l’étoile ⭐ sans se cogner dans les arbres 🌳.',speak:'Écris le programme pour que le robot aille jusqu’à l’étoile sans se cogner dans les arbres.',
+       kind:'widget',w0:{t:'robot',mode:'write',n,start:st,goal:gl,rocks,prog:[]},answer:'ok',
+       hints:['Avec ton doigt, cherche d’abord un chemin du robot jusqu’à l’étoile, en évitant les arbres.','Une flèche fait avancer le robot d’une seule case. Compte les cases, puis écris une flèche pour chacune. Si le robot se trompe, corrige ton programme et relance-le !']}}}
+  if(v<0.75){let st,w;do{st=cell();w=rbWalk(n,st,R(3,6))}while(w.end.join()===st.join());
+    return{title:'Lis le programme',html:'Le robot 🤖 suit ce programme. Où arrive-t-il ?',speak:'Le robot suit ce programme. Touche la case où il arrive.',kind:'widget',w0:{t:'robot',mode:'read',n,start:st,goal:null,rocks:[],prog:w.p,sel:null},answer:w.end.join('-'),
+     hints:['Pose ton doigt sur le robot, puis avance d’une case pour chaque flèche, dans l’ordre.','⬆️ en haut, ⬇️ en bas, ⬅️ à gauche, ➡️ à droite. Une flèche = une case.']}}
+  for(;;){const st=cell(),w=rbWalk(n,st,R(4,6)),ks=w.p.map((m,i)=>i).filter(i=>!w.p.includes(RBO[w.p[i]]));if(!ks.length)continue;const k=P(ks),bug=w.p.slice();bug[k]=RBO[w.p[k]];
+    let[c,r]=st,out=false;for(const m of bug){c+=RBD[m][0];r+=RBD[m][1];if(c<0||r<0||c>=n||r>=n)out=true}if(out)continue;
+    return{title:'Trouve l’erreur',html:'Ce programme devait amener le robot 🤖 jusqu’à l’étoile ⭐, mais <b>une flèche est fausse</b>. Laquelle ?',speak:'Ce programme devait amener le robot jusqu’à l’étoile, mais une flèche est fausse. Touche la flèche fausse.',
+     kind:'widget',w0:{t:'robot',mode:'bug',n,start:st,goal:w.end,rocks:[],prog:bug,sel:null},answer:String(k),
+     hints:['Appuie sur « Regarder le robot » pour voir où il va vraiment.','Regarde où est l’étoile par rapport au robot. Une des flèches part dans le sens contraire de celui qu’il faudrait.']}}}
 /* Périmètre */
 function genPerim(){const v=R(0,3);
   if(v===0){const L=R(4,12),l=R(2,L-1);return{title:'Le périmètre',html:'Quel est le périmètre de ce rectangle (en cm) ?'+svg(240,140,`<rect x="20" y="25" width="150" height="80" fill="#fff3bf" stroke="#e67700" stroke-width="4"/><text x="95" y="18" text-anchor="middle" font-size="18" font-weight="800">${L} cm</text><text x="180" y="71" font-size="18" font-weight="800">${l} cm</text>`,260),
@@ -323,7 +344,8 @@ window.CE2={
   {id:'figures',label:'Les figures',ic:'🔷',gen:genFig,lock:1,d:'Carré, rectangle, triangle, cercle, losange, hexagone'},
   {id:'solides',label:'Les solides',ic:'🧊',gen:genSol,lock:1,d:'Cube, pavé, pyramide, cylindre, cône, boule'},
   {id:'sym',label:'Angle droit et symétrie',ic:'🦋',gen:genSym,lock:1,d:'Reconnaître un angle droit et un axe de symétrie'},
-  {id:'quad',label:'Quadrillage et déplacements',ic:'🤖',gen:genQuad,lock:1,d:'Repérer une case, suivre un chemin'},
+  {id:'quad',label:'Quadrillage et déplacements',ic:'🗺️',gen:genQuad,lock:1,d:'Repérer une case, suivre un chemin'},
+  {id:'robot',label:'Programmer le robot',ic:'🤖',gen:genRobot,lock:1,d:'Coder et décoder un déplacement avec des flèches'},
   {id:'perim',label:'Le périmètre',ic:'📐',gen:genPerim,lock:1,d:'Calculer le tour d’une figure'},
   {id:'cont',label:'Contenances et masses',ic:'🧴',gen:genCont,lock:1,d:'Litres, décilitres, centilitres, kilos et grammes'},
   {id:'data',label:'Tableaux et graphiques',ic:'📊',gen:genData,lock:1,d:'Lire un tableau ou un graphique en barres'}]};
