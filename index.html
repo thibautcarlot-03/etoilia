@@ -118,6 +118,22 @@ h1{font-size:34px;margin:0 0 12px}h2{font-size:26px;margin:0 0 12px}
 .mcoin.c200{background:radial-gradient(circle,#dee2e6 52%,#f2c94c 54%);width:60px;height:60px}.mcoin.c100{background:radial-gradient(circle,#f2c94c 52%,#dee2e6 54%);width:57px;height:57px}
 .mcoin.c50{background:radial-gradient(circle,#ffe066,#f2b705);width:56px;height:56px}.mcoin.c20{background:radial-gradient(circle,#ffe066,#f2b705);width:50px;height:50px}.mcoin.c10{background:radial-gradient(circle,#ffe066,#f2b705);width:44px;height:44px;font-size:13px}
 .mbill.sm{min-width:70px;height:38px;font-size:16px}.mcoin.sm{transform:scale(.85)}.bw{font-size:18px;font-weight:900;background:#e9ecef}.bw.on{background:#495057;color:#fff}
+.illu{font-size:19px;line-height:1.4}.ilrow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:stretch;margin:8px 0}
+.ilc{flex:1 1 150px;max-width:240px;border:3px solid;border-radius:16px;overflow:hidden;background:#fff}.ilt{color:#fff;font-weight:900;padding:5px 10px;font-size:20px}.ilb{padding:8px 10px;font-size:19px;font-weight:600}
+.iltag{display:inline-flex;flex-direction:column;align-items:center;border:2px solid;border-radius:12px;padding:3px 10px;font-weight:900;margin:2px;font-size:20px}.iltag small{font-size:13px;font-weight:700;opacity:.85}
+.ilsent{text-align:center;font-size:22px;font-weight:800;margin:10px 0;line-height:1.9}.ilxl{font-size:34px}.ilbig{font-size:1.5em;font-weight:900;margin-left:2px}
+.ilp{text-align:center;font-size:19px;font-weight:700;margin:6px 0;color:#5f4b8b}.ilar{font-size:24px;align-self:center}.ilcut{color:#999;margin:0 4px}.ilsp{color:#e03131;font-size:.7em}
+.ilcenter{text-align:center}.ilbubble{display:inline-block;color:#fff;font-weight:900;font-size:30px;border-radius:40px;padding:6px 26px}
+.ilconj{margin:8px auto;border-collapse:separate;border-spacing:3px;font-size:19px}.ilconj{width:auto}.ilconj th{color:#fff;border-radius:8px;padding:4px 12px;font-size:19px;text-transform:none;letter-spacing:0}.ilconj td{background:#f8f9fa;border-radius:6px;padding:3px 12px;font-weight:700}
+.ilpv{margin:8px auto;border-collapse:separate;border-spacing:4px}.ilpv{width:auto}.ilpv th{color:#fff;border-radius:8px;padding:4px 12px;font-size:17px;text-transform:none;letter-spacing:0}.ilpv td{text-align:center;font-size:40px;font-weight:900;background:#f8f9fa;border-radius:8px}
+.ilsyl{display:flex;justify-content:center;gap:6px;margin:8px 0}.ilsyl span{color:#fff;font-weight:900;font-size:30px;border-radius:14px;padding:4px 14px;display:flex;flex-direction:column;align-items:center}.ilsyl small{font-size:16px}
+.ilmonths{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:8px 0}.ilmonths span{display:flex;flex-direction:column;align-items:center;border-radius:12px;padding:4px;font-weight:900;font-size:18px}
+.ilmonths span b{font-size:14px}.ilmonths .bos{background:#ffd8a8;color:#d9480f;transform:translateY(-4px)}.ilmonths .cre{background:#e7f5ff;color:#1864ab;transform:translateY(4px)}
+.iltime{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;margin:8px 0}.iltime>div{display:flex;flex-direction:column;align-items:center;background:#f8f0fc;border-radius:14px;padding:6px 8px;width:118px;text-align:center}
+.iltime span{font-size:34px}.iltime b{font-size:15px}.iltime small{font-size:13px;font-weight:700;color:#666}.iltime i{font-style:normal;font-size:20px;color:#ae3ec9}
+.ilemo{text-align:center;font-size:40px}.ilflag{display:flex;flex-direction:column;align-items:center;font-size:15px}.ilflag svg{border-radius:6px}
+.ilgroups{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}.ilgroups span{border:3px solid;border-radius:14px;padding:4px 10px;font-weight:800;font-size:17px;background:#fff}
+.ilgroups i{font-style:normal;color:#fff;border-radius:50%;display:inline-block;width:24px;height:24px;text-align:center;line-height:24px;margin-right:4px;font-size:15px}
 .wbox{display:flex;flex-direction:column;align-items:center;gap:6px;background:#fff;border-radius:20px;padding:12px;margin:10px 0}
 .wcols{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}.wcol{background:#f8f4ff;border-radius:16px;padding:8px 12px;text-align:center}.wlab{font-size:16px}
 .wrow{display:flex;align-items:center;gap:8px;margin-top:6px}.wb{font-size:26px;background:#fff;border-radius:14px;padding:6px 12px;box-shadow:0 3px 0 rgba(90,60,140,.15);touch-action:manipulation}.wn{font-size:30px;font-weight:900;min-width:30px}
@@ -282,9 +298,10 @@ label.lbl{display:block;font-weight:800;margin:12px 0 6px}
 <body>
 <div id="app"></div>
 <div id="toast"></div>
-<script src="lecons/lecons.js?v=2026-12-14u"></script>
-<script src="exercices.js?v=2026-12-14u"></script>
-<script src="programme.js?v=2026-12-14u"></script>
+<script src="lecons/lecons.js?v=2026-12-14v"></script>
+<script src="exercices.js?v=2026-12-14v"></script>
+<script src="programme.js?v=2026-12-14v"></script>
+<script src="illus.js?v=2026-12-14v"></script>
 <script>
 'use strict';
 /* =============== Utilitaires =============== */
@@ -319,7 +336,7 @@ function dec(n){const s=String(n),p=[];for(let i=0;i<s.length;i++){const d=+s[i]
 /* =============== Sauvegarde (uniquement sur la tablette) =============== */
 const KEY='etoilia-v1';
 /* Mise à jour automatique : si une nouvelle version est en ligne, on recharge (sauf en plein exercice) */
-const APP_V='2026-12-14u';
+const APP_V='2026-12-14v';
 function checkUpdate(){if(location.protocol==='file:')return;fetch('index.html?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const APP_V='([^']+)'/.exec(t);
   if(m&&m[1]!==APP_V&&!['quiz','flash'].includes(VIEW.name)&&sessionStorage.getItem('etoilia-upd')!==m[1]){sessionStorage.setItem('etoilia-upd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setTimeout(checkUpdate,4000);
@@ -1533,6 +1550,7 @@ function rLessons(){const g=LGROUPS.find(x=>x.p===VIEW.arg);
 function rLesson(){const l=S.lessons.find(x=>x.id===VIEW.arg);if(!l)return go('lessons');const due=deckQueue('L:'+l.id).length;
   $app.innerHTML=`<div class="top">${backBtn('lessons',lGroup(l))}<h1 style="margin:0;font-size:28px">${MAT[l.matiere].ic} ${esc(l.titre)}</h1></div>
   ${l.fiche.length?`<div class="card"><div class="qtitle">Ma fiche de révision <button class="speak" onclick="readFiche()">🔊</button></div><ul class="fiche">${l.fiche.map(f=>`<li>${esc(f)}</li>`).join('')}</ul></div>`:''}
+  ${(window.ILLU||{})[l.id]?`<div class="card illu"><div class="qtitle">🎨 La leçon en images</div>${ILLU[l.id]}</div>`:''}
   <div class="actions">${l.quiz.length?`<button class="btn pink" onclick="startQuiz('lecons','${l.id}')">✏️ Faire le quiz</button>`:''}
    ${l.cartes.length?`<button class="btn" ${due?'':'disabled'} onclick="startFlash('L:${l.id}')">🃏 ${due?`Réviser les cartes (${due})`:'Cartes : rien à revoir aujourd’hui'}</button>`:''}</div>
   ${l.urls&&l.urls.length?`<div class="sect"><h2>📷 La leçon de mon cahier</h2><div class="photos">${l.urls.map((u,i)=>`<img src="${esc(u)}" alt="Page ${i+1}" onclick="zoomPhoto(this.src)">`).join('')}</div></div>`:''}
