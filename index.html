@@ -111,6 +111,13 @@ h1{font-size:34px;margin:0 0 12px}h2{font-size:26px;margin:0 0 12px}
 .qcard{position:relative;padding-right:120px;min-height:150px}
 .qtitle{font-size:18px;font-weight:800;color:var(--soft);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
 .qtext{font-size:32px;font-weight:800;line-height:1.35}
+.mrow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin:6px 0;min-height:44px}.mpaid{background:#fff8e1;border-radius:16px;padding:8px 12px;width:100%;box-sizing:border-box}
+.mbill{min-width:84px;height:46px;border-radius:8px;font-weight:900;font-size:19px;color:#fff;border:3px solid rgba(255,255,255,.6);box-shadow:0 3px 0 rgba(0,0,0,.18);touch-action:manipulation;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.mbill.b5{background:linear-gradient(135deg,#adb5bd,#868e96)}.mbill.b10{background:linear-gradient(135deg,#ff8787,#e03131)}.mbill.b20{background:linear-gradient(135deg,#74c0fc,#1c7ed6)}.mbill.b50{background:linear-gradient(135deg,#ffc078,#f76707)}
+.mcoin{width:54px;height:54px;border-radius:50%;font-weight:900;font-size:15px;box-shadow:0 3px 0 rgba(0,0,0,.18),inset 0 0 0 4px rgba(255,255,255,.35);touch-action:manipulation;color:#5c3d00;border:none}
+.mcoin.c200{background:radial-gradient(circle,#dee2e6 52%,#f2c94c 54%);width:60px;height:60px}.mcoin.c100{background:radial-gradient(circle,#f2c94c 52%,#dee2e6 54%);width:57px;height:57px}
+.mcoin.c50{background:radial-gradient(circle,#ffe066,#f2b705);width:56px;height:56px}.mcoin.c20{background:radial-gradient(circle,#ffe066,#f2b705);width:50px;height:50px}.mcoin.c10{background:radial-gradient(circle,#ffe066,#f2b705);width:44px;height:44px;font-size:13px}
+.mbill.sm{min-width:70px;height:38px;font-size:16px}.mcoin.sm{transform:scale(.85)}.bw{font-size:18px;font-weight:900;background:#e9ecef}.bw.on{background:#495057;color:#fff}
 .wbox{display:flex;flex-direction:column;align-items:center;gap:6px;background:#fff;border-radius:20px;padding:12px;margin:10px 0}
 .wcols{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}.wcol{background:#f8f4ff;border-radius:16px;padding:8px 12px;text-align:center}.wlab{font-size:16px}
 .wrow{display:flex;align-items:center;gap:8px;margin-top:6px}.wb{font-size:26px;background:#fff;border-radius:14px;padding:6px 12px;box-shadow:0 3px 0 rgba(90,60,140,.15);touch-action:manipulation}.wn{font-size:30px;font-weight:900;min-width:30px}
@@ -275,9 +282,9 @@ label.lbl{display:block;font-weight:800;margin:12px 0 6px}
 <body>
 <div id="app"></div>
 <div id="toast"></div>
-<script src="lecons/lecons.js?v=2026-12-14t"></script>
-<script src="exercices.js?v=2026-12-14t"></script>
-<script src="programme.js?v=2026-12-14t"></script>
+<script src="lecons/lecons.js?v=2026-12-14u"></script>
+<script src="exercices.js?v=2026-12-14u"></script>
+<script src="programme.js?v=2026-12-14u"></script>
 <script>
 'use strict';
 /* =============== Utilitaires =============== */
@@ -312,7 +319,7 @@ function dec(n){const s=String(n),p=[];for(let i=0;i<s.length;i++){const d=+s[i]
 /* =============== Sauvegarde (uniquement sur la tablette) =============== */
 const KEY='etoilia-v1';
 /* Mise à jour automatique : si une nouvelle version est en ligne, on recharge (sauf en plein exercice) */
-const APP_V='2026-12-14t';
+const APP_V='2026-12-14u';
 function checkUpdate(){if(location.protocol==='file:')return;fetch('index.html?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const APP_V='([^']+)'/.exec(t);
   if(m&&m[1]!==APP_V&&!['quiz','flash'].includes(VIEW.name)&&sessionStorage.getItem('etoilia-upd')!==m[1]){sessionStorage.setItem('etoilia-upd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setTimeout(checkUpdate,4000);
@@ -657,7 +664,39 @@ function wHTML(q){const w=Q.w,ask=Q.state==='ask';
       g+=`<rect x="${2+c*C}" y="${2+r*C}" width="${C}" height="${C}" fill="${f?'#69db7c':o?'#ff8fc8':'#fff'}" stroke="#c5b6e6" stroke-width="1.5" ${ask&&!f?`onclick="wSym('${k}')"`:''} style="cursor:pointer"/>`}
     const ax=w.axis==='v'?`<line x1="${2+w.cols/2*C}" y1="-4" x2="${2+w.cols/2*C}" y2="${w.rows*C+8}" stroke="#e03131" stroke-width="4" stroke-dasharray="10 6"/>`:`<line x1="-4" y1="${2+w.rows/2*C}" x2="${w.cols*C+8}" y2="${2+w.rows/2*C}" stroke="#e03131" stroke-width="4" stroke-dasharray="10 6"/>`;
     return `<svg viewBox="-6 -6 ${w.cols*C+16} ${w.rows*C+16}" width="${w.cols*C+16}" style="max-width:100%;touch-action:manipulation">${g}${ax}</svg><div class="small" style="font-size:16px">Touche les cases pour colorier le symétrique de la figure verte 🖍️</div>`}
+  if(w.t==='pay'){const lab=v=>v>=100?(v/100)+' €':v+' c',cls=v=>v>=500?'mbill b'+v/100:'mcoin c'+v;
+    const purse=MONEY.map(v=>`<button class="${cls(v)}" ${ask?`onclick="wPay(${v})"`:'disabled'}>${lab(v)}</button>`).join('');
+    const paid=w.paid.length?w.paid.slice().sort((a,b)=>b-a).map(v=>`<button class="${cls(v)} sm" ${ask?`onclick="wUnpay(${v})"`:'disabled'}>${lab(v)}</button>`).join(''):'<span class="small">Touche les billets et les pièces pour payer 👇</span>';
+    return `<div class="mpaid"><div class="small" style="font-size:15px">🧾 Sur le comptoir${ask&&w.paid.length?' (touche pour reprendre)':''} :</div><div class="mrow">${paid}</div></div><div class="small" style="font-size:15px;margin-top:6px">👛 Ton porte-monnaie :</div><div class="mrow">${purse}</div>`}
+  if(w.t==='bal'){const tot=w.on.reduce((a,b)=>a+b,0);
+    const ws=BAL_W.map(g=>`<button class="wb bw" ${ask?`onclick="wBal(${g})"`:'disabled'}>${g>=1000?'1 kg':g+' g'}</button>`).join('');
+    const on=w.on.length?w.on.slice().sort((a,b)=>b-a).map(g=>`<button class="wb bw on" ${ask?`onclick="wUnbal(${g})"`:'disabled'}>${g>=1000?'1 kg':g+' g'}</button>`).join(''):'<span class="small">(vide)</span>';
+    return `${balSVG(w.obj,w.on)}<div class="small" id="balmsg" style="font-size:17px;font-weight:800;min-height:24px">${tot===w.obj.g?'⚖️ Équilibre ! Les deux plateaux ont la même masse.':tot>w.obj.g?'⬇️ Le plateau des masses est plus lourd':'⬇️ Le plateau de '+w.obj.e+' est plus lourd'}</div>
+     <div class="small" style="font-size:15px">Sur le plateau${ask&&w.on.length?' (touche pour retirer)':''} :</div><div class="mrow">${on}</div><div class="small" style="font-size:15px;margin-top:6px">Tes masses :</div><div class="mrow">${ws}</div>`}
   return ''}
+const MONEY=[5000,2000,1000,500,200,100,50,20,10],BAL_W=[1000,500,200,100,50,20,10];
+const fmtE=c=>{const e=Math.floor(c/100),r=c%100;return r?`${e},${String(r).padStart(2,'0')} €`:`${e} €`};
+function wPay(v){if(Q.state!=='ask'||Q.w.paid.length>=25)return;Q.w.paid.push(v);wRedraw()}
+function wUnpay(v){if(Q.state!=='ask')return;const i=Q.w.paid.indexOf(v);if(i>=0)Q.w.paid.splice(i,1);wRedraw()}
+function wBal(g){if(Q.state!=='ask'||Q.w.on.length>=20)return;Q.w.on.push(g);wRedraw()}
+function wUnbal(g){if(Q.state!=='ask')return;const i=Q.w.on.indexOf(g);if(i>=0)Q.w.on.splice(i,1);wRedraw()}
+function balSVG(obj,on){const tot=on.reduce((a,b)=>a+b,0),d=tot-obj.g,a=Math.max(-1,Math.min(1,d/300))*13,r=a*Math.PI/180,L=170,cx=220,cy=70;
+  const lx=cx-L*Math.cos(r),ly=cy-L*Math.sin(r),rx=cx+L*Math.cos(r),ry=cy+L*Math.sin(r);
+  const pan=(x,y,inner)=>`<g><line x1="${x}" y1="${y}" x2="${x-48}" y2="${y+70}" stroke="#868e96" stroke-width="2"/><line x1="${x}" y1="${y}" x2="${x+48}" y2="${y+70}" stroke="#868e96" stroke-width="2"/><path d="M${x-58} ${y+70} Q${x} ${y+92} ${x+58} ${y+70} Z" fill="#ced4da" stroke="#868e96" stroke-width="2"/>${inner}</g>`;
+  let wts='',ox=0;const sorted=on.slice().sort((a,b)=>b-a);sorted.forEach((g,i)=>{const h=g>=1000?24:g>=200?18:g>=50?14:10,wd=h+8,col=i%2?0:1;wts+=`<rect x="${rx-50+ (i%5)*21}" y="${ry+68-h-Math.floor(i/5)*24}" width="19" height="${h}" rx="3" fill="#495057"/>`});
+  const objIn=`<text x="${lx}" y="${ly+66}" text-anchor="middle" font-size="46">${obj.e}</text>`;
+  return `<svg viewBox="0 0 440 210" width="440" style="max-width:100%;display:block;margin:4px auto"><polygon points="${cx-40},200 ${cx+40},200 ${cx+8},${cy} ${cx-8},${cy}" fill="#adb5bd"/><rect x="${cx-70}" y="196" width="140" height="10" rx="5" fill="#868e96"/>
+   <line x1="${lx}" y1="${ly}" x2="${rx}" y2="${ry}" stroke="#495057" stroke-width="8" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="9" fill="#e67700"/>${pan(lx,ly,objIn)}${pan(rx,ry,wts)}</svg>`}
+const BAL_OBJ=[['🍈','le melon',800,1500],['🎃','la citrouille',1500,3000],['🍍','l’ananas',900,1400],['📕','le livre',300,700],['🧸','l’ours en peluche',200,600],['🥥','la noix de coco',400,800],['🍉','la pastèque',2000,3000],['🍎','la pomme',120,250]];
+function genBal(){const o=pick(BAL_OBJ),g=rand(o[2]/10,o[3]/10)*10,obj={e:o[0],n:o[1],g};
+  if(Math.random()<0.4){const on=[];let r=g;for(const w of BAL_W)while(r>=w){on.push(w);r-=w}
+    return{title:'La balance',html:`La balance est en équilibre. Combien pèse ${o[1]} (en grammes) ?`+balSVG(obj,on)+`<div class="small" style="font-size:17px">Masses : ${on.map(w=>w>=1000?'1 kg':w+' g').join(' + ')}</div>`,speak:`La balance est en équilibre. Combien pèse ${o[1]}, en grammes ?`,kind:'number',answer:g,
+     hints:['Quand la balance est en équilibre, l’objet pèse autant que toutes les masses ensemble.','Additionne toutes les masses. Attention : 1 kg = 1 000 g.']}}
+  return{title:'La balance',html:`${o[1][0].toUpperCase()+o[1].slice(1)} pèse <b>${fmtN(g)} g</b>. Pose des masses pour équilibrer la balance.`,speak:`${o[1]} pèse ${g} grammes. Pose des masses pour équilibrer la balance.`,kind:'widget',w0:{t:'bal',obj,on:[]},answer:String(g),
+   hints:['Si le plateau de l’objet est plus bas, il faut ajouter des masses. Si le plateau des masses est plus bas, retires-en.','Commence par les grosses masses, puis complète avec les petites. 1 kg = 1 000 g.']}}
+function genPay(){const cents=Math.random()<0.35;const p=cents?rand(1,19)*100+rand(1,9)*10:rand(3,89)*100;const it=pick(['un livre 📘','un jeu 🎲','une peluche 🧸','un ballon ⚽','des crayons ✏️','une boîte de perles 📿','un goûter 🧁','une BD 📗']);
+  return{title:'Le porte-monnaie',html:`Tu achètes ${it} ${it.startsWith('des ')?'qui coûtent':'qui coûte'} <b>${fmtE(p)}</b>. Pose exactement la bonne somme sur le comptoir.`,speak:`Tu achètes ${it.replace(/[^\p{L}\s’]/gu,'')} ${it.startsWith('des ')?'qui coûtent':'qui coûte'} ${fmtE(p).replace(',',' euros ').replace(' €',cents?' centimes':' euros')}. Pose exactement la bonne somme.`,kind:'widget',w0:{t:'pay',paid:[]},answer:String(p),
+   hints:['Commence par les plus gros billets qui ne dépassent pas le prix, puis complète avec des pièces.',cents?'Pour les centimes : 1 € = 100 c. Une pièce de 50 c + une pièce de 20 c = 70 c.':'Compte ce que tu as déjà posé, puis regarde combien il manque.']}}
 const LN={L:30,R:570,y:70};
 function lineSVG(w,arrow,interactive){const total=w.n*w.sub,X=i=>(LN.L+(LN.R-LN.L)*i/total).toFixed(1),y=LN.y;let s=`<line x1="${LN.L-12}" y1="${y}" x2="${LN.R+12}" y2="${y}" stroke="#4a3a75" stroke-width="4" stroke-linecap="round"/>`;
   for(let i=0;i<=total;i++){const maj=i%w.sub===0;s+=`<line x1="${X(i)}" y1="${y-(maj?15:8)}" x2="${X(i)}" y2="${y+(maj?15:8)}" stroke="#4a3a75" stroke-width="${maj?3:2}"/>`}
@@ -673,8 +712,8 @@ function genLine(){const t=pick(['c','m','dm','s100','s1000']);let a=0,b,n=10,su
   const hints=['Regarde les nombres écrits sous la droite. De combien avance-t-on d’un grand trait au suivant ?',`Ici, chaque grand trait ajoute ${fmtN(maj)}${sub>1?`, et chaque petit trait ajoute ${fmtN(maj/2)}`:''}. Compte à partir du nombre le plus proche.`];
   if(Math.random()<0.45)return{title:'La droite graduée',html:'Quel nombre indique la flèche bleue ?'+lineSVG({a,b,n,sub,labels},k,false),speak:'Quel nombre indique la flèche bleue sur la droite graduée ?',kind:'number',answer:val,hints};
   return{title:'La droite graduée',html:`Place le nombre <b>${fmtN(val)}</b> sur la droite.`,speak:`Place le nombre ${val} sur la droite graduée.`,kind:'widget',w0:{t:'line',a,b,n,sub,labels,pos:null},answer:String(val),hints}}
-function wVal(q){const w=Q.w;if(w.t==='line')return w.pos==null?'':String(w.frac?w.pos:w.a+w.pos*(w.b-w.a)/(w.n*w.sub));if(w.t==='symg')return symKey(w.on);if(w.t==='frac')return String(w.on.length);if(w.t==='clock')return (w.h%12)+':'+w.m;if(w.t==='blocs')return String(w.c*100+w.d*10+w.u);return ''}
-function wCheck(){const q=curQ();if(Q.state!=='ask')return;const v=wVal(q);if(v===''){toast(Q.w.t==='line'?'Place d’abord la flèche sur la droite 👆':'Colorie d’abord les cases 🖍️');return}check(v)}
+function wVal(q){const w=Q.w;if(w.t==='pay')return w.paid.length?String(w.paid.reduce((a,b)=>a+b,0)):'';if(w.t==='bal')return w.on.length?String(w.on.reduce((a,b)=>a+b,0)):'';if(w.t==='line')return w.pos==null?'':String(w.frac?w.pos:w.a+w.pos*(w.b-w.a)/(w.n*w.sub));if(w.t==='symg')return symKey(w.on);if(w.t==='frac')return String(w.on.length);if(w.t==='clock')return (w.h%12)+':'+w.m;if(w.t==='blocs')return String(w.c*100+w.d*10+w.u);return ''}
+function wCheck(){const q=curQ();if(Q.state!=='ask')return;const v=wVal(q);if(v===''){toast({line:'Place d’abord la flèche sur la droite 👆',pay:'Pose d’abord de l’argent sur le comptoir 👛',bal:'Pose d’abord des masses sur la balance ⚖️'}[Q.w.t]||'Colorie d’abord les cases 🖍️');return}check(v)}
 function wRedraw(){const b=document.getElementById('wbox');if(b){b.innerHTML=wHTML(curQ());wBind(curQ())}}
 function wFrac(k){if(Q.state!=='ask')return;const o=Q.w.on,i=o.indexOf(k);if(i<0)o.push(k);else o.splice(i,1);wRedraw()}
 function wBloc(k,dl){if(Q.state!=='ask')return;Q.w[k]=Math.max(0,Math.min(9,Q.w[k]+dl));wRedraw()}
@@ -749,7 +788,7 @@ function genHeure(){if(Math.random()<0.4)return genClockSet();const h=rand(1,12)
   return{title:'Lire l’heure',html:`Quelle heure est-il ? ${clockSVG(h,m)}<span class="small">La petite aiguille noire montre les heures, la grande aiguille rose les minutes.</span>`,speak:'Quelle heure est-il ?',kind:'choice',choices:shuffle([...opts]),answer:ans,
    hints:['Regarde d’abord la petite aiguille : elle montre les heures.','La grande aiguille montre les minutes : chaque chiffre vaut 5 minutes (le 3 = 15 minutes, le 6 = 30 minutes).']}}
 const CNT=['','une','deux','trois','quatre','cinq'];
-function genMonnaie(){if(Math.random()<0.4){const prix=rand(3,19),paye=prix<10?pick([10,20]):20;
+function genMonnaie(){if(Math.random()<0.4)return genPay();if(Math.random()<0.4){const prix=rand(3,19),paye=prix<10?pick([10,20]):20;
    return{title:'La monnaie',html:`Tu achètes un jouet à ${prix} €. Tu paies avec un billet de ${paye} €. Combien d’argent le vendeur te rend-il ?`,kind:'number',answer:paye-prix,
     hints:['On cherche ce qu’il manque pour aller du prix jusqu’au billet.',`Compte à partir de ${prix} jusqu’à ${paye}.`]}}
   const vals=shuffle([20,10,5,2,1]).slice(0,rand(2,3)).sort((a,b)=>b-a);let tot=0;const parts=vals.map(v=>{const n=rand(1,v>=10?2:4);tot+=n*v;return `${CNT[n]} ${v>=5?'billet':'pièce'}${n>1?'s':''} de ${v} €`});
@@ -760,7 +799,7 @@ function genDouble(){const v=rand(0,3);
   if(v===1){const n=rand(1,9)*pick([10,100]);return{title:'Les doubles',html:`Quel est le double de ${n} ?`,kind:'number',answer:2*n,hints:['Le double, c’est le nombre ajouté à lui-même.','Pense au double du chiffre, puis ajoute les zéros.']}}
   if(v===2){const n=rand(3,49)*2;return{title:'Les moitiés',html:`Quelle est la moitié de ${n} ?`,kind:'number',answer:n/2,hints:['La moitié, c’est partager en 2 parts égales.',`Quel nombre ajouté à lui-même donne ${n} ?`]}}
   const n=rand(1,9)*2*pick([10,100]);return{title:'Les moitiés',html:`Quelle est la moitié de ${n} ?`,kind:'number',answer:n/2,hints:['La moitié, c’est partager en 2 parts égales.','Pense à la moitié du nombre sans les zéros, puis remets les zéros.']}}
-function genMesure(){const v=rand(0,6);
+function genMesure(){if(Math.random()<0.3)return genBal();const v=rand(0,6);
   if(v===0){const k=rand(1,9);return{title:'Les mesures',html:`${k} m = ? cm`,speak:`${k} mètres, ça fait combien de centimètres ?`,kind:'number',answer:k*100,hints:['1 mètre = 100 centimètres.',`Il y a ${k} fois 100 centimètres.`]}}
   if(v===1){const k=rand(1,4),c=rand(5,95);return{title:'Les mesures',html:`${k} m ${c} cm = ? cm`,speak:`${k} mètres et ${c} centimètres, ça fait combien de centimètres ?`,kind:'number',answer:k*100+c,hints:['1 mètre = 100 centimètres.',`Transforme d’abord ${k} m en centimètres, puis ajoute ${c}.`]}}
   if(v===2){const k=rand(1,9);return{title:'Les mesures',html:`${k} km = ? m`,speak:`${k} kilomètres, ça fait combien de mètres ?`,kind:'number',answer:k*1000,hints:['1 kilomètre = 1 000 mètres.',`Il y a ${k} fois 1 000 mètres.`]}}

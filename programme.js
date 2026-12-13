@@ -280,7 +280,7 @@ const EST=[{q:'Combien contient environ une grande bouteille d’eau ?',a:'1 L',
  {q:'Combien contient environ une baignoire ?',a:'150 L',c:['150 L','15 cL','1 L','15 dL']},{q:'Combien pèse environ un chat ?',a:'4 kg',c:['4 kg','4 g','40 kg','400 kg']},
  {q:'Combien pèse environ une pomme ?',a:'150 g',c:['150 g','150 kg','15 kg','1 g']},{q:'Combien pèse environ un enfant de 8 ans ?',a:'25 kg',c:['25 kg','25 g','250 kg','2 kg']},
  {q:'Combien contient environ un seau ?',a:'10 L',c:['10 L','10 cL','1 cL','1000 L']},{q:'Combien pèse environ une plume ?',a:'1 g',c:['1 g','1 kg','10 kg','100 g']}];
-function genCont(){const v=R(0,5);
+function genCont(){if(Math.random()<0.3)return genBal();const v=R(0,5);
   if(v===0){const k=R(1,9);return{title:'Les contenances',html:`${k} L = ? dL`,speak:`${k} litres, ça fait combien de décilitres ?`,kind:'number',answer:k*10,hints:['1 litre = 10 décilitres.',`Il y a ${k} fois 10 décilitres.`]}}
   if(v===1){const k=R(1,9);return{title:'Les contenances',html:`${k} L = ? cL`,speak:`${k} litres, ça fait combien de centilitres ?`,kind:'number',answer:k*100,hints:['1 litre = 100 centilitres.',`Il y a ${k} fois 100 centilitres.`]}}
   if(v===2){const k=R(1,9);return{title:'Les contenances',html:`${k} dL = ? cL`,speak:`${k} décilitres, ça fait combien de centilitres ?`,kind:'number',answer:k*10,hints:['1 décilitre = 10 centilitres.',`Il y a ${k} fois 10 centilitres.`]}}
