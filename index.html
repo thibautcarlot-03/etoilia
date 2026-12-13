@@ -257,8 +257,8 @@ label.lbl{display:block;font-weight:800;margin:12px 0 6px}
 <body>
 <div id="app"></div>
 <div id="toast"></div>
-<script src="lecons/lecons.js?v=2026-12-14f"></script>
-<script src="exercices.js?v=2026-12-14f"></script>
+<script src="lecons/lecons.js?v=2026-12-14g"></script>
+<script src="exercices.js?v=2026-12-14g"></script>
 <script>
 'use strict';
 /* =============== Utilitaires =============== */
@@ -293,7 +293,7 @@ function dec(n){const s=String(n),p=[];for(let i=0;i<s.length;i++){const d=+s[i]
 /* =============== Sauvegarde (uniquement sur la tablette) =============== */
 const KEY='etoilia-v1';
 /* Mise à jour automatique : si une nouvelle version est en ligne, on recharge (sauf en plein exercice) */
-const APP_V='2026-12-14f';
+const APP_V='2026-12-14g';
 function checkUpdate(){if(location.protocol==='file:')return;fetch('index.html?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const APP_V='([^']+)'/.exec(t);
   if(m&&m[1]!==APP_V&&!['quiz','flash'].includes(VIEW.name)&&sessionStorage.getItem('etoilia-upd')!==m[1]){sessionStorage.setItem('etoilia-upd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setTimeout(checkUpdate,4000);
@@ -1314,7 +1314,7 @@ function syncBundled(){const B=window.LECONS||[];let ch=false;
 
 /* ---------- Mes leçons (côté enfant) ---------- */
 const LGROUPS=[{p:'G',ic:'✍️',n:'Grammaire',c:'#ff7eb6'},{p:'C',ic:'🔤',n:'Conjugaison',c:'#9b6cff'},{p:'O',ic:'📝',n:'Orthographe',c:'#f59f00'},{p:'M',ic:'🔢',n:'Maths',c:'#4dabf7'},
-  {p:'T',ic:'⏳',n:'Le temps',c:'#e8590c'},{p:'E',ic:'🌍',n:'L’espace',c:'#20c997'},{p:'X',ic:'📒',n:'Autres leçons',c:'#14b8a6'}];
+  {p:'T',ic:'⏳',n:'Le temps',c:'#e8590c'},{p:'E',ic:'🌍',n:'L’espace',c:'#20c997'},{p:'S',ic:'🧠',n:'Le vivant',c:'#e64980'},{p:'X',ic:'📒',n:'Autres leçons',c:'#14b8a6'}];
 function lGroup(l){const m=l.bundled&&/^([A-Z])\d/.exec(l.id);return m&&LGROUPS.some(g=>g.p===m[1])?m[1]:'X'}
 function lScore(id){const st=S.stats['lecons.'+id];return st&&st.ok+st.ko?Math.round(100*st.ok/(st.ok+st.ko)):null}
 function rLessons(){const g=LGROUPS.find(x=>x.p===VIEW.arg);

@@ -1279,5 +1279,168 @@ window.LECONS = [
     { q: 'Dans quelle région se trouve Paris, la capitale ?', choix: ['l’Île-de-France', 'la Normandie', 'la Bretagne'], r: 'l’Île-de-France', indices: ['Le nom de la région contient « France ».', 'Elle est au centre-nord de la France.'] },
     { q: 'Quelle région de France est une île dans la mer Méditerranée ?', ecrit: true, r: 'la Corse', ok: ['corse'], indices: ['Elle est au sud-est, dans la mer.', 'Son nom a 5 lettres.'] }
   ]
+},
+{
+  id: 'S1', v: 1, matiere: 'sciences',
+  titre: 'S1 – Le cerveau, chef d’orchestre du corps',
+  fiche: [
+    'Le cerveau est un organe très fragile. Il est bien protégé dans la tête : d’abord par un os très dur, le crâne, puis par des enveloppes appelées les méninges.',
+    'Le cerveau commande tout notre corps. Il reçoit des messages et il envoie des ordres, grâce aux nerfs.',
+    'Exemple : je vois une règle qui tombe. ① L’œil voit la règle. ② Un nerf envoie le message au cerveau. ③ Le cerveau comprend et décide : « Attrape-la ! ». ④ Un autre nerf envoie l’ordre aux muscles. ⑤ La main attrape la règle.',
+    'Le cerveau a beaucoup de fonctions : il reçoit les informations des 5 sens (voir, entendre, sentir, goûter, toucher), il commande les mouvements volontaires, il permet de parler, lire et écrire, d’apprendre et de se souvenir, il fabrique nos émotions (joie, peur, colère, tristesse) et, même quand on dort, il produit les rêves.',
+    'Le cerveau est divisé en grandes zones, chacune spécialisée : le lobe frontal (devant : mouvements, langage, décisions), le lobe pariétal (en haut : sensations du corps), le lobe temporal (sur le côté : audition, mémoire), le lobe occipital (derrière : la vue), le cervelet (en bas, derrière : équilibre et coordination des mouvements) et le tronc cérébral (qui relie au corps : respiration, battements du cœur).',
+    'Toutes ces zones travaillent ensemble en permanence.',
+    'Le cerveau est formé d’environ 86 milliards de cellules nerveuses appelées les neurones. Les neurones se passent les messages de l’un à l’autre : ce sont de tout petits messages électriques.'
+  ],
+  cartes: [
+    { q: 'Qu’est-ce qui protège le cerveau ?', r: 'Le crâne (un os dur) et des enveloppes : les méninges' },
+    { q: 'Comment s’appellent les enveloppes autour du cerveau ?', r: 'Les méninges' },
+    { q: 'Par où passent les messages entre le cerveau et le corps ?', r: 'Par les nerfs' },
+    { q: 'Les 5 étapes pour attraper une règle qui tombe', r: 'L’œil voit → un nerf porte le message → le cerveau décide → un nerf porte l’ordre → les muscles agissent' },
+    { q: 'Comment s’appellent les cellules du cerveau ?', r: 'Les neurones (environ 86 milliards)' },
+    { q: 'Le lobe occipital (derrière la tête)', r: 'La vue' },
+    { q: 'Le lobe temporal (sur le côté)', r: 'L’audition et la mémoire' },
+    { q: 'Le lobe frontal (devant)', r: 'Les mouvements volontaires, le langage, les décisions' },
+    { q: 'Le cervelet', r: 'L’équilibre et la coordination des mouvements' },
+    { q: 'Le tronc cérébral', r: 'Les fonctions vitales : respiration, battements du cœur' },
+    { q: 'Que fait le cerveau pendant le sommeil ?', r: 'Il reste actif et produit les rêves' }
+  ],
+  quiz: [
+    { q: 'Quel os dur protège le cerveau ?', ecrit: true, r: 'le crâne', ok: ['crane', 'le crane'], indices: ['C’est l’os de la tête.', 'Ça commence par « cr… ».'] },
+    { q: 'Comment s’appellent les enveloppes qui entourent le cerveau ?', ecrit: true, r: 'les méninges', ok: ['meninges', 'les meninges', 'meninge'], indices: ['Ça commence par « mé… ».', 'Le mot finit par « …inges ».'] },
+    { q: 'Le cerveau est un organe…', choix: ['très fragile, donc bien protégé', 'très dur, il n’a pas besoin d’être protégé', 'qui se trouve dans le ventre'], r: 'très fragile, donc bien protégé', indices: ['Pourquoi a-t-il besoin du crâne et des méninges ?', 'Pense au casque à vélo : à quoi sert-il ?'] },
+    { q: 'Par quoi passent les messages entre le cerveau et le reste du corps ?', choix: ['par les nerfs', 'par le sang', 'par les os'], r: 'par les nerfs', indices: ['Ce sont comme des fils électriques dans le corps.', 'On dit d’une personne agacée qu’elle est « sur les… ».'] },
+    { q: 'Je vois une règle tomber et je l’attrape. Qui décide d’attraper la règle ?', choix: ['le cerveau', 'l’œil', 'la main'], r: 'le cerveau', indices: ['L’œil voit seulement, la main obéit.', 'C’est le chef d’orchestre du corps.'] },
+    { q: 'Qu’est-ce qui vient juste après « l’œil voit la règle » ?', choix: ['un nerf envoie le message au cerveau', 'la main attrape la règle', 'le cerveau envoie un ordre aux muscles'], r: 'un nerf envoie le message au cerveau', indices: ['Le cerveau doit d’abord être prévenu.', 'Le message part de l’œil vers… ?'] },
+    { q: 'Quelle zone du cerveau s’occupe de la vue ?', choix: ['le lobe occipital', 'le lobe frontal', 'le cervelet'], r: 'le lobe occipital', indices: ['Elle est tout à l’arrière de la tête (surprenant !).', 'Son nom commence par « occi… ».'] },
+    { q: 'Quelle partie du cerveau s’occupe de l’équilibre ?', ecrit: true, r: 'le cervelet', ok: ['cervelet'], indices: ['C’est un « petit cerveau » en bas, derrière.', 'Son nom ressemble à « cerveau » : cerve…'] },
+    { q: 'Quelle zone s’occupe de l’audition (entendre) et de la mémoire ?', choix: ['le lobe temporal', 'le lobe occipital', 'le tronc cérébral'], r: 'le lobe temporal', indices: ['Elle est sur le côté, près des oreilles et des tempes.', 'Tempes… tempo…'] },
+    { q: 'Quelle partie du cerveau fait respirer et battre le cœur, même sans y penser ?', choix: ['le tronc cérébral', 'le lobe frontal', 'le lobe pariétal'], r: 'le tronc cérébral', indices: ['Elle relie le cerveau au reste du corps, comme le tronc d’un arbre.', 'Ce sont les fonctions vitales.'] },
+    { q: 'Quelle zone sert à prendre des décisions et à parler ?', choix: ['le lobe frontal', 'le cervelet', 'le lobe occipital'], r: 'le lobe frontal', indices: ['Elle est devant, derrière le front.', 'Front… fron…'] },
+    { q: 'Comment s’appellent les cellules nerveuses du cerveau ?', ecrit: true, r: 'les neurones', ok: ['neurones', 'neurone', 'les neurone'], indices: ['Ça commence par « neu… ».', 'Il y en a environ 86 milliards.'] },
+    { q: 'Combien de neurones environ dans le cerveau ?', choix: ['86 milliards', '86', '86 mille'], r: '86 milliards', indices: ['C’est un nombre énorme !', 'Beaucoup plus que tous les habitants de la Terre.'] },
+    { q: 'Que fait le cerveau pendant qu’on dort ?', choix: ['il reste actif et fabrique les rêves', 'il s’éteint complètement', 'il ne fait plus rien du tout'], r: 'il reste actif et fabrique les rêves', indices: ['D’où viennent les histoires qu’on voit la nuit ?', 'Le cœur continue de battre la nuit : qui le commande ?'] },
+    { q: 'Lequel n’est PAS un rôle du cerveau ?', choix: ['digérer les aliments', 'fabriquer les émotions', 'apprendre et se souvenir'], r: 'digérer les aliments', indices: ['Quel organe s’occupe de la digestion ?', 'Ce sont l’estomac et les intestins qui font ça.'] }
+  ]
+},
+{
+  id: 'S2', v: 1, matiere: 'sciences',
+  titre: 'S2 – Percevoir le monde : les sens et le cerveau',
+  fiche: [
+    'Nos 5 sens (la vue, l’ouïe, l’odorat, le goût, le toucher) envoient des informations au cerveau. C’est le cerveau qui construit ce que nous percevons du monde.',
+    'Parfois, le cerveau se trompe : ce que l’on perçoit est différent de la réalité. C’est ce qu’on appelle une illusion.',
+    'L’illusion de Müller-Lyer : deux traits avec des pointes de flèches à leurs bouts. L’un semble plus long que l’autre, mais quand on mesure avec une règle, ils ont exactement la même longueur.',
+    'L’illusion de taille : deux ronds pareils au milieu de cercles. Entouré de grands cercles, le rond paraît petit ; entouré de petits cercles, il paraît grand. Pourtant ils ont la même taille.',
+    'Le point aveugle : en fermant un œil et en fixant une croix, un point posé à côté disparaît quand on approche la feuille. Il existe un petit endroit au fond de l’œil qui ne voit rien.',
+    'Le toucher : avec deux pointes très proches, on sent bien 2 pointes sur le bout du doigt (très sensible), mais souvent une seule sur l’avant-bras (moins sensible).',
+    'À retenir : pour savoir la vérité, il faut parfois vérifier, par exemple en mesurant.'
+  ],
+  cartes: [
+    { q: 'Les 5 sens', r: 'La vue, l’ouïe, l’odorat, le goût, le toucher' },
+    { q: 'Qui construit notre perception du monde ?', r: 'Le cerveau, à partir des informations des sens' },
+    { q: 'Qu’est-ce qu’une illusion ?', r: 'Quand ce que l’on perçoit est différent de la réalité' },
+    { q: 'L’illusion de Müller-Lyer', r: 'Deux traits avec des flèches : l’un semble plus long, mais ils ont la même longueur' },
+    { q: 'L’illusion de taille', r: 'Deux ronds identiques semblent de tailles différentes à cause des cercles autour' },
+    { q: 'Le point aveugle', r: 'Un petit endroit au fond de l’œil qui ne voit rien : le point disparaît' },
+    { q: 'Où sent-on le mieux 2 pointes proches ?', r: 'Sur le bout du doigt (très sensible)' },
+    { q: 'Comment savoir si c’est une illusion ?', r: 'On vérifie, par exemple en mesurant avec une règle' }
+  ],
+  quiz: [
+    { q: 'Qui construit ce que nous percevons du monde ?', choix: ['le cerveau', 'les yeux tout seuls', 'les oreilles'], r: 'le cerveau', indices: ['Les sens envoient des informations… à qui ?', 'C’est le chef d’orchestre du corps.'] },
+    { q: 'Qu’envoient les organes des sens au cerveau ?', choix: ['des informations', 'du sang', 'de la nourriture'], r: 'des informations', indices: ['L’œil voit, l’oreille entend… et ensuite ?', 'Ce sont des messages.'] },
+    { q: 'Comment appelle-t-on une perception différente de la réalité ?', ecrit: true, r: 'une illusion', ok: ['illusion', 'illusions', 'une illusion d optique', 'illusion d optique'], indices: ['Les magiciens en font beaucoup.', 'Ça commence par « ill… ».'] },
+    { q: 'Dans l’illusion de Müller-Lyer, quand on mesure les deux traits, on trouve…', choix: ['la même longueur', 'celui du haut plus long', 'celui du bas plus long'], r: 'la même longueur', indices: ['Souviens-toi de ce que tu as mesuré avec ta règle.', 'Si c’est une illusion, nos yeux se trompent.'] },
+    { q: 'Pourquoi un des traits de Müller-Lyer paraît plus long ?', choix: ['à cause des pointes de flèches aux bouts', 'parce qu’il est vraiment plus long', 'parce qu’il est plus foncé'], r: 'à cause des pointes de flèches aux bouts', indices: ['Le trait est pareil, qu’est-ce qui change ?', 'Regarde le bout des traits.'] },
+    { q: 'Dans l’illusion de taille, les deux ronds du milieu…', choix: ['ont la même taille', 'ont des tailles différentes'], r: 'ont la même taille', indices: ['On a mesuré le même diamètre des deux côtés.', 'C’est une illusion !'] },
+    { q: 'Entouré de grands cercles, le rond du milieu paraît…', choix: ['plus petit', 'plus grand'], r: 'plus petit', indices: ['À côté d’un géant, on paraît…', 'Compare avec ce qu’il y a autour.'] },
+    { q: 'Avec le point aveugle, que se passe-t-il quand on approche la feuille ?', choix: ['le point disparaît', 'le point devient rouge', 'la croix grossit'], r: 'le point disparaît', indices: ['L’œil a un endroit qui ne voit rien.', 'On ne le voit plus du tout !'] },
+    { q: 'Où sent-on le mieux deux pointes très proches ?', choix: ['sur le bout du doigt', 'sur l’avant-bras', 'partout pareil'], r: 'sur le bout du doigt', indices: ['Avec quoi touche-t-on les objets pour les reconnaître ?', 'C’est la partie la plus sensible.'] },
+    { q: 'Pour être sûr de ne pas être trompé par une illusion, il faut…', choix: ['vérifier, par exemple en mesurant', 'regarder plus vite', 'fermer les yeux'], r: 'vérifier, par exemple en mesurant', indices: ['Comment as-tu su que les traits étaient pareils ?', 'Avec quel outil ?'] },
+    { q: 'Lequel n’est PAS un des 5 sens ?', choix: ['la mémoire', 'l’odorat', 'le toucher'], r: 'la mémoire', indices: ['Les 5 sens : vue, ouïe, odorat, goût, toucher.', 'Lequel ne passe pas par un organe comme l’œil ou le nez ?'] },
+    { q: 'Quel sens utilise le nez ?', ecrit: true, r: 'l’odorat', ok: ['odorat', 'l odorat'], indices: ['On sent les odeurs.', 'Ça commence par « odo… ».'] }
+  ]
+},
+{
+  id: 'S3', v: 1, matiere: 'sciences',
+  titre: 'S3 – La mémoire à court terme et à long terme',
+  fiche: [
+    'Les informations arrivent dans le cerveau par nos 5 sens. Le cerveau peut les garder un petit moment, ou très longtemps.',
+    'La mémoire à court terme garde une information quelques secondes, le temps de s’en servir. Elle est petite : environ 5 à 7 informations à la fois. Exemples : retenir un numéro de téléphone quelques secondes, se souvenir d’une consigne le temps de la faire, faire un calcul mental, se rappeler ce qu’on vient de lire.',
+    'Si on n’y fait pas attention, l’information de la mémoire à court terme disparaît vite : elle est oubliée.',
+    'La mémoire à long terme garde les informations très longtemps, et elle est immense : on peut y ranger une quantité énorme de choses. Exemples : sa date d’anniversaire, les tables de multiplication, un souvenir d’il y a longtemps, savoir faire du vélo.',
+    'Ces informations restent en mémoire même si on n’y pense pas souvent. On peut les retrouver quand on en a besoin : c’est le rappel. Plus une information est bien apprise, plus elle revient facilement.',
+    'Le chemin d’une information : je la reçois (j’écoute, je lis, j’observe) → je la garde dans ma mémoire à court terme → je la répète, je m’entraîne, je fais des liens → elle s’enregistre dans ma mémoire à long terme → je peux la retrouver quand j’en ai besoin.',
+    'Pour mieux mémoriser : être attentif, comprendre ce qu’on apprend, répéter régulièrement, faire des liens avec ce qu’on connaît déjà, imaginer, dessiner ou raconter.'
+  ],
+  cartes: [
+    { q: 'Combien de temps dure la mémoire à court terme ?', r: 'Quelques secondes' },
+    { q: 'Combien d’informations à la fois dans la mémoire à court terme ?', r: 'Environ 5 à 7' },
+    { q: 'Que devient une information à court terme si on n’y fait pas attention ?', r: 'Elle disparaît vite : on l’oublie' },
+    { q: 'La mémoire à long terme', r: 'Garde les informations très longtemps ; sa capacité est immense' },
+    { q: 'Un exemple de mémoire à court terme', r: 'Retenir un numéro de téléphone quelques secondes, faire un calcul mental…' },
+    { q: 'Un exemple de mémoire à long terme', r: 'Sa date d’anniversaire, les tables de multiplication, faire du vélo…' },
+    { q: 'Comment passer de la mémoire à court terme à la mémoire à long terme ?', r: 'En répétant, en s’entraînant, en faisant des liens' },
+    { q: 'Le rappel', r: 'Retrouver une information quand on en a besoin' },
+    { q: '5 astuces pour mieux mémoriser', r: 'Être attentif, comprendre, répéter régulièrement, faire des liens, imaginer/dessiner/raconter' }
+  ],
+  quiz: [
+    { q: 'Par quoi les informations arrivent-elles dans le cerveau ?', choix: ['par nos 5 sens', 'par l’estomac', 'par les cheveux'], r: 'par nos 5 sens', indices: ['On voit, on entend, on touche…', 'Vue, ouïe, odorat, goût, toucher.'] },
+    { q: 'La mémoire à court terme garde une information…', choix: ['quelques secondes', 'toute la vie', 'une semaine'], r: 'quelques secondes', indices: ['« Court » veut dire…', 'Juste le temps de s’en servir.'] },
+    { q: 'Combien d’informations à la fois peut garder la mémoire à court terme ?', choix: ['environ 5 à 7', 'environ 100', 'une seule'], r: 'environ 5 à 7', indices: ['Sa capacité est limitée.', 'C’est à peu près le nombre de jours dans une semaine.'] },
+    { q: 'Retenir un numéro de téléphone le temps de le composer, c’est la mémoire…', choix: ['à court terme', 'à long terme'], r: 'à court terme', indices: ['On le garde juste quelques secondes.', 'Après, on l’oublie souvent.'] },
+    { q: 'Savoir faire du vélo, c’est la mémoire…', choix: ['à long terme', 'à court terme'], r: 'à long terme', indices: ['On ne l’oublie pas, même après des années.', 'C’est rangé pour très longtemps.'] },
+    { q: 'Connaître sa date d’anniversaire, c’est la mémoire…', choix: ['à long terme', 'à court terme'], r: 'à long terme', indices: ['Tu la connais depuis longtemps.', 'Tu ne l’oublies jamais.'] },
+    { q: 'Faire un calcul mental, c’est surtout la mémoire…', choix: ['à court terme', 'à long terme'], r: 'à court terme', indices: ['On garde les nombres juste pendant le calcul.', 'Quelques secondes suffisent.'] },
+    { q: 'Que se passe-t-il si on ne fait pas attention à une information ?', choix: ['elle disparaît vite', 'elle reste toute la vie', 'elle devient plus forte'], r: 'elle disparaît vite', indices: ['Elle n’a pas eu le temps d’être rangée.', 'On l’oublie !'] },
+    { q: 'Comment est la capacité de la mémoire à long terme ?', choix: ['immense', 'très petite', 'seulement 7 informations'], r: 'immense', indices: ['On y range des choses pendant toute la vie.', 'Comme une bibliothèque géante.'] },
+    { q: 'Que faut-il faire pour qu’une information passe dans la mémoire à long terme ?', choix: ['la répéter et s’entraîner', 'l’entendre une seule fois', 'ne pas y penser'], r: 'la répéter et s’entraîner', indices: ['C’est ce que tu fais avec les cartes mémoire !', 'Plusieurs fois, régulièrement.'] },
+    { q: 'Comment s’appelle le fait de retrouver une information quand on en a besoin ?', ecrit: true, r: 'le rappel', ok: ['rappel', 'un rappel'], indices: ['Comme quand on « rappelle » quelqu’un.', 'Ça commence par « rap… ».'] },
+    { q: 'Laquelle n’est PAS une bonne astuce pour mémoriser ?', choix: ['apprendre en regardant la télé', 'faire des liens avec ce qu’on connaît', 'dessiner ou raconter'], r: 'apprendre en regardant la télé', indices: ['La première astuce, c’est d’être attentif.', 'Laquelle empêche de se concentrer ?'] },
+    { q: 'Une information bien mémorisée revient…', choix: ['plus facilement', 'plus difficilement'], r: 'plus facilement', indices: ['Plus on s’entraîne, plus c’est facile.', 'Pense aux tables de multiplication que tu connais bien.'] }
+  ]
+},
+{
+  id: 'S4', v: 1, matiere: 'sciences',
+  titre: 'S4 – Les aliments et l’alimentation équilibrée',
+  fiche: [
+    'Les aliments sont regroupés en 7 groupes : ① viandes, poissons, œufs ② lait et produits laitiers ③ féculents (pain, pâtes, riz, pommes de terre, céréales, légumes secs) ④ fruits et légumes ⑤ matières grasses (beurre, huile) ⑥ produits sucrés ⑦ boissons (l’eau).',
+    'Chaque jour, et si possible à chaque repas, il faut manger un aliment de chacun des groupes. Nos besoins dépendent de l’âge, du sexe et de l’activité physique.',
+    'Les aliments bâtisseurs servent à fabriquer notre corps et à grandir : viandes, poissons, œufs, produits laitiers. Ils apportent des protéines et du calcium.',
+    'Les aliments énergétiques apportent l’énergie pour bouger (le « carburant ») : féculents, pain, céréales, matières grasses. Ils apportent des glucides (sucres) et des lipides (graisses).',
+    'Les aliments protecteurs aident le corps à bien fonctionner : fruits et légumes. Ils apportent des vitamines et des fibres.',
+    'L’eau est la seule boisson indispensable. Elle permet de transporter les substances dans le corps.',
+    'Une alimentation équilibrée, c’est manger ce dont le corps a besoin, en qualité (pas n’importe quoi, n’importe quand) et en quantité (ni trop, ni trop peu). Les aliments gras et sucrés sont à limiter. Le petit-déjeuner et le goûter sont importants : ils évitent le grignotage.',
+    'Pendant la digestion, les aliments sont transformés en nutriments. La digestion commence dans la bouche, avec la mastication (mâcher). Dans l’estomac, les aliments sont mélangés au suc gastrique.'
+  ],
+  cartes: [
+    { q: 'Combien de groupes d’aliments ?', r: '7 groupes' },
+    { q: 'Les 7 groupes d’aliments', r: 'Viandes-poissons-œufs, produits laitiers, féculents, fruits et légumes, matières grasses, produits sucrés, boissons' },
+    { q: 'Les aliments bâtisseurs', r: 'Fabriquent le corps et font grandir : viandes, poissons, œufs, produits laitiers (protéines, calcium)' },
+    { q: 'Les aliments énergétiques', r: 'Donnent l’énergie pour bouger : féculents, pain, céréales, matières grasses (glucides, lipides)' },
+    { q: 'Les aliments protecteurs', r: 'Aident le corps à bien fonctionner : fruits et légumes (vitamines, fibres)' },
+    { q: 'La seule boisson indispensable', r: 'L’eau' },
+    { q: 'Une alimentation équilibrée', r: 'Manger de tout, en bonne qualité et en bonne quantité' },
+    { q: 'En quoi les aliments sont-ils transformés pendant la digestion ?', r: 'En nutriments' },
+    { q: 'Par quoi commence la digestion ?', r: 'Par la mastication (mâcher), dans la bouche' },
+    { q: 'Dans quels aliments trouve-t-on des sucres lents ?', r: 'Les féculents : pâtes, pain, riz, pommes de terre…' }
+  ],
+  quiz: [
+    { q: 'En combien de groupes sont rangés les aliments ?', r: '7', indices: ['C’est le nombre de jours dans une semaine.', 'Un de plus que 6.'] },
+    { q: 'Le pain, les pâtes et le riz sont des…', choix: ['féculents', 'produits laitiers', 'fruits et légumes'], r: 'féculents', indices: ['Ils donnent de l’énergie pour longtemps.', 'Ça commence par « fé… ».'] },
+    { q: 'Le yaourt et le fromage appartiennent au groupe…', choix: ['du lait et des produits laitiers', 'des matières grasses', 'des produits sucrés'], r: 'du lait et des produits laitiers', indices: ['De quoi sont-ils fabriqués ?', 'Ils viennent de la vache, de la chèvre…'] },
+    { q: 'Les aliments qui servent à fabriquer notre corps et à grandir s’appellent les aliments…', choix: ['bâtisseurs', 'énergétiques', 'protecteurs'], r: 'bâtisseurs', indices: ['Comme des maçons qui construisent une maison.', 'Ça commence par « bâ… ».'] },
+    { q: 'Les aliments qui donnent l’énergie pour bouger s’appellent les aliments…', choix: ['énergétiques', 'bâtisseurs', 'protecteurs'], r: 'énergétiques', indices: ['Le mot « énergie » est caché dedans.', 'C’est le carburant du corps.'] },
+    { q: 'Les fruits et les légumes sont des aliments…', choix: ['protecteurs', 'bâtisseurs', 'énergétiques'], r: 'protecteurs', indices: ['Ils protègent le corps et l’aident à bien fonctionner.', 'Ils apportent des vitamines.'] },
+    { q: 'Qu’apportent surtout les fruits et les légumes ?', choix: ['des vitamines et des fibres', 'des lipides', 'du sucre seulement'], r: 'des vitamines et des fibres', indices: ['« Mange ton orange, il y a de la vitamine C ! »', 'Vita… et fib…'] },
+    { q: 'La viande, le poisson et les œufs apportent surtout…', choix: ['des protéines', 'des vitamines', 'des fibres'], r: 'des protéines', indices: ['Elles construisent les muscles.', 'Ça commence par « pro… ».'] },
+    { q: 'Quelle est la seule boisson indispensable au corps ?', ecrit: true, r: 'l’eau', ok: ['eau', 'l eau', 'de l eau'], indices: ['Elle sort du robinet.', 'Elle n’a ni sucre ni couleur.'] },
+    { q: 'Une alimentation équilibrée, c’est manger…', choix: ['de tout, en bonne qualité et en bonne quantité', 'beaucoup de gâteaux', 'seulement des légumes'], r: 'de tout, en bonne qualité et en bonne quantité', indices: ['Il faut un aliment de chaque groupe.', 'Ni trop, ni trop peu.'] },
+    { q: 'Les aliments gras et sucrés, comme les pâtisseries, il faut…', choix: ['les limiter', 'en manger à chaque repas', 'ne manger que ça'], r: 'les limiter', indices: ['Ce sont de petits plaisirs de temps en temps.', 'Trop de gras et de sucre, ce n’est pas bon pour la santé.'] },
+    { q: 'Nos besoins en aliments dépendent de l’âge, du sexe et…', choix: ['de l’activité physique', 'de la couleur des cheveux', 'du jour de la semaine'], r: 'de l’activité physique', indices: ['Un sportif a besoin de plus d’énergie.', 'Est-ce qu’on bouge beaucoup ou peu ?'] },
+    { q: 'En quoi sont transformés les aliments pendant la digestion ?', ecrit: true, r: 'en nutriments', ok: ['nutriments', 'des nutriments', 'nutriment', 'en nutriment'], indices: ['Le mot ressemble à « nutrition ».', 'Ça commence par « nutri… ».'] },
+    { q: 'Par quelle étape commence la digestion ?', choix: ['la mastication (mâcher)', 'l’estomac', 'les intestins'], r: 'la mastication (mâcher)', indices: ['Que fait-on en premier avec la nourriture ?', 'Ça se passe dans la bouche, avec les dents.'] },
+    { q: 'Dans lequel de ces aliments trouve-t-on des sucres lents ?', choix: ['les pâtes', 'les bonbons', 'le jus d’orange'], r: 'les pâtes', indices: ['Les sucres lents sont dans les féculents.', 'Ils donnent de l’énergie longtemps, sans goût sucré.'] },
+    { q: 'Pourquoi ne faut-il pas sauter le petit-déjeuner ni le goûter ?', choix: ['pour éviter de grignoter entre les repas', 'parce que c’est la loi', 'pour manger plus de bonbons'], r: 'pour éviter de grignoter entre les repas', indices: ['Si on a trop faim, que fait-on ?', 'Le grignotage, c’est manger n’importe quand.'] }
+  ]
 }
 ];
