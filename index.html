@@ -180,8 +180,8 @@ h1{font-size:34px;margin:0 0 12px}h2{font-size:26px;margin:0 0 12px}
 .gbub.pop{animation:gbpop .35s}@keyframes gbpop{0%{transform:translateX(-50%) scale(.6)}70%{transform:translateX(-50%) scale(1.08)}100%{transform:translateX(-50%) scale(1)}}
 .rchoice{font-size:58px;background:#fff;border-radius:20px;padding:8px 18px;border:none;box-shadow:0 3px 0 rgba(90,60,140,.12);touch-action:manipulation;transition:transform .15s}
 .rchoice.good{background:#d3f9d8;box-shadow:inset 0 0 0 4px #51cf66;transform:scale(1.1)}.rchoice.bad{background:#ffe3e3;box-shadow:inset 0 0 0 4px #ff6b6b}
-.scene.panier{touch-action:none}.scene.panier .gpet{transition:left .08s linear}
-.gitem{position:absolute;font-size:46px;line-height:1;pointer-events:none;z-index:2}
+.scene.panier{touch-action:none}.scene.panier .gpet{transition:none;will-change:transform}
+.gitem{position:absolute;left:0;top:0;font-size:46px;line-height:1;pointer-events:none;z-index:2;will-change:transform}
 .mascot.hider{position:absolute;width:15%;z-index:2;transition:opacity .6s;pointer-events:none;filter:saturate(.5) blur(.4px)}.mascot.hider.found{filter:none}.mascot.hider img,.mascot.hider svg{max-width:100%!important}
 .mascot.hider.found{animation:none}.scene.cachec{touch-action:manipulation;cursor:pointer}
 .gscore{position:absolute;top:12px;right:12px;background:rgba(255,255,255,.92);border-radius:16px;padding:6px 14px;font-weight:900;font-size:22px;z-index:3}
@@ -266,8 +266,8 @@ label.lbl{display:block;font-weight:800;margin:12px 0 6px}
 <body>
 <div id="app"></div>
 <div id="toast"></div>
-<script src="lecons/lecons.js?v=2026-12-14p"></script>
-<script src="exercices.js?v=2026-12-14p"></script>
+<script src="lecons/lecons.js?v=2026-12-14q"></script>
+<script src="exercices.js?v=2026-12-14q"></script>
 <script>
 'use strict';
 /* =============== Utilitaires =============== */
@@ -302,7 +302,7 @@ function dec(n){const s=String(n),p=[];for(let i=0;i<s.length;i++){const d=+s[i]
 /* =============== Sauvegarde (uniquement sur la tablette) =============== */
 const KEY='etoilia-v1';
 /* Mise à jour automatique : si une nouvelle version est en ligne, on recharge (sauf en plein exercice) */
-const APP_V='2026-12-14p';
+const APP_V='2026-12-14q';
 function checkUpdate(){if(location.protocol==='file:')return;fetch('index.html?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const APP_V='([^']+)'/.exec(t);
   if(m&&m[1]!==APP_V&&!['quiz','flash'].includes(VIEW.name)&&sessionStorage.getItem('etoilia-upd')!==m[1]){sessionStorage.setItem('etoilia-upd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setTimeout(checkUpdate,4000);
@@ -1230,7 +1230,7 @@ function spawnStar(){const sc=document.getElementById('scene');if(!sc||!GAME)ret
 function gameLoop(ts){if(!GAME)return;const sc=document.getElementById('scene');if(!sc)return stopGame();const H=sc.clientHeight;
   const dt=Math.min(0.25,(ts-(GAME.lt||ts))/1000);GAME.lt=ts;
   sc.querySelectorAll('.gstar').forEach(s=>{const y=+s.dataset.y+(+s.dataset.v)*60*dt;s.dataset.y=y;s.style.top=y+'px';if(y>H)s.remove()});GAME.raf=requestAnimationFrame(gameLoop)}
-function stopGame(){if(!GAME)return;clearInterval(GAME.iv);clearInterval(GAME.sp);cancelAnimationFrame(GAME.raf);GAME=null}
+function stopGame(){if(!GAME)return;if(GAME.onrs)removeEventListener('resize',GAME.onrs);clearInterval(GAME.iv);clearInterval(GAME.sp);cancelAnimationFrame(GAME.raf);GAME=null}
 function endGame(){const g=GAME;stopGame();if(!g)return;const x=S.sanctuary[g.i],k=g.kind||'game',bk=k==='game'?'best':'best_'+k;lovingAct(g.i,k,Math.min(6,2+Math.floor(g.score/(k==='repas'?4:k==='cache'?3:8))));doneAct(g.i,k);
   if(g.score>(S.play[bk]||0)){S.play[bk]=g.score;save()}
   const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="card center"><h1>Bravo ! 🌟</h1><div class="mascot happy" style="max-width:220px;margin:0 auto">${mascotSVG(LAST,S.palette,'joie',x.c)}</div>
@@ -1265,18 +1265,27 @@ function repasPick(bt){const g=GAME;if(!g||g.lock)return;const ok=bt.dataset.e==
 function rPanier(){const i=+VIEW.arg,x=S.sanctuary[i];if(!x||S.play.sec<=0)return go('sanct');if(needImg(x,rPanier))return;const C=CREATURES[x.c]||CREATURES[0],bg='habitat-'+C.id;stopGame();
   $app.innerHTML=gameShell(i,bg,x)+`</div><p class="center" style="font-size:19px">Fais glisser ${esc(x.name)} pour attraper ses friandises ! 💖 = 3 points · Évite ce qu’il n’aime pas 😕</p>`;
   const sc=document.getElementById('scene');sc.classList.add('panier');
-  const own=FOODS[C.id]||FOODS.alicorne;GAME={kind:'panier',i,score:0,left:30,px:50,cid:C.id,items:own.map(([e,n,r])=>({e,r})).concat(SHOP.filter(s=>s.cat==='treat').map(s=>({e:s.ic,r:'like'})))};
-  const mv=ev=>{if(!GAME||GAME.kind!=='panier')return;const r=sc.getBoundingClientRect();GAME.px=Math.max(12,Math.min(88,(ev.clientX-r.left)/r.width*100));document.getElementById('gpet').style.left=GAME.px+'%'};
+  const own=FOODS[C.id]||FOODS.alicorne;GAME={kind:'panier',i,score:0,left:30,px:50,tx:50,cid:C.id,list:[],items:own.map(([e,n,r])=>({e,r})).concat(SHOP.filter(s=>s.cat==='treat').map(s=>({e:s.ic,r:'like'})))};
+  panierDims();GAME.onrs=()=>panierDims();addEventListener('resize',GAME.onrs);
+  const mv=ev=>{if(!GAME||GAME.kind!=='panier')return;const r=sc.getBoundingClientRect();GAME.tx=Math.max(10,Math.min(90,(ev.clientX-r.left)/r.width*100))};
   sc.onpointerdown=ev=>{ev.preventDefault();mv(ev)};sc.onpointermove=ev=>{if(ev.pointerType!=='mouse'||ev.buttons)mv(ev)};
   gameTimer();GAME.sp=setInterval(panierDrop,900);GAME.raf=requestAnimationFrame(panierLoop)}
-function panierDrop(){const sc=document.getElementById('scene'),g=GAME;if(!sc||!g)return;const bof=g.items.filter(t=>t.r==='bof'),rest=g.items.filter(t=>t.r!=='bof');
+/* Mesures prises une seule fois (et si l'écran tourne) : rien n'est re-mesuré pendant le jeu, pour que tout reste fluide */
+function panierDims(){const g=GAME,sc=document.getElementById('scene'),p=document.getElementById('gpet');if(!g||!sc||!p)return;p.style.transform='none';p.style.left='0';
+  g.W=sc.clientWidth;g.H=sc.clientHeight;g.pw=p.offsetWidth;g.ph=p.offsetHeight;g.pt=p.offsetTop;panierPlace()}
+function panierPlace(){const g=GAME,p=document.getElementById('gpet');if(p)p.style.transform=`translate3d(${(g.px/100*g.W-g.pw/2).toFixed(1)}px,0,0)`}
+function panierDrop(){const sc=document.getElementById('scene'),g=GAME;if(!sc||!g||g.kind!=='panier')return;const bof=g.items.filter(t=>t.r==='bof'),rest=g.items.filter(t=>t.r!=='bof');
   const t=Math.random()<0.22&&bof.length?pick(bof):Math.random()<0.25?g.items.find(t=>t.r==='fav'):pick(rest);
-  const s=document.createElement('span');s.className='gitem';s.textContent=t.e;s.dataset.r=t.r;s.dataset.y=-60;s.dataset.v=(1+Math.random()*0.8+Math.min(0.8,g.score/60)).toFixed(2);s.style.left=rand(6,86)+'%';s.style.top='-60px';sc.appendChild(s)}
-function panierLoop(ts){const g=GAME;if(!g||g.kind!=='panier')return;const sc=document.getElementById('scene'),p=document.getElementById('gpet');if(!sc||!p)return stopGame();
-  const dt=Math.min(0.25,(ts-(g.lt||ts))/1000);g.lt=ts;const H=sc.clientHeight,r=sc.getBoundingClientRect(),q=p.getBoundingClientRect(),top=q.top-r.top+q.height*0.15,bot=q.top-r.top+q.height*0.6,L=q.left-r.left+q.width*0.15,R=q.right-r.left-q.width*0.15;
-  sc.querySelectorAll('.gitem').forEach(s=>{const y=+s.dataset.y+(+s.dataset.v)*60*dt;s.dataset.y=y;s.style.top=y+'px';const cx=s.offsetLeft+s.offsetWidth/2,cy=y+s.offsetHeight/2;
-    if(cy>top&&cy<bot&&cx>L&&cx<R){const rr=s.dataset.r;s.remove();if(rr==='bof'){g.score=Math.max(0,g.score-1);fx('😕',cx,cy);react(p,'nope')}else{g.score+=rr==='fav'?3:1;fx(rr==='fav'?'💖':'✨',cx,cy)}updGame();return}
-    if(y>H)s.remove()});g.raf=requestAnimationFrame(panierLoop)}
+  const el=document.createElement('span');el.className='gitem';el.textContent=t.e;sc.appendChild(el);
+  const it={el,r:t.r,x:rand(4,88)/100*g.W,y:-60,v:1+Math.random()*0.8+Math.min(0.8,g.score/60)};el.style.transform=`translate3d(${it.x}px,-60px,0)`;g.list.push(it)}
+function panierLoop(ts){const g=GAME;if(!g||g.kind!=='panier')return;const p=document.getElementById('gpet');if(!p)return stopGame();
+  const dt=Math.min(0.1,(ts-(g.lt||ts))/1000);g.lt=ts;if(!(g.ph>20))panierDims();
+  g.px+=(g.tx-g.px)*Math.min(1,dt*16);panierPlace();
+  const pl=g.px/100*g.W-g.pw/2,L=pl+g.pw*0.15,R=pl+g.pw*0.85,top=g.pt+g.ph*0.15,bot=g.pt+g.ph*0.6;
+  g.list=g.list.filter(it=>{it.y+=it.v*60*dt;const cx=it.x+25,cy=it.y+25;
+    if(cy>top&&cy<bot&&cx>L&&cx<R){it.el.remove();if(it.r==='bof'){g.score=Math.max(0,g.score-1);fx('😕',cx,cy);react(p,'nope')}else{g.score+=it.r==='fav'?3:1;fx(it.r==='fav'?'💖':'✨',cx,cy)}updGame();return false}
+    if(it.y>g.H){it.el.remove();return false}it.el.style.transform=`translate3d(${it.x.toFixed(1)}px,${it.y.toFixed(1)}px,0)`;return true});
+  g.raf=requestAnimationFrame(panierLoop)}
 
 /* ---- Mini-jeu : cache-cache (l'animal devient presque invisible quelque part dans son habitat) ---- */
 const CACHE_N=5;
