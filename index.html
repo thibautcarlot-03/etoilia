@@ -111,6 +111,12 @@ h1{font-size:34px;margin:0 0 12px}h2{font-size:26px;margin:0 0 12px}
 .qcard{position:relative;padding-right:120px;min-height:150px}
 .qtitle{font-size:18px;font-weight:800;color:var(--soft);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
 .qtext{font-size:32px;font-weight:800;line-height:1.35}
+.topic.locked{opacity:.55;filter:grayscale(.6)}
+.unl{display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;padding:10px 14px;margin:8px 0;box-shadow:0 2px 0 rgba(90,60,140,.1);cursor:pointer}
+.unl input{width:26px;height:26px;accent-color:#ff6fae;flex:none}.unl .ic{font-size:28px}.unl b{display:block}.unl .small{display:block}.unl .st{margin-left:auto;font-weight:800;white-space:nowrap}.unl.on{background:#ebfbee}
+.ltxt{font-size:21px;font-weight:600;line-height:1.5;text-align:left;background:#fffbea;border-radius:14px;padding:12px 16px}
+.mpose{display:inline-block;font-family:ui-monospace,Menlo,Consolas,monospace;text-align:right;font-size:42px;line-height:1.25;padding:6px 18px;background:#fff;border-radius:14px}.mpose .mline{border-top:4px solid #6b4fa0;margin-top:4px;height:6px}
+.dtab{margin:12px auto;border-collapse:collapse;font-size:20px}.dtab th,.dtab td{border:2px solid #b9a6e0;padding:6px 10px;text-align:center;background:#fff}
 .qtext mark{background:#ffe3f1;color:var(--ink);border-radius:8px;padding:0 6px;box-shadow:inset 0 -4px 0 #ff9fd0}
 .qmini{position:absolute;right:10px;bottom:6px;width:110px}
 .qmini svg,.qmini img{width:110px;height:auto}
@@ -266,8 +272,9 @@ label.lbl{display:block;font-weight:800;margin:12px 0 6px}
 <body>
 <div id="app"></div>
 <div id="toast"></div>
-<script src="lecons/lecons.js?v=2026-12-14q"></script>
-<script src="exercices.js?v=2026-12-14q"></script>
+<script src="lecons/lecons.js?v=2026-12-14r"></script>
+<script src="exercices.js?v=2026-12-14r"></script>
+<script src="programme.js?v=2026-12-14r"></script>
 <script>
 'use strict';
 /* =============== Utilitaires =============== */
@@ -302,11 +309,11 @@ function dec(n){const s=String(n),p=[];for(let i=0;i<s.length;i++){const d=+s[i]
 /* =============== Sauvegarde (uniquement sur la tablette) =============== */
 const KEY='etoilia-v1';
 /* Mise à jour automatique : si une nouvelle version est en ligne, on recharge (sauf en plein exercice) */
-const APP_V='2026-12-14q';
+const APP_V='2026-12-14r';
 function checkUpdate(){if(location.protocol==='file:')return;fetch('index.html?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const APP_V='([^']+)'/.exec(t);
   if(m&&m[1]!==APP_V&&!['quiz','flash'].includes(VIEW.name)&&sessionStorage.getItem('etoilia-upd')!==m[1]){sessionStorage.setItem('etoilia-upd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setTimeout(checkUpdate,4000);
-const DEFAULT={setup:false,name:'',palette:0,stars:0,sessions:0,streak:{last:null,count:0},badges:[],history:[],stats:{},help:[],cards:{},custom:[],pin:null,voice:null,lessons:[],hiddenLessons:[],autoRead:true,rate:0.9,cardsReviewed:0,tried:[],cycle:0,cycleBase:0,sanctuary:[],seen:{},rec:{},miss:{},play:{sec:0,day:null,today:0,peps:30,love:{},inv:{},own:[],tastes:{},wish:null,trs:0,best:0},playCfg:{per:5,max:15,stock:30}};
+const DEFAULT={unlockT:[],setup:false,name:'',palette:0,stars:0,sessions:0,streak:{last:null,count:0},badges:[],history:[],stats:{},help:[],cards:{},custom:[],pin:null,voice:null,lessons:[],hiddenLessons:[],autoRead:true,rate:0.9,cardsReviewed:0,tried:[],cycle:0,cycleBase:0,sanctuary:[],seen:{},rec:{},miss:{},play:{sec:0,day:null,today:0,peps:30,love:{},inv:{},own:[],tastes:{},wish:null,trs:0,best:0},playCfg:{per:5,max:15,stock:30}};
 const clone=o=>JSON.parse(JSON.stringify(o));
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));return Object.assign(clone(DEFAULT),s||{})}catch(e){return clone(DEFAULT)}}
 let S=load();
@@ -705,13 +712,16 @@ const SUBJECTS={
   {id:'matiere',label:'L’eau et la matière',ic:'💧',bank:SCI.matiere||[],build:buildSci,ecrit:0.5,canWrite:sciWritable},{id:'ciel',label:'Le ciel et la Terre',ic:'🪐',bank:SCI.ciel||[],build:buildSci,ecrit:0.5,canWrite:sciWritable},
   {id:'objets',label:'Objets et électricité',ic:'💡',bank:SCI.objets||[],build:buildSci,ecrit:0.5,canWrite:sciWritable},{id:'monde',label:'Tout mélangé',ic:'🌍',bank:ALL_SCI,build:buildSci,ecrit:0.5,canWrite:sciWritable}]},
 };
+/* Thèmes du programme de CE2 ajoutés en 12/2026 (fichier programme.js) : verrouillés tant qu'un parent ne les a pas débloqués */
+for(const k in (window.CE2||{}))if(SUBJECTS[k])SUBJECTS[k].topics.push(...window.CE2[k]);
+const isLocked=(k,t)=>!!t.lock&&!(S.unlockT||[]).includes(k+'.'+t.id);
 const N_Q=8;
 /* Anti-répétition : on propose d'abord les questions pas encore vues ; quand tout a été vu, on recommence un tour */
 const qKey=x=>(typeof x==='string'?x:Array.isArray(x)?x.slice(0,2).join('|'):(x.q||'')+'|'+(x.r||x.a||'')).slice(0,70);
 function pickFresh(key,bank,N){const seen=new Set(S.seen[key]||[]);let fresh=shuffle(bank.filter(x=>!seen.has(qKey(x))));
   if(fresh.length<N){const rest=shuffle(bank.filter(x=>seen.has(qKey(x))));S.seen[key]=fresh.map(qKey);fresh=fresh.concat(rest)}
   const out=fresh.slice(0,N);S.seen[key]=(S.seen[key]||[]).concat(out.map(qKey));return out}
-function makeQuestions(tp,key){const N=tp.n||N_Q;let out;if(tp.bank)out=(key?pickFresh(key,tp.bank,N):shuffle(tp.bank).slice(0,N)).map(tp.build);
+function makeQuestions(tp,key){const N=tp.n||N_Q;let out;if(tp.bank)out=(key?pickFresh(key,tp.bank,N):shuffle(tp.bank).slice(0,N)).flatMap(x=>tp.build(x));
   else{out=[];const seen=new Set();let guard=0;while(out.length<N&&guard++<200){const q=tp.gen();if(!seen.has(q.html+q.speak)){seen.add(q.html+q.speak);out.push(q)}}}
   return tp.ecrit?mixWrite(out,tp):out}
 /* Réponses écrites : environ 1 question sur 2 (parmi celles qui s'y prêtent) passe au clavier */
@@ -869,12 +879,13 @@ function rHome(){const STAGES=STG(),st=stageOf(S.stars),nx=STAGES[st+1],pct=Math
 /* ---------- Choix du thème ---------- */
 function rSubject(){const k=VIEW.arg,s=SUBJECTS[k];
   $app.innerHTML=`<div class="top">${backBtn()}<h1 style="margin:0">${s.ic} ${s.label}</h1></div><div class="topics">
-  ${s.topics.map(t=>{const st=S.stats[k+'.'+t.id];const pct=st&&st.ok+st.ko?Math.round(100*st.ok/(st.ok+st.ko)):null;
-    return `<button class="topic" onclick="startQuiz('${k}','${t.id}')"><span class="ic">${t.ic}</span><span>${t.label}<span class="small">${pct===null?'Nouveau !':'Réussite : '+pct+' %'}</span></span></button>`}).join('')}</div>`}
+  ${s.topics.filter(t=>!isLocked(k,t)).map(t=>{const st=S.stats[k+'.'+t.id];const pct=st&&st.ok+st.ko?Math.round(100*st.ok/(st.ok+st.ko)):null;
+    return `<button class="topic" onclick="startQuiz('${k}','${t.id}')"><span class="ic">${t.ic}</span><span>${t.label}<span class="small">${pct===null?'Nouveau !':'Réussite : '+pct+' %'}</span></span></button>`}).join('')}
+  ${s.topics.filter(t=>isLocked(k,t)).map(t=>`<button class="topic locked" onclick="toast('🔒 Ce thème s’ouvrira quand tu l’auras vu en classe !')"><span class="ic">🔒</span><span>${t.label}<span class="small">Bientôt !</span></span></button>`).join('')}</div>`}
 
 /* ---------- Quiz ---------- */
 let Q=null;
-function startQuiz(k,id){const tp=SUBJECTS[k].topics.find(t=>t.id===id);Q={k,id,label:tp.label,qs:makeQuestions(tp,k+'.'+id),i:0,stars:0,res:[],wb:weakTopics()};resetQ();VIEW={name:'quiz'};render();autoSpeak()}
+function startQuiz(k,id){const tp=SUBJECTS[k].topics.find(t=>t.id===id);if(!tp||isLocked(k,tp))return;Q={k,id,label:tp.label,qs:makeQuestions(tp,k+'.'+id),i:0,stars:0,res:[],wb:weakTopics()};resetQ();VIEW={name:'quiz'};render();autoSpeak()}
 function resetQ(){Object.assign(Q,{tries:0,hints:0,wrong:[],input:'',state:'ask',msg:'',mt:''});const q=Q.qs[Q.i];Q.pz=q&&q.kind==='posee'?{v:{},sel:'r0',bad:[],n:pzCols(q)}:null}
 const curQ=()=>Q.qs[Q.i];
 function autoSpeak(){if(S.autoRead){const q=curQ();say(q.speak||plain(q.html))}}
@@ -1421,10 +1432,14 @@ function zoomPhoto(src){const m=document.createElement('div');m.className='modal
 /* ---------- Espace parents ---------- */
 let P={unlocked:false,tab:'prog',buf:'',mode:null,first:''};
 function rParent(){if(!P.unlocked)return rPin();
-  const tabs=[['prog','📈 Progrès'],['weak','🩹 Rattrapage'],['help','🙋 À revoir'],['cards','📸 Leçons'],['set','⚙️ Réglages']];
+  const tabs=[['prog','📈 Progrès'],['weak','🩹 Rattrapage'],['help','🙋 À revoir'],['cards','📸 Leçons'],['prgm','🔓 Programme'],['set','⚙️ Réglages']];
   $app.innerHTML=`<div class="top"><button class="pill" onclick="P.unlocked=false;go('home')">⬅ Quitter</button><h1 style="margin:0">Espace parents</h1></div>
   <div class="tabs">${tabs.map(t=>`<button class="tab ${P.tab===t[0]?'on':''}" onclick="P.tab='${t[0]}';rParent()">${t[1]}${t[0]==='help'&&S.help.length?' ('+S.help.length+')':''}</button>`).join('')}</div>
-  <div class="card">${({prog:pProg,weak:pWeak,help:pHelp,cards:pCards,set:pSet})[P.tab]()}</div>`}
+  <div class="card">${({prog:pProg,weak:pWeak,help:pHelp,cards:pCards,prgm:pPrgm,set:pSet})[P.tab]()}</div>`}
+function pPrgm(){const L=[];for(const [k,s] of Object.entries(SUBJECTS)){const ts=s.topics.filter(t=>t.lock);if(!ts.length)continue;
+    L.push(`<div class="sect"><h2>${s.ic} ${s.label}</h2>${ts.map(t=>{const on=!isLocked(k,t);return `<label class="unl ${on?'on':''}"><input type="checkbox" ${on?'checked':''} onchange="toggleUnlock('${k}.${t.id}',this.checked)"><span class="ic">${t.ic}</span><span><b>${esc(t.label)}</b><span class="small">${esc(t.d||'')}</span></span><span class="st">${on?'🔓 Ouvert':'🔒 Fermé'}</span></label>`}).join('')}</div>`)}
+  return `<h2>Thèmes du programme de CE2</h2><p class="small" style="font-size:16px">Ces thèmes sont fermés tant que Justine ne les a pas vus en classe. Cochez un thème pour l’ouvrir : il apparaît aussitôt dans la matière. Vous pouvez le refermer à tout moment (ses résultats sont gardés).</p>${L.join('')}`}
+function toggleUnlock(key,on){S.unlockT=(S.unlockT||[]).filter(x=>x!==key);if(on)S.unlockT.push(key);save();toast(on?'🔓 Thème ouvert':'🔒 Thème refermé');rParent()}
 function rPin(){if(!P.mode)P.mode=S.pin?'enter':'create';
   const title={enter:'Code parent',create:'Créez un code parent (4 chiffres)',confirm:'Confirmez le code'}[P.mode];
   $app.innerHTML=`<div class="top">${backBtn()}</div><div class="card center"><h1>🔒 ${title}</h1>

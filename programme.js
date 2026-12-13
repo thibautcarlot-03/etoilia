@@ -1,0 +1,317 @@
+/* Exercices du programme de CE2 ajoutés en décembre 2026.
+   Chaque thème est VERROUILLÉ au départ : on le débloque dans Espace parents → 🔓 Programme,
+   quand Justine a vu la leçon en classe.
+   Ce fichier est chargé avant l'application : les fonctions rand, pick, shuffle, fmtN… de l'application
+   sont utilisées seulement au moment où une question est créée. */
+(function(){
+const R=(a,b)=>rand(a,b),P=a=>pick(a),MIX=a=>shuffle(a);
+const svg=(w,h,inner,mw)=>`<svg viewBox="0 0 ${w} ${h}" width="${mw||w}" style="max-width:100%;height:auto;display:block;margin:10px auto">${inner}</svg>`;
+const uniq=a=>[...new Set(a)];
+const four=(ans,pool)=>MIX([ans,...MIX(uniq(pool).filter(x=>x!==ans)).slice(0,3)]);
+
+/* ================= CONJUGAISON : futur, imparfait, passé composé ================= */
+const PRS=[['Je'],['Tu'],['Il','Elle','On'],['Nous'],['Vous'],['Ils','Elles']];
+const FU=['ai','as','a','ons','ez','ont'],IM=['ais','ais','ait','ions','iez','aient'];
+const AV=['ai','as','a','avons','avez','ont'],ET=['suis','es','est','sommes','êtes','sont'];
+const V={
+ 'être':{pr:['suis','es','est','sommes','êtes','sont'],fu:'ser',im:'ét',pp:'été'},
+ 'avoir':{pr:['ai','as','a','avons','avez','ont'],fu:'aur',im:'av',pp:'eu'},
+ 'aller':{pr:['vais','vas','va','allons','allez','vont'],fu:'ir',im:'all',pp:'allé',etre:1},
+ 'faire':{pr:['fais','fais','fait','faisons','faites','font'],fu:'fer',im:'fais',pp:'fait'},
+ 'dire':{pr:['dis','dis','dit','disons','dites','disent'],fu:'dir',im:'dis',pp:'dit'},
+ 'venir':{pr:['viens','viens','vient','venons','venez','viennent'],fu:'viendr',im:'ven',pp:'venu',etre:1},
+ 'pouvoir':{pr:['peux','peux','peut','pouvons','pouvez','peuvent'],fu:'pourr',im:'pouv',pp:'pu'},
+ 'voir':{pr:['vois','vois','voit','voyons','voyez','voient'],fu:'verr',im:'voy',pp:'vu'},
+ 'vouloir':{pr:['veux','veux','veut','voulons','voulez','veulent'],fu:'voudr',im:'voul',pp:'voulu'},
+ 'prendre':{pr:['prends','prends','prend','prenons','prenez','prennent'],fu:'prendr',im:'pren',pp:'pris'},
+ 'finir':{pr:['finis','finis','finit','finissons','finissez','finissent'],fu:'finir',im:'finiss',pp:'fini',g2:1},
+ 'partir':{pr:['pars','pars','part','partons','partez','partent'],fu:'partir',im:'part',pp:'parti',etre:1}};
+['chanter','jouer','aimer','parler','danser','marcher','regarder','dessiner','écouter','arriver','tomber','rester'].forEach(v=>{const r=v.slice(0,-2);
+  V[v]={pr:['e','es','e','ons','ez','ent'].map(e=>r+e),fu:v,im:r,pp:r+'é',er:1,etre:['arriver','tomber','rester'].includes(v)?1:0}});
+const SPEC=['être','avoir','aller','faire','dire','venir','pouvoir','voir','vouloir','prendre','partir'];
+function forms(v,t){const x=V[v];if(t==='pr')return x.pr;if(t==='fu')return FU.map(e=>x.fu+e);if(t==='im')return IM.map(e=>x.im+e);
+  return null}
+function pcForm(v,p,pr){const x=V[v];if(x.etre){const ag=pr==='Elle'?'e':pr==='Ils'?'s':pr==='Elles'?'es':'';return ET[p]+' '+x.pp+ag}return AV[p]+' '+x.pp}
+const vow=s=>/^[aeiouyéèêh]/i.test(s);
+function subj(p,first){let pr=P(PRS[p]);if(pr==='Je'&&vow(first))pr='J’';return pr}
+const TN={pr:'présent',fu:'futur',im:'imparfait',pc:'passé composé'};
+function tenseHints(t,v,p){const x=V[v];
+  if(t==='fu')return['Au futur, les terminaisons sont toujours les mêmes : -ai, -as, -a, -ons, -ez, -ont.',
+    x.er?`« ${v} » est un verbe en -er : on garde tout l’infinitif et on ajoute la terminaison.`:x.g2?'Pour « finir », on garde tout l’infinitif et on ajoute la terminaison.':`« ${v} » est un verbe spécial : son radical change au futur. Récite-le dans ta tête en commençant par « je ».`];
+  if(t==='im')return['À l’imparfait, les terminaisons sont toujours : -ais, -ais, -ait, -ions, -iez, -aient.',
+    v==='être'?'« être » est spécial à l’imparfait : son radical est « ét- ».':`Pour trouver le radical, pense à « nous » au présent et enlève -ons : nous ${V[v].pr[3]} → ${V[v].im}-.`];
+  return['Le passé composé se forme avec deux mots : l’auxiliaire « avoir » ou « être » au présent, puis le participe passé.',
+    x.etre?`« ${v} » se conjugue avec l’auxiliaire « être » : le participe passé s’accorde avec le sujet (féminin, pluriel).`:x.er?`« ${v} » est un verbe en -er : son participe passé se termine par -é.`:`Le participe passé de « ${v} » est spécial : pense à « j’ai … » ou « il a … » avec ce verbe.`]}
+function genTense(t){return function(){const vs=Object.keys(V).filter(v=>t!=='pc'||v!=='être'||true);const v=P(vs),x=V[v];
+  let p,form,others;
+  if(t==='pc'){p=x.etre?P([2,5]):R(0,5);}else p=R(0,5);
+  const pr0=P(PRS[p]);let pr=pr0;
+  if(t==='pc'){form=pcForm(v,p,pr0);const pp=x.pp,aux=x.etre?ET[p]:AV[p],wrongAux=x.etre?AV[p]:ET[p];
+    const inf=v;others=uniq([wrongAux+' '+pp,aux+' '+(x.er?inf:pp+'s'),(x.etre?ET:AV)[(p+3)%6]+' '+pp,aux+' '+(x.er?x.pp.slice(0,-1)+'ez':pp+'e'),x.etre?aux+' '+(pr0==='Il'?pp+'e':pp):aux+' '+inf]).filter(f=>f!==form).slice(0,3)}
+  else{const F=forms(v,t);form=F[p];others=MIX(uniq(F).filter(f=>f!==form)).slice(0,3)}
+  if(pr==='Je'&&vow(form))pr='J’';
+  const say=pr==='J’'?'je':pr.toLowerCase();
+  return{title:'Conjugue au '+TN[t],html:`${pr}${pr.endsWith('’')?'':' '}<mark>____</mark> <span class="small">(${v})</span>`,speak:`Conjugue le verbe ${v} au ${TN[t]}, avec ${say}.`,
+    kind:'choice',choices:MIX([form,...others]),answer:form,hints:tenseHints(t,v,p)}}}
+function genWhichTense(){const v=P(Object.keys(V)),t=P(['pr','fu','im','pc']),x=V[v];let p=t==='pc'&&x.etre?P([2,5]):R(0,5);const pr0=P(PRS[p]);
+  const form=t==='pc'?pcForm(v,p,pr0):forms(v,t)[p];let pr=pr0;if(pr==='Je'&&vow(form))pr='J’';
+  const w=P([['Hier,','pc','im'],['Autrefois,','im'],['Demain,','fu'],['Maintenant,','pr'],['L’an prochain,','fu'],['Aujourd’hui,','pr','pc']]);
+  const lead=w.slice(1).includes(t)&&Math.random()<0.5?w[0]+' ':'';
+  const ph=`${lead}${lead?pr.replace(/^J’$/,'j’').replace(/^(Je|Tu|Il|Elle|On|Nous|Vous|Ils|Elles)$/,m=>m.toLowerCase()):pr}${pr.endsWith('’')?'':' '}<b>${form}</b>.`;
+  return{title:'À quel temps est le verbe ?',html:ph,speak:`À quel temps est le verbe dans cette phrase ? ${plainTxt(ph)}`,kind:'choice',choices:['présent','imparfait','futur','passé composé'],answer:TN[t],
+    hints:['Le futur parle de ce qui va se passer plus tard (demain). L’imparfait et le passé composé parlent du passé (hier, autrefois).','Le passé composé est en deux mots (j’ai chanté, il est venu). L’imparfait se termine par -ais, -ait, -ions, -iez, -aient.']}}
+const plainTxt=h=>h.replace(/<[^>]+>/g,'');
+
+/* ================= ACCORDS ================= */
+const ACC=[
+ ['sv','Les oiseaux ___ dans le ciel.','volent',['vole','voles','volent']],['sv','Mon frère ___ du piano.','joue',['joue','joues','jouent']],
+ ['sv','Tu ___ très vite.','cours',['cours','court','courent']],['sv','Les filles ___ une chanson.','chantent',['chante','chantes','chantent']],
+ ['sv','Le chat et le chien ___ ensemble.','dorment',['dort','dors','dorment']],['sv','Nous ___ nos devoirs.','faisons',['faisons','faites','font']],
+ ['sv','Ma grand-mère ___ un gâteau.','prépare',['prépare','prépares','préparent']],['sv','Les élèves ___ la maîtresse.','écoutent',['écoute','écoutes','écoutent']],
+ ['sv','Vous ___ en vacances.','partez',['partez','partons','partent']],['sv','Le vent ___ très fort.','souffle',['souffle','souffles','soufflent']],
+ ['sv','Les feuilles ___ des arbres.','tombent',['tombe','tombes','tombent']],['sv','Paul et moi ___ au foot.','jouons',['jouons','jouez','jouent']],
+ ['sv','Ils ___ contents.','sont',['est','es','sont']],['sv','Elle ___ un petit chien.','a',['a','as','ont']],
+ ['sv','Les enfants ___ à la piscine.','vont',['va','vas','vont']],['sv','Le maître ___ une histoire aux élèves.','lit',['lit','lis','lisent']],
+ ['sv','Le chien des voisins ___ toute la nuit.','aboie',['aboie','aboies','aboient']],
+ ['gn','Elle porte des chaussures ___.','neuves',['neuf','neuve','neuves']],['gn','J’ai vu une ___ souris.','petite',['petit','petite','petits']],
+ ['gn','Les chats ___ dorment au soleil.','noirs',['noir','noirs','noires']],['gn','Les ___ fleurs sentent bon.','belles',['beau','belle','belles']],
+ ['gn','Il a mangé des pommes ___.','vertes',['vert','verte','vertes']],['gn','Ma sœur a les cheveux ___.','longs',['long','longs','longues']],
+ ['gn','C’est une ___ histoire.','grande',['grand','grande','grands']],['gn','Nous avons des voisins très ___.','gentils',['gentil','gentils','gentilles']],
+ ['gn','Une maison ___ se trouve sur la colline.','blanche',['blanc','blanche','blancs']],['gn','Des ___ amies arrivent.','nouvelles',['nouveau','nouvelle','nouvelles']],
+ ['gn','Les routes sont ___ ce matin.','glissantes',['glissant','glissante','glissantes']],['gn','J’ai deux ___ chats.','petits',['petit','petite','petits']]];
+const buildAcc=([k,s,a,c])=>({title:k==='sv'?'Accorde le verbe avec son sujet':'Accorde l’adjectif avec le nom',html:s.replace('___','<mark>____</mark>'),speak:s.replace('___',' … ')+' Choisis : '+c.join(', ')+'.',
+  kind:'choice',choices:MIX(c),answer:a,hints:k==='sv'?['Trouve le sujet : qui est-ce qui fait l’action ?','Si le sujet est au pluriel (ils, elles, les enfants…), le verbe se termine souvent par -nt. Avec « nous » : -ons, avec « vous » : -ez.']
+  :['Trouve le nom que l’adjectif décrit. Est-il masculin ou féminin ? Singulier ou pluriel ?','L’adjectif prend la même forme que le nom : on ajoute souvent -e au féminin et -s au pluriel.']});
+
+/* ================= PRONOMS ================= */
+const PRO=[['Léa','chante une chanson.','Elle'],['Le boulanger','fait du pain.','Il'],['Les oiseaux','construisent un nid.','Ils'],['Mes cousines','arrivent demain.','Elles'],
+ ['Tom et moi','jouons aux billes.','Nous'],['Ton frère et toi','êtes en retard.','Vous'],['Les garçons et les filles','dansent.','Ils'],['La maîtresse','explique la leçon.','Elle'],
+ ['Mon chien','aboie.','Il'],['Julie et Emma','lisent un livre.','Elles'],['Papa et maman','travaillent.','Ils'],['Ma sœur et moi','partons en vacances.','Nous'],
+ ['Les vaches','broutent l’herbe.','Elles'],['Le soleil','brille.','Il'],['Toi et tes amis','riez fort.','Vous'],['Lucas','mange une pomme.','Il'],['Ma maison','est jaune.','Elle']];
+const buildPro=([g,r,a])=>{const base=['Il','Elle','Ils','Elles'];const c=base.includes(a)?(Math.random()<0.4?MIX([...base.filter(x=>x!==a).slice(0,2),a,P(['Nous','Vous'])]):base):MIX([a,...MIX(base).slice(0,3)]);
+  return{title:'Remplace par un pronom',html:`<mark>${g}</mark> ${r}`,speak:`Par quel pronom peut-on remplacer : ${g} ? Dans la phrase : ${g} ${r}`,kind:'choice',choices:MIX(c),answer:a,
+   hints:['Un pronom remplace un groupe du nom. Est-ce une seule personne ou chose, ou plusieurs ? Masculin ou féminin ?','Si tu es dans le groupe (… et moi), c’est « nous ». Si tu parles à la personne (… et toi), c’est « vous ». Garçons et filles ensemble : on utilise le masculin.']}};
+
+/* ================= VOCABULAIRE : familles, préfixes, suffixes ================= */
+const VOC=[
+ {q:'Quel mot est de la même famille que « dent » ?',a:'dentiste',c:['dentiste','danse','dimanche','douze'],h:['Les mots d’une même famille ont un morceau en commun et un sens proche.','Cherche le mot qui contient « dent » et qui parle aussi des dents.']},
+ {q:'Quel mot est de la même famille que « jardin » ?',a:'jardinier',c:['jardinier','jaune','jambe','jarre'],h:['Les mots d’une même famille ont un morceau en commun et un sens proche.','Qui s’occupe des plantes et des fleurs ?']},
+ {q:'Quel mot est de la même famille que « fleur » ?',a:'fleuriste',c:['fleuriste','flèche','flûte','fleuve'],h:['Cherche le mot qui contient le mot entier « fleur ».','Quel métier vend des bouquets ?']},
+ {q:'Quel mot est de la même famille que « lait » ?',a:'laitier',c:['laitier','laine','laid','laisser'],h:['Les mots d’une même famille parlent de la même chose.','Lequel a un rapport avec le lait des vaches ?']},
+ {q:'Quel mot est de la même famille que « pomme » ?',a:'pommier',c:['pommier','pompier','poème','pomper'],h:['Attention aux mots qui se ressemblent mais n’ont aucun rapport !','Sur quel arbre poussent les pommes ?']},
+ {q:'Quel mot est de la même famille que « long » ?',a:'longueur',c:['longueur','loup','lourd','lune'],h:['Cherche le mot qui contient « long ».','Ce mot sert à mesurer quelque chose de long.']},
+ {q:'Quel mot est de la même famille que « chant » ?',a:'chanteur',c:['chanteur','champ','chance','chat'],h:['Attention : « champ » se prononce pareil mais parle d’un pré.','Qui chante sur une scène ?']},
+ {q:'Quel mot n’est PAS de la même famille ?',a:'champ',c:['chanter','chanson','chanteur','champ'],h:['Trois mots parlent de musique. Lequel parle d’autre chose ?','Un des mots désigne un terrain où poussent des plantes.']},
+ {q:'Quel mot n’est PAS de la même famille ?',a:'jaune',c:['jardin','jardiner','jardinier','jaune'],h:['Trois mots parlent du jardin. Lequel parle d’autre chose ?','Cherche le mot qui est une couleur.']},
+ {q:'Quel mot n’est PAS de la même famille ?',a:'dindon',c:['dent','dentiste','dentifrice','dindon'],h:['Trois mots parlent des dents.','Cherche l’animal.']},
+ {q:'Quel mot n’est PAS de la même famille ?',a:'laine',c:['lait','laitier','laitage','laine'],h:['Trois mots parlent du lait.','Un des mots vient du mouton, pas de la vache…']},
+ {q:'Quel mot n’est PAS de la même famille ?',a:'flèche',c:['fleur','fleurir','fleuriste','flèche'],h:['Trois mots parlent des fleurs.','Un des mots se tire avec un arc.']},
+ {q:'Que veut dire « re- » dans « refaire » ?',a:'de nouveau',c:['de nouveau','le contraire','très petit','avant'],h:['« re- » est un préfixe : il se place au début du mot.','Pense à « relire », « recommencer », « repartir ».']},
+ {q:'Quel est le contraire de « possible » ?',a:'impossible',c:['impossible','inpossible','dépossible','repossible'],h:['On ajoute un préfixe au début du mot pour dire le contraire.','Devant m, b, p, on écrit « im- » et pas « in- ».']},
+ {q:'Quel est le contraire de « coller » ?',a:'décoller',c:['décoller','incoller','recoller','mécoller'],h:['On ajoute un préfixe au début du mot pour dire le contraire.','Pense à un avion qui quitte le sol…']},
+ {q:'Quel est le contraire de « content » ?',a:'mécontent',c:['mécontent','décontent','incontent','recontent'],h:['On ajoute un préfixe au début du mot pour dire le contraire.','Le préfixe est le même que dans « méchant » ou « mécontenter ».']},
+ {q:'Quel est le contraire de « visible » ?',a:'invisible',c:['invisible','imvisible','dévisible','révisible'],h:['On ajoute un préfixe au début du mot pour dire le contraire.','Devant un « v », on écrit « in- ».']},
+ {q:'Quel est le contraire de « heureux » ?',a:'malheureux',c:['malheureux','inheureux','déheureux','reheureux'],h:['On ajoute un préfixe au début du mot pour dire le contraire.','Le préfixe veut dire « mal », comme dans « maladroit ».']},
+ {q:'Comment appelle-t-on le petit du chat ?',a:'le chaton',c:['le chaton','le chatier','le chateur','la chatte'],h:['On ajoute un suffixe à la fin du mot.','Le suffixe « -on » sert à dire « petit », comme dans « ourson ».']},
+ {q:'Une petite maison, c’est une…',a:'maisonnette',c:['maisonnette','maisonnier','maisonneur','maisonnage'],h:['On ajoute un suffixe à la fin du mot.','Le suffixe « -ette » veut dire « petit », comme dans « fillette ».']},
+ {q:'Quelque chose qu’on peut laver est…',a:'lavable',c:['lavable','laveur','lavage','relaver'],h:['On ajoute un suffixe à la fin du mot.','Le suffixe « -able » veut dire « qu’on peut », comme dans « mangeable ».']},
+ {q:'Celui qui fait du pain est le…',a:'boulanger',c:['boulanger','boulangerie','boulette','boulier'],h:['Attention : un des mots est le magasin, pas la personne.','Le métier se termine souvent par -er ou -ier.']},
+ {q:'Quel est le radical de « chanteur » ?',a:'chant',c:['chant','eur','chanteu','teur'],h:['Le radical est le morceau commun à tous les mots de la famille.','Pense à « chanter », « chanson », « chanteur » : quel morceau reviennent dans les trois ?']},
+ {q:'Quel est le radical de « jardinage » ?',a:'jardin',c:['jardin','age','jar','nage'],h:['Le radical est le morceau commun à tous les mots de la famille.','Pense à « jardinier », « jardiner »…']}];
+const buildVoc=x=>({title:'Vocabulaire',html:x.q,speak:x.q,kind:'choice',choices:MIX(x.c),answer:x.a,hints:x.h});
+
+/* ================= SONS : g/ge/gu, c/ç, m devant m b p ================= */
+const SONS=[
+ ['g','pi___on','ge',['g','ge','gu']],['g','une ba___e','gu',['g','ge','gu']],['g','une ___irafe','g',['g','ge','gu']],['g','il man___ait','ge',['g','ge','gu']],
+ ['g','une ___itare','gu',['g','ge','gu']],['g','un ___âteau','g',['g','ge','gu']],['g','une oran___ade','ge',['g','ge','gu']],['g','une ___êpe','gu',['g','ge','gu']],
+ ['g','un ___ilet','g',['g','ge','gu']],['g','un plon___on','ge',['g','ge','gu']],['g','une lan___e','gu',['g','ge','gu']],
+ ['c','un gar___on','ç',['c','ç']],['c','une le___on','ç',['c','ç']],['c','il re___oit','ç',['c','ç']],['c','un ___itron','c',['c','ç']],
+ ['c','nous commen___ons','ç',['c','ç']],['c','une fa___ade','ç',['c','ç']],['c','un ___ygne','c',['c','ç']],['c','un hame___on','ç',['c','ç']],['c','un ___erf','c',['c','ç']],['c','dé___u','ç',['c','ç']],
+ ['m','une la___pe','m',['m','n']],['m','un ca___ion','m',['m','n']],['m','la cha___bre','m',['m','n']],['m','une ja___be','m',['m','n']],['m','un e___fant','n',['m','n']],
+ ['m','la co___fiture','n',['m','n']],['m','le te___ps','m',['m','n']],['m','une po___pe','m',['m','n']],['m','du ve___t','n',['m','n']],['m','un no___bre','m',['m','n']],['m','une o___bre','m',['m','n']],['m','un i___secte','n',['m','n']]];
+const SH={g:['Devant e, i, y, la lettre g fait le son [j] (girafe). Devant a, o, u, elle fait le son [g] (gâteau).','Pour faire [j] devant a, o : on ajoute un e (ge). Pour faire [g] devant e, i : on ajoute un u (gu).'],
+ c:['Devant e, i, y, la lettre c fait le son [s] (citron). Devant a, o, u, elle fait le son [k] (cadeau).','Pour faire [s] devant a, o, u, on met une cédille : ç.'],
+ m:['Devant m, b, p, on écrit m. Ailleurs, on écrit n.','Regarde bien la lettre qui vient juste après le trou.']};
+const buildSon=([k,w,a,c])=>({title:'Complète le mot',html:w.replace('___','<mark>__</mark>'),speak:'Complète le mot. Choisis : '+c.join(', ')+'.',kind:'choice',choices:c,answer:a,hints:SH[k]});
+const INV=[['toujours',['toujour','toujourt','toujoure']],['beaucoup',['beaucou','bocoup','beaucoub']],['maintenant',['maintenan','maintenent','mintenant']],
+ ['aujourd’hui',['aujourdhui','aujourd’huit','ojourd’hui']],['parce que',['parceque','parse que','par ce que']],['longtemps',['lontemps','longtemp','longtant']],
+ ['dehors',['dehor','dehort','déhors']],['jamais',['jamai','jamé','jamait']],['souvent',['souvant','souvan','souvend']],['ensuite',['ensuitte','ansuite','ensuit']],
+ ['avec',['avek','avecq','avèc']],['pendant',['pendent','pandant','pendan']],['demain',['demin','demein','deman']],['très',['trè','trés','trait']],
+ ['hier',['hièr','yer','hiert']],['bientôt',['bientot','biento','bientôs']],['dans',['dan','dant','dents']],['quand',['quan','kand','quant']],['alors',['alor','allors','alorre']],['après',['aprè','aprés','apprès']]];
+const buildInv=([a,w])=>({title:'Choisis la bonne orthographe',html:'Quel mot est bien écrit ?',speak:`Quel mot est bien écrit ? C’est le mot : ${a}.`,kind:'choice',choices:MIX([a,...w]),answer:a,
+  hints:['Ce mot est un mot invariable : il s’écrit toujours de la même façon. Il faut l’apprendre par cœur.','Ferme les yeux et revois le mot dans ta tête, lettre par lettre.']});
+
+/* ================= COMPRÉHENSION DE LECTURE ================= */
+const TXT=[
+ {t:'Le chaton perdu',x:'Ce matin, Zoé a trouvé un petit chaton gris sous la haie du jardin. Il miaulait très fort et tremblait de froid. Zoé l’a enveloppé dans une serviette et lui a donné un peu de lait tiède. Le soir, son papa a mis une affiche chez la boulangère pour retrouver ses maîtres.',
+  q:[['De quelle couleur est le chaton ?','gris',['gris','noir','roux','blanc']],['Où Zoé a-t-elle trouvé le chaton ?','sous la haie du jardin',['sous la haie du jardin','dans la rue','chez la boulangère','dans sa chambre']],['Pourquoi le papa met-il une affiche ?','pour retrouver les maîtres du chaton',['pour retrouver les maîtres du chaton','pour vendre le chaton','pour acheter du pain','pour trouver du lait']]]},
+ {t:'La cabane',x:'Pendant les vacances, Malo et sa cousine Inès construisent une cabane dans la forêt. Ils ramassent de grandes branches et des feuilles. Malo apporte une vieille couverture pour faire le toit. Quand l’orage arrive, ils restent bien au sec et mangent des biscuits en écoutant la pluie.',
+  q:[['Qui construit la cabane ?','Malo et Inès',['Malo et Inès','Malo et son père','Inès toute seule','des enfants de l’école']],['Avec quoi font-ils le toit ?','une vieille couverture',['une vieille couverture','des branches','du carton','une bâche']],['Que font-ils pendant l’orage ?','Ils mangent des biscuits.',['Ils mangent des biscuits.','Ils rentrent chez eux.','Ils jouent dehors.','Ils dorment.']]]},
+ {t:'Le marché',x:'Tous les samedis, Nina accompagne sa grand-mère au marché. Elles achètent des carottes, des fraises et un gros fromage. Le marchand de fruits donne toujours une clémentine à Nina. Avant de rentrer, elles boivent un chocolat chaud au café de la place.',
+  q:[['Quel jour vont-elles au marché ?','le samedi',['le samedi','le dimanche','le mercredi','le lundi']],['Que donne le marchand de fruits à Nina ?','une clémentine',['une clémentine','une fraise','une carotte','un bonbon']],['Où boivent-elles un chocolat chaud ?','au café de la place',['au café de la place','à la maison','chez le marchand','à l’école']]]},
+ {t:'Le hérisson',x:'Le hérisson est un petit animal couvert de piquants. Il sort surtout la nuit pour chercher sa nourriture : des vers, des limaces et des insectes. Quand il a peur, il se roule en boule. En hiver, il hiberne sous un tas de feuilles jusqu’au printemps.',
+  q:[['Quand le hérisson sort-il surtout ?','la nuit',['la nuit','le matin','à midi','jamais']],['Que fait-il quand il a peur ?','Il se roule en boule.',['Il se roule en boule.','Il court très vite.','Il grimpe aux arbres.','Il crie.']],['Que fait le hérisson en hiver ?','Il hiberne.',['Il hiberne.','Il part au sud.','Il chasse plus.','Il nage.']]]},
+ {t:'La fête de l’école',x:'Samedi, c’est la fête de l’école. Les élèves de CE2 vont chanter trois chansons et danser. Léon est un peu stressé car il doit lire un poème tout seul devant les parents. Sa maîtresse lui dit de respirer doucement et de regarder sa maman. Finalement, tout le monde l’applaudit très fort.',
+  q:[['Que doit faire Léon ?','lire un poème',['lire un poème','chanter seul','danser','jouer du piano']],['Comment se sent Léon avant ?','un peu stressé',['un peu stressé','très en colère','fatigué','triste']],['Comment se termine l’histoire ?','Tout le monde l’applaudit.',['Tout le monde l’applaudit.','Léon s’en va.','Léon oublie son poème.','La fête est annulée.']]]},
+ {t:'Le potager',x:'Au printemps, la classe plante des graines de radis et de haricots dans le potager de l’école. Chaque élève arrose à tour de rôle. Au bout de trois semaines, les premières pousses sortent de la terre. En juin, les élèves récoltent les radis et les mangent avec du beurre.',
+  q:[['Que plante la classe ?','des radis et des haricots',['des radis et des haricots','des tomates','des fleurs','des pommiers']],['Combien de temps faut-il pour voir les pousses ?','trois semaines',['trois semaines','trois jours','trois mois','une année']],['Quand les élèves récoltent-ils les radis ?','en juin',['en juin','en hiver','en mars','à Noël']]]},
+ {t:'Le phare',x:'Au bord de la mer se dresse un grand phare blanc et rouge. La nuit, sa lumière tourne pour guider les bateaux et les empêcher de heurter les rochers. Autrefois, un gardien vivait dans le phare et montait les deux cents marches chaque soir pour allumer la lampe.',
+  q:[['De quelles couleurs est le phare ?','blanc et rouge',['blanc et rouge','bleu et blanc','tout noir','jaune']],['À quoi sert la lumière du phare ?','à guider les bateaux',['à guider les bateaux','à éclairer la plage','à réveiller le gardien','à chauffer la mer']],['Combien de marches montait le gardien ?','deux cents',['deux cents','vingt','deux mille','douze']]]},
+ {t:'La lettre de Sami',x:'Cher Papi, je t’écris de la classe de neige. Hier, j’ai fait du ski pour la première fois. Je suis tombé souvent, mais le moniteur m’a aidé. Ce soir, nous allons faire une bataille de boules de neige. Je te raconterai tout dimanche. Gros bisous, Sami.',
+  q:[['À qui Sami écrit-il ?','à son papi',['à son papi','à sa maîtresse','à son moniteur','à sa sœur']],['Qu’a fait Sami hier ?','du ski',['du ski','de la luge','du patin','une bataille de boules de neige']],['Quand va-t-il tout raconter ?','dimanche',['dimanche','ce soir','demain matin','jamais']]]}];
+const buildTxt=x=>x.q.map(([q,a,c])=>({title:'Lis le texte et réponds',html:`<div class="ltxt"><b>${x.t}</b><br>${x.x}</div><div style="margin-top:12px">${q}</div>`,speak:q,kind:'choice',choices:MIX(c),answer:a,
+  hints:['Relis le texte calmement : la réponse est écrite dedans.','Cherche dans le texte le mot important de la question, puis lis la phrase autour.']}));
+
+/* ================= MATHS ================= */
+function genMulPos(){const b=R(2,9),a=Math.random()<0.4?R(12,99):R(102,489);const A=String(a);
+  const pad=n=>String(n).padStart(A.length+1,' ').replace(/ /g,'&nbsp;');
+  return{title:'Multiplication posée',html:`<div class="mpose"><div>${pad(a)}</div><div><span style="float:left">×</span>${pad(b)}</div><div class="mline"></div></div>`,speak:`Calcule ${a} fois ${b}. Tu peux la poser sur une feuille.`,
+   kind:'number',answer:a*b,hints:[`Commence par les unités : ${b} × ${A.slice(-1)}. Écris le chiffre des unités et garde la retenue.`,`Ensuite, multiplie ${b} par le chiffre des dizaines et ajoute la retenue. Continue vers la gauche.`]}}
+function genDiv(){const b=R(2,9),q=R(2,9),r=R(0,b-1),a=b*q+r,v=R(0,3);const things=P([['billes','enfants'],['bonbons','amis'],['cartes','joueurs'],['images','élèves']]);
+  if(v===0)return{title:'Partage',html:`On partage ${a} ${things[0]} entre ${b} ${things[1]}. Combien de ${things[0]} reçoit chacun ?`,kind:'number',answer:q,hints:[`Cherche dans la table de ${b} le plus grand résultat qui ne dépasse pas ${a}.`,`${b} × ? ≤ ${a}. Essaie plusieurs nombres.`]};
+  if(v===1)return{title:'Partage',html:`On partage ${a} ${things[0]} entre ${b} ${things[1]}. Chacun en reçoit le même nombre. Combien en reste-t-il ?`,kind:'number',answer:r,hints:[`D’abord, cherche combien chacun reçoit : le plus grand résultat de la table de ${b} qui ne dépasse pas ${a}.`,'Le reste, c’est ce qui manque pour arriver au total. Il est toujours plus petit que le nombre de parts.']};
+  if(v===2){const n=R(2,9),t=n*b;return{title:'Groupements',html:`On range ${t} œufs dans des boîtes de ${b}. Combien de boîtes remplit-on ?`,kind:'number',answer:n,hints:[`Combien de fois ${b} dans ${t} ?`,`Récite la table de ${b} jusqu’à trouver ${t}.`]}}
+  const n=R(2,10);return{title:'Division',html:`${n*b} ÷ ${b} = ?`,speak:`Combien font ${n*b} divisé par ${b} ?`,kind:'number',answer:n,hints:[`Diviser par ${b}, c’est chercher : ${b} × ? = ${n*b}.`,`Récite la table de ${b}.`]}}
+
+const FRN={2:'demi',3:'tiers',4:'quart',5:'cinquième',6:'sixième',8:'huitième',10:'dixième'};
+const frWord=(n,d)=>({1:'un',2:'deux',3:'trois',4:'quatre',5:'cinq',6:'six',7:'sept',8:'huit',9:'neuf'})[n]+' '+FRN[d]+(n>1&&d!==3?'s':'');
+function fracDraw(n,d){if(Math.random()<0.5&&d<=8){const cx=90,cy=90,r=78;let s='';const col=MIX([...Array(d).keys()]).slice(0,n);
+  for(let k=0;k<d;k++){const a0=k*2*Math.PI/d-Math.PI/2,a1=(k+1)*2*Math.PI/d-Math.PI/2;s+=`<path d="M${cx} ${cy} L${(cx+r*Math.cos(a0)).toFixed(1)} ${(cy+r*Math.sin(a0)).toFixed(1)} A${r} ${r} 0 0 1 ${(cx+r*Math.cos(a1)).toFixed(1)} ${(cy+r*Math.sin(a1)).toFixed(1)} Z" fill="${col.includes(k)?'#ff8fc8':'#fff'}" stroke="#6b4fa0" stroke-width="3"/>`}
+  return svg(180,180,s,200)}
+  const w=Math.min(52,300/d),col=MIX([...Array(d).keys()]).slice(0,n);let s='';for(let k=0;k<d;k++)s+=`<rect x="${4+k*w}" y="4" width="${w}" height="70" fill="${col.includes(k)?'#74c0fc':'#fff'}" stroke="#6b4fa0" stroke-width="3"/>`;
+  return svg(8+d*w,78,s,Math.min(340,8+d*w*1.3))}
+function genFrac(){let v=R(0,3),d=P([2,3,4,5,6,8,10]),n=R(1,d-1);
+  if(v<=1){const ans=n+'/'+d,pool=[`${d}/${n}`,`${n}/${d+P([1,2])}`,`${d-n}/${d}`,`${n+1}/${d}`,`${n}/${d*2}`].filter(x=>x!==ans&&!/^0\//.test(x));
+    return{title:'Les fractions',html:'Quelle fraction de la figure est coloriée ?'+fracDraw(n,d),speak:'Quelle fraction de la figure est coloriée ?',kind:'choice',choices:four(ans,pool),answer:ans,
+     hints:['Compte en combien de parts égales la figure est partagée : c’est le nombre du bas.','Compte ensuite les parts coloriées : c’est le nombre du haut.']}}
+  if(v===2){const ans=frWord(n,d),pool=[frWord(n,d===2?4:2),n<=8&&d<=9&&FRN[n]?frWord(Math.min(d,9),n):frWord(n,d===10?5:10),frWord(Math.min(9,n+1),d),frWord(n,d===3?4:3)];
+    return{title:'Les fractions',html:`Comment lit-on la fraction <b>${n}/${d}</b> ?`,speak:`Comment lit-on la fraction ${n} sur ${d} ?`,kind:'choice',choices:four(ans,pool),answer:ans,
+     hints:['Le nombre du haut se lit normalement : un, deux, trois…','Le nombre du bas donne le nom des parts : 2 → demi, 3 → tiers, 4 → quart, 5 → cinquième…']}}
+  const dd=Math.max(3,d);let a=R(1,dd-1),b=R(1,dd-1);while(b===a)b=R(1,dd-1);d=dd;const big=Math.max(a,b)+'/'+d;
+  return{title:'Les fractions',html:`Quelle fraction est la plus grande : <b>${a}/${d}</b> ou <b>${b}/${d}</b> ?`,speak:`Quelle fraction est la plus grande : ${a} sur ${d} ou ${b} sur ${d} ?`,kind:'choice',choices:[a+'/'+d,b+'/'+d],answer:big,
+   hints:['Les deux fractions ont des parts de la même taille (même nombre en bas).','Celle qui a le plus de parts est la plus grande.']}}
+
+/* Figures planes */
+const FIG={carré:()=>{const s=R(90,130);return`<rect x="${(170-s)/2}" y="${(170-s)/2}" width="${s}" height="${s}"/>`},
+ rectangle:()=>{const w=R(140,170),h=R(60,95);return`<rect x="${(180-w)/2}" y="${(170-h)/2}" width="${w}" height="${h}"/>`},
+ triangle:()=>`<polygon points="${R(10,60)},150 ${R(130,170)},150 ${R(40,140)},${R(15,40)}"/>`,
+ cercle:()=>`<circle cx="90" cy="85" r="${R(55,75)}"/>`,
+ losange:()=>{const w=R(50,75),h=R(70,80);return`<polygon points="90,${85-h} ${90+w},85 90,${85+h} ${90-w},85"/>`},
+ hexagone:()=>{let p='';for(let k=0;k<6;k++){const a=k*Math.PI/3;p+=`${(90+70*Math.cos(a)).toFixed(0)},${(85+70*Math.sin(a)).toFixed(0)} `}return`<polygon points="${p}"/>`}};
+const FIGQ=[{q:'Combien de côtés a un triangle ?',a:'3',c:['3','4','5','6']},{q:'Quelle figure a 4 côtés de même longueur et 4 angles droits ?',a:'le carré',c:['le carré','le rectangle','le losange','le triangle']},
+ {q:'Quelle figure n’a aucun côté droit ?',a:'le cercle',c:['le cercle','le carré','le triangle','le losange']},{q:'Combien d’angles droits a un rectangle ?',a:'4',c:['4','2','1','0']},
+ {q:'Combien de côtés a un hexagone ?',a:'6',c:['6','5','8','4']},{q:'Quelle figure a 4 côtés de même longueur mais pas forcément d’angle droit ?',a:'le losange',c:['le losange','le rectangle','le triangle','le cercle']},
+ {q:'Un rectangle a…',a:'2 longueurs et 2 largeurs',c:['2 longueurs et 2 largeurs','4 côtés égaux','3 côtés','aucun angle droit']},{q:'Comment s’appelle le point au milieu d’un cercle ?',a:'le centre',c:['le centre','le sommet','le côté','l’angle']}];
+function genFig(){if(Math.random()<0.35){const x=P(FIGQ);return{title:'Les figures',html:x.q,speak:x.q,kind:'choice',choices:MIX(x.c),answer:x.a,hints:['Imagine la figure dans ta tête, ou dessine-la sur une feuille.','Compte les côtés et regarde s’ils sont pareils.']}}
+  const n=P(Object.keys(FIG));return{title:'Les figures',html:'Comment s’appelle cette figure ?'+svg(180,175,`<g fill="#ffe3f1" stroke="#6b4fa0" stroke-width="4" stroke-linejoin="round">${FIG[n]()}</g>`,220),speak:'Comment s’appelle cette figure ?',
+   kind:'choice',choices:four(n,Object.keys(FIG)),answer:n,hints:['Compte ses côtés. Une figure ronde n’a pas de côté.','Regarde si les côtés ont la même longueur et s’il y a des angles droits (comme le coin d’une feuille).']}}
+/* Solides */
+const SOL={cube:`<g fill="#d0ebff" stroke="#3b5bdb" stroke-width="3" stroke-linejoin="round"><polygon points="40,70 110,70 110,140 40,140"/><polygon points="40,70 75,40 145,40 110,70" fill="#a5d8ff"/><polygon points="110,70 145,40 145,110 110,140" fill="#74c0fc"/></g>`,
+ pavé:`<g fill="#ffe8cc" stroke="#e8590c" stroke-width="3" stroke-linejoin="round"><polygon points="20,80 140,80 140,140 20,140"/><polygon points="20,80 50,55 170,55 140,80" fill="#ffd8a8"/><polygon points="140,80 170,55 170,115 140,140" fill="#ffc078"/></g>`,
+ pyramide:`<g fill="#fff3bf" stroke="#e67700" stroke-width="3" stroke-linejoin="round"><polygon points="30,135 120,135 95,20" fill="#ffec99"/><polygon points="120,135 160,110 95,20" fill="#ffe066"/><polyline points="30,135 70,110 160,110" fill="none" stroke-dasharray="6 5"/><line x1="70" y1="110" x2="95" y2="20" stroke-dasharray="6 5"/></g>`,
+ cylindre:`<g fill="#e5dbff" stroke="#7048e8" stroke-width="3"><path d="M40 40 V130 A50 16 0 0 0 140 130 V40"/><ellipse cx="90" cy="40" rx="50" ry="16" fill="#d0bfff"/></g>`,
+ cône:`<g fill="#d3f9d8" stroke="#2f9e44" stroke-width="3" stroke-linejoin="round"><path d="M40 130 L90 20 L140 130 A50 15 0 0 1 40 130 Z"/><path d="M40 130 A50 15 0 0 1 140 130" fill="none" stroke-dasharray="6 5"/></g>`,
+ boule:`<g stroke="#c2255c" stroke-width="3"><circle cx="90" cy="80" r="60" fill="#ffdeeb"/><path d="M30 80 A60 18 0 0 0 150 80" fill="none"/><path d="M30 80 A60 18 0 0 1 150 80" fill="none" stroke-dasharray="6 5"/></g>`};
+const SOLQ=[{q:'Combien de faces a un cube ?',a:'6',c:['6','4','8','12'],h:['Pense à un dé à jouer.','Compte : dessus, dessous, devant, derrière, à gauche, à droite.']},
+ {q:'Combien de sommets a un cube ?',a:'8',c:['8','6','4','12'],h:['Un sommet est un coin du cube.','Compte les coins du dessus, puis ceux du dessous.']},
+ {q:'Combien d’arêtes a un cube ?',a:'12',c:['12','6','8','10'],h:['Une arête est un bord, là où deux faces se touchent.','Compte les bords du dessus, du dessous, puis ceux qui montent.']},
+ {q:'Quelle forme ont les faces d’un cube ?',a:'des carrés',c:['des carrés','des rectangles','des triangles','des cercles'],h:['Toutes les faces d’un cube sont pareilles.','Pense à la face d’un dé.']},
+ {q:'Quel solide peut rouler dans tous les sens ?',a:'la boule',c:['la boule','le cube','le pavé','la pyramide'],h:['Ce solide n’a aucune face plate.','Pense à un ballon.']},
+ {q:'Quel solide a des faces en forme de triangles ?',a:'la pyramide',c:['la pyramide','le cube','le cylindre','la boule'],h:['Pense aux monuments d’Égypte.','Ses faces se rejoignent en un point en haut.']},
+ {q:'Une boîte de céréales a la forme d’un…',a:'pavé',c:['pavé','cube','cylindre','cône'],h:['Ses faces sont des rectangles.','Elle ressemble à une brique.']},
+ {q:'Une boîte de conserve a la forme d’un…',a:'cylindre',c:['cylindre','cône','pavé','cube'],h:['Elle a deux faces rondes et plates.','Elle peut rouler si on la couche.']},
+ {q:'Un cornet de glace a la forme d’un…',a:'cône',c:['cône','cylindre','cube','pavé'],h:['Il est pointu d’un côté.','Il a une seule face ronde.']}];
+function genSol(){if(Math.random()<0.45){const x=P(SOLQ);return{title:'Les solides',html:x.q,speak:x.q,kind:'choice',choices:MIX(x.c),answer:x.a,hints:x.h}}
+  const n=P(Object.keys(SOL));return{title:'Les solides',html:'Comment s’appelle ce solide ?'+svg(180,160,SOL[n],220),speak:'Comment s’appelle ce solide ?',kind:'choice',choices:four(n,Object.keys(SOL)),answer:n,
+   hints:['Regarde la forme de ses faces : carrés, rectangles, triangles ou ronds ?','Les traits en pointillés montrent les bords cachés derrière.']}}
+/* Angles droits et symétrie */
+const SYM='AHIMOTUVWXY'.split(''),NSYM='FGJLNPQRSZ'.split('');
+function genSym(){const v=R(0,2);
+  if(v===0){const right=Math.random()<0.5,th=right?90:P([45,60,120,135]),rot=R(0,359)*Math.PI/180,x0=100,y0=100,L=80;const e=a=>[(x0+L*Math.cos(a)).toFixed(0),(y0+L*Math.sin(a)).toFixed(0)];
+    const p1=e(rot),p2=e(rot+th*Math.PI/180);
+    return{title:'L’angle droit',html:'Cet angle est-il un angle droit ?'+svg(200,200,`<g stroke="#6b4fa0" stroke-width="5" stroke-linecap="round"><line x1="${x0}" y1="${y0}" x2="${p1[0]}" y2="${p1[1]}"/><line x1="${x0}" y1="${y0}" x2="${p2[0]}" y2="${p2[1]}"/></g><circle cx="${x0}" cy="${y0}" r="5" fill="#ff6b9d"/>`,200),
+     speak:'Cet angle est-il un angle droit ?',kind:'choice',choices:['Oui','Non'],answer:right?'Oui':'Non',hints:['Un angle droit, c’est comme le coin d’une feuille de papier ou d’un cahier.','Pose le coin d’une feuille sur l’écran, contre le point rose : les deux traits suivent-ils bien les bords ?']}}
+  if(v===1){const a=P(SYM),pool=MIX(NSYM).slice(0,3);return{title:'La symétrie',html:'Laquelle de ces lettres a un axe de symétrie vertical ?',speak:'Laquelle de ces lettres a un axe de symétrie vertical ?',kind:'choice',choices:MIX([a,...pool]),answer:a,
+    hints:['Un axe de symétrie coupe la figure en deux moitiés pareilles, comme un miroir.','Imagine un trait du haut vers le bas au milieu de chaque lettre : les deux côtés sont-ils pareils ?']}}
+  const k=R(2,3);let left=[];for(let i=0;i<k;i++)left.push([R(25,80),0]);const ys=MIX([45,70,95,120,145]).slice(0,k).sort((a,b)=>a-b);left=left.map((p,i)=>[p[0],ys[i]]);
+  const top=R(15,30),bot=R(165,180);let right=left.map(([x,y])=>[200-x,y]).reverse();const ok=Math.random()<0.5;
+  if(!ok){const i=R(0,right.length-1);right[i]=Math.random()<0.5?[right[i][0]+P([20,28]),right[i][1]]:[right[i][0],right[i][1]+P([-20,20])]}
+  const pts=[[100,top],...left,[100,bot],...right.reverse().reverse()];const ptsS=[[100,top],...left,[100,bot],...right].map(p=>p.join(',')).join(' ');
+  return{title:'La symétrie',html:'Le trait en pointillés est-il un axe de symétrie de la figure ?'+svg(200,195,`<polygon points="${ptsS}" fill="#d3f9d8" stroke="#2f9e44" stroke-width="3" stroke-linejoin="round"/><line x1="100" y1="2" x2="100" y2="193" stroke="#e03131" stroke-width="3" stroke-dasharray="8 6"/>`,210),
+   speak:'Le trait en pointillés est-il un axe de symétrie de la figure ?',kind:'choice',choices:['Oui','Non'],answer:ok?'Oui':'Non',
+   hints:['Imagine que tu plies le dessin le long des pointillés.','Les deux moitiés tomberaient-elles exactement l’une sur l’autre ? Compare chaque pointe à gauche avec celle d’en face, à droite.']}}
+/* Quadrillage */
+const COLS='ABCDEF';
+function grid(mark,cell,extra=''){const c=34,ox=30,oy=8;let s='';for(let i=0;i<6;i++)s+=`<text x="${ox+i*c+c/2}" y="${oy+5*c+22}" text-anchor="middle" font-size="18" font-weight="800" fill="#6b4fa0">${COLS[i]}</text>`;
+  for(let j=0;j<5;j++)s+=`<text x="${ox-12}" y="${oy+j*c+c/2+6}" text-anchor="middle" font-size="18" font-weight="800" fill="#6b4fa0">${j+1}</text>`;
+  for(let i=0;i<6;i++)for(let j=0;j<5;j++)s+=`<rect x="${ox+i*c}" y="${oy+j*c}" width="${c}" height="${c}" fill="#fff" stroke="#b9a6e0" stroke-width="2"/>`;
+  if(cell)s+=`<text x="${ox+cell[0]*c+c/2}" y="${oy+cell[1]*c+c/2+8}" text-anchor="middle" font-size="24">${mark}</text>`;return svg(ox+6*c+6,oy+5*c+30,s+extra,260)}
+const cellName=([i,j])=>COLS[i]+(j+1);
+function genQuad(){const cell=[R(0,5),R(0,4)],ans=cellName(cell);
+  if(Math.random()<0.5){const pool=[cellName([cell[0],(cell[1]+1)%5]),cellName([(cell[0]+1)%6,cell[1]]),cellName([cell[1]%6,cell[0]%5]),cellName([(cell[0]+5)%6,cell[1]]),cellName([cell[0],(cell[1]+4)%5])];
+    return{title:'Le quadrillage',html:'Dans quelle case est l’étoile ?'+grid('⭐',cell),speak:'Dans quelle case est l’étoile ?',kind:'choice',choices:four(ans,pool),answer:ans,hints:['Descends tout droit depuis l’étoile pour lire la lettre en bas.','Va ensuite tout droit vers la gauche pour lire le chiffre. On écrit la lettre puis le chiffre.']}}
+  let [i,j]=cell;const moves=[];const nm=R(2,4);for(let k=0;k<nm;k++){const opt=[];if(i<5)opt.push(['→',1,0]);if(i>0)opt.push(['←',-1,0]);if(j>0)opt.push(['↑',0,-1]);if(j<4)opt.push(['↓',0,1]);const m=P(opt);moves.push(m[0]);i+=m[1];j+=m[2]}
+  const end=cellName([i,j]),pool=[cellName([Math.min(5,i+1),j]),cellName([i,Math.max(0,j-1)]),cellName([Math.max(0,i-1),j]),cellName([i,Math.min(4,j+1)]),ans];
+  return{title:'Le robot',html:`Le robot 🤖 part de la case <b>${ans}</b> et suit : <b style="font-size:1.2em;letter-spacing:4px">${moves.join(' ')}</b><br>Où arrive-t-il ?`+grid('🤖',cell),speak:`Le robot part de la case ${ans} et suit les flèches. Où arrive-t-il ?`,kind:'choice',choices:four(end,pool),answer:end,
+   hints:['Pose ton doigt sur le robot et avance d’une case pour chaque flèche.','→ va à droite, ← à gauche, ↑ en haut, ↓ en bas.']}}
+/* Périmètre */
+function genPerim(){const v=R(0,3);
+  if(v===0){const L=R(4,12),l=R(2,L-1);return{title:'Le périmètre',html:'Quel est le périmètre de ce rectangle (en cm) ?'+svg(240,140,`<rect x="20" y="25" width="150" height="80" fill="#fff3bf" stroke="#e67700" stroke-width="4"/><text x="95" y="18" text-anchor="middle" font-size="18" font-weight="800">${L} cm</text><text x="180" y="71" font-size="18" font-weight="800">${l} cm</text>`,260),
+    speak:`Un rectangle mesure ${L} centimètres de long et ${l} centimètres de large. Quel est son périmètre ?`,kind:'number',answer:2*(L+l),hints:['Le périmètre, c’est la longueur du tour de la figure : on additionne tous les côtés.','Un rectangle a 4 côtés : 2 longueurs pareilles et 2 largeurs pareilles.']}}
+  if(v===1){const c=R(2,12);return{title:'Le périmètre',html:`Un carré a des côtés de <b>${c} cm</b>. Quel est son périmètre (en cm) ?`,speak:`Un carré a des côtés de ${c} centimètres. Quel est son périmètre ?`,kind:'number',answer:4*c,hints:['Le périmètre, c’est le tour de la figure.','Un carré a 4 côtés de même longueur.']}}
+  const a=R(3,9),b=R(3,9),c=R(Math.abs(a-b)+1,a+b-1);if(v===2)return{title:'Le périmètre',html:'Quel est le périmètre de ce triangle (en cm) ?'+svg(240,170,`<polygon points="30,140 210,140 90,30" fill="#e7f5ff" stroke="#1c7ed6" stroke-width="4" stroke-linejoin="round"/><text x="120" y="164" text-anchor="middle" font-size="18" font-weight="800">${a} cm</text><text x="54" y="80" text-anchor="end" font-size="18" font-weight="800">${b} cm</text><text x="158" y="80" font-size="18" font-weight="800">${c} cm</text>`,260),
+    speak:`Un triangle a des côtés de ${a}, ${b} et ${c} centimètres. Quel est son périmètre ?`,kind:'number',answer:a+b+c,hints:['Le périmètre, c’est le tour de la figure.','Additionne les longueurs des 3 côtés.']};
+  const s=[R(2,8),R(2,8),R(2,8),R(2,8)];return{title:'Le périmètre',html:`Une figure a 4 côtés qui mesurent <b>${s.join(' cm, ')} cm</b>. Quel est son périmètre (en cm) ?`,speak:`Une figure a 4 côtés qui mesurent ${s.join(', ')} centimètres. Quel est son périmètre ?`,kind:'number',answer:s.reduce((x,y)=>x+y),hints:['Le périmètre, c’est le tour de la figure.','Additionne les 4 longueurs.']}}
+/* Contenances et masses */
+const EST=[{q:'Combien contient environ une grande bouteille d’eau ?',a:'1 L',c:['1 L','10 L','1 cL','100 L']},{q:'Combien contient environ un verre ?',a:'20 cL',c:['20 cL','20 L','2 L','200 L']},
+ {q:'Combien contient environ une baignoire ?',a:'150 L',c:['150 L','15 cL','1 L','15 dL']},{q:'Combien pèse environ un chat ?',a:'4 kg',c:['4 kg','4 g','40 kg','400 kg']},
+ {q:'Combien pèse environ une pomme ?',a:'150 g',c:['150 g','150 kg','15 kg','1 g']},{q:'Combien pèse environ un enfant de 8 ans ?',a:'25 kg',c:['25 kg','25 g','250 kg','2 kg']},
+ {q:'Combien contient environ un seau ?',a:'10 L',c:['10 L','10 cL','1 cL','1000 L']},{q:'Combien pèse environ une plume ?',a:'1 g',c:['1 g','1 kg','10 kg','100 g']}];
+function genCont(){const v=R(0,5);
+  if(v===0){const k=R(1,9);return{title:'Les contenances',html:`${k} L = ? dL`,speak:`${k} litres, ça fait combien de décilitres ?`,kind:'number',answer:k*10,hints:['1 litre = 10 décilitres.',`Il y a ${k} fois 10 décilitres.`]}}
+  if(v===1){const k=R(1,9);return{title:'Les contenances',html:`${k} L = ? cL`,speak:`${k} litres, ça fait combien de centilitres ?`,kind:'number',answer:k*100,hints:['1 litre = 100 centilitres.',`Il y a ${k} fois 100 centilitres.`]}}
+  if(v===2){const k=R(1,9);return{title:'Les contenances',html:`${k} dL = ? cL`,speak:`${k} décilitres, ça fait combien de centilitres ?`,kind:'number',answer:k*10,hints:['1 décilitre = 10 centilitres.',`Il y a ${k} fois 10 centilitres.`]}}
+  if(v===3){const k=R(1,4),g=k*1000+P([-500,-200,200,500,0]);const a=`${k} kg`,b=`${fmtN(g)} g`;const ans=g===k*1000?'C’est pareil':g>k*1000?b:a;
+    return{title:'Les masses',html:`Qu’est-ce qui est le plus lourd : <b>${a}</b> ou <b>${b}</b> ?`,speak:`Qu’est-ce qui est le plus lourd : ${k} kilos ou ${g} grammes ?`,kind:'choice',choices:[a,b,'C’est pareil'],answer:ans,hints:['1 kg = 1 000 g.',`Transforme ${a} en grammes, puis compare.`]}}
+  const x=P(EST);return{title:x.q.includes('pèse')?'Les masses':'Les contenances',html:x.q,speak:x.q,kind:'choice',choices:MIX(x.c),answer:x.a,hints:['Imagine l’objet dans tes mains.','1 L, c’est une grande bouteille d’eau. 1 kg, c’est un paquet de sucre.']}}
+/* Tableaux et graphiques */
+const CATS=[['🍎','pomme','la pomme'],['🍌','banane','la banane'],['🍓','fraise','la fraise'],['🍊','orange','l’orange'],['🍇','raisin','le raisin']];
+function genData(){const cats=MIX(CATS).slice(0,4);let vals=MIX([2,3,4,5,6,7,8,9]).slice(0,4);const mx=10,bw=44,gap=18,ox=36,oy=10,H=200;
+  const useTable=Math.random()<0.3;let fig;
+  if(useTable)fig=`<table class="dtab"><tr><th>Fruit préféré</th>${cats.map(c=>`<th>${c[0]}<br>${c[1]}</th>`).join('')}</tr><tr><td>Élèves</td>${vals.map(v=>`<td>${v}</td>`).join('')}</tr></table>`;
+  else{let s='';for(let k=0;k<=mx;k+=2){const y=oy+H-k*H/mx;s+=`<line x1="${ox}" y1="${y}" x2="${ox+4*(bw+gap)}" y2="${y}" stroke="#e0d6f5" stroke-width="2"/><text x="${ox-8}" y="${y+6}" text-anchor="end" font-size="16" font-weight="700" fill="#6b4fa0">${k}</text>`}
+    cats.forEach((c,i)=>{const h=vals[i]*H/mx,x=ox+gap/2+i*(bw+gap);s+=`<rect x="${x}" y="${oy+H-h}" width="${bw}" height="${h}" rx="4" fill="${['#ff8fc8','#74c0fc','#8ce99a','#ffd43b'][i]}"/><text x="${x+bw/2}" y="${oy+H+28}" text-anchor="middle" font-size="24">${c[0]}</text><text x="${x+bw/2}" y="${oy+H+48}" text-anchor="middle" font-size="13" font-weight="700" fill="#6b4fa0">${c[1]}</text>`});
+    fig=svg(ox+4*(bw+gap)+8,oy+H+56,s,300)}
+  const v=R(0,2),i=R(0,3),j=(i+R(1,3))%4,lead=useTable?'Voici les fruits préférés des élèves de la classe.':'Ce graphique montre les fruits préférés des élèves de la classe.';
+  if(v===0)return{title:'Lire un '+(useTable?'tableau':'graphique'),html:`${lead}${fig}Combien d’élèves préfèrent ${cats[i][2]} ${cats[i][0]} ?`,speak:`Combien d’élèves préfèrent ${cats[i][2]} ?`,kind:'number',answer:vals[i],
+    hints:useTable?['Cherche la colonne du fruit, puis lis le nombre en dessous.','Le nombre est dans la ligne « Élèves ».']:['Trouve la barre du fruit, puis regarde jusqu’où elle monte.','Suis le haut de la barre avec ton doigt vers la gauche pour lire le nombre.']};
+  if(v===1){const best=cats[vals.indexOf(Math.max(...vals))][1];return{title:'Lire un '+(useTable?'tableau':'graphique'),html:`${lead}${fig}Quel fruit est le plus choisi ?`,speak:'Quel fruit est le plus choisi ?',kind:'choice',choices:cats.map(c=>c[1]),answer:best,
+    hints:useTable?['Compare les nombres de la ligne « Élèves ».','Cherche le plus grand nombre.']:['Cherche la barre la plus haute.','Plus la barre est haute, plus il y a d’élèves.']}}
+  return{title:'Lire un '+(useTable?'tableau':'graphique'),html:`${lead}${fig}Combien d’élèves de plus préfèrent ${cats[vals[i]>=vals[j]?i:j][2]} plutôt que ${cats[vals[i]>=vals[j]?j:i][2]} ?`,speak:'Combien d’élèves de plus ?',kind:'number',answer:Math.abs(vals[i]-vals[j]),
+    hints:['Lis d’abord les deux nombres.','Fais la soustraction : le plus grand moins le plus petit.']}}
+
+/* ================= Liste des thèmes (tous verrouillés au départ) ================= */
+window.CE2={
+ francais:[
+  {id:'futur',label:'Le futur',ic:'🔮',gen:genTense('fu'),ecrit:0.4,strict:true,lock:1,d:'Conjugaison au futur'},
+  {id:'imparf',label:'L’imparfait',ic:'🕰️',gen:genTense('im'),ecrit:0.4,strict:true,lock:1,d:'Conjugaison à l’imparfait'},
+  {id:'pcomp',label:'Le passé composé',ic:'⏪',gen:genTense('pc'),ecrit:0.3,strict:true,lock:1,d:'Conjugaison au passé composé (avec avoir et être)'},
+  {id:'temps',label:'Présent, passé ou futur ?',ic:'⏳',gen:genWhichTense,lock:1,d:'Reconnaître le temps d’un verbe'},
+  {id:'accord',label:'Les accords',ic:'🔗',bank:ACC,build:buildAcc,lock:1,d:'Accord sujet-verbe et accord dans le groupe du nom'},
+  {id:'pronom',label:'Les pronoms',ic:'👤',bank:PRO,build:buildPro,lock:1,d:'Remplacer un groupe du nom par il, elle, ils, elles, nous, vous'},
+  {id:'voc',label:'Familles de mots, préfixes, suffixes',ic:'🌳',bank:VOC,build:buildVoc,lock:1,d:'Vocabulaire : familles, préfixes, suffixes, radical'},
+  {id:'sons',label:'g/ge/gu, c/ç, m devant m b p',ic:'🔊',bank:SONS,build:buildSon,lock:1,d:'Orthographe des sons'},
+  {id:'invar',label:'Les mots invariables',ic:'📌',bank:INV,build:buildInv,lock:1,d:'Orthographe des mots invariables (toujours, beaucoup…)'},
+  {id:'lecture',label:'Compréhension de lecture',ic:'📖',bank:TXT.map(x=>Object.assign({q:x.t},x)),build:buildTxt,n:2,lock:1,d:'Lire un petit texte et répondre aux questions'}],
+ maths:[
+  {id:'mpos',label:'Multiplication posée',ic:'✖️',gen:genMulPos,n:6,lock:1,d:'Multiplier par un nombre à un chiffre'},
+  {id:'div',label:'Partages et divisions',ic:'➗',gen:genDiv,lock:1,d:'Partager, grouper, quotient et reste'},
+  {id:'frac',label:'Les fractions',ic:'🍕',gen:genFrac,lock:1,d:'Lire, reconnaître et comparer des fractions'},
+  {id:'figures',label:'Les figures',ic:'🔷',gen:genFig,lock:1,d:'Carré, rectangle, triangle, cercle, losange, hexagone'},
+  {id:'solides',label:'Les solides',ic:'🧊',gen:genSol,lock:1,d:'Cube, pavé, pyramide, cylindre, cône, boule'},
+  {id:'sym',label:'Angle droit et symétrie',ic:'🦋',gen:genSym,lock:1,d:'Reconnaître un angle droit et un axe de symétrie'},
+  {id:'quad',label:'Quadrillage et déplacements',ic:'🤖',gen:genQuad,lock:1,d:'Repérer une case, suivre un chemin'},
+  {id:'perim',label:'Le périmètre',ic:'📐',gen:genPerim,lock:1,d:'Calculer le tour d’une figure'},
+  {id:'cont',label:'Contenances et masses',ic:'🧴',gen:genCont,lock:1,d:'Litres, décilitres, centilitres, kilos et grammes'},
+  {id:'data',label:'Tableaux et graphiques',ic:'📊',gen:genData,lock:1,d:'Lire un tableau ou un graphique en barres'}]};
+})();
