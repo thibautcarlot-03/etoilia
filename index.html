@@ -50,6 +50,8 @@ h1{font-size:34px;margin:0 0 12px}h2{font-size:26px;margin:0 0 12px}
 .mascot img.cr-fee{animation:feeIdle 4.4s ease-in-out infinite}
 .mascot img.cr-phenix{animation:pheIdle 3.6s ease-in-out infinite}
 .mascot img.cr-sirene{animation:sirIdle 4.6s ease-in-out infinite}
+@keyframes hipIdle{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-10px) rotate(-2deg)}55%{transform:translateY(-4px) rotate(1deg)}80%{transform:translateY(-12px) rotate(2deg)}}
+.mascot img.cr-hippogriffe{animation:hipIdle 4s ease-in-out infinite}
 @keyframes sirIdle{0%,100%{transform:translate(0,0) rotate(0)}25%{transform:translate(-5px,-9px) rotate(-3deg)}50%{transform:translate(0,-14px) rotate(0)}75%{transform:translate(5px,-8px) rotate(3deg)}}
 .ptc.bubble{border-radius:50%;width:var(--s,14px);height:var(--s,14px);border:2px solid rgba(255,255,255,.95);background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.95) 0 18%,rgba(190,235,255,.35) 40%,rgba(160,200,255,.15));box-shadow:0 0 6px rgba(140,200,255,.8)}
 .mascot img.cr.zzz{animation:sleepy 5s ease-in-out infinite}
@@ -147,7 +149,8 @@ h1{font-size:34px;margin:0 0 12px}h2{font-size:26px;margin:0 0 12px}
 .xgift.open{animation:xopen .5s ease-out forwards}
 @keyframes xwob{0%,70%,100%{transform:translate(-50%,-50%) rotate(0)}78%{transform:translate(-50%,-50%) rotate(-12deg)}86%{transform:translate(-50%,-50%) rotate(10deg)}94%{transform:translate(-50%,-50%) rotate(-5deg)}}
 @keyframes xopen{to{transform:translate(-50%,-90%) scale(1.8);opacity:0}}
-.sbgpick{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:12px 0}.sbgpick button{border:4px solid transparent;border-radius:18px;padding:0;background:#eee;overflow:hidden;width:200px;cursor:pointer}
+.sthumb{width:100%;aspect-ratio:4/3;border-radius:14px;margin-bottom:6px}
+.sbgpick{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:12px 0}.sbgpick button{border:4px solid transparent;border-radius:18px;padding:0;background:#eee;overflow:hidden;width:200px;max-width:44%;cursor:pointer}
 .sbgpick button.on{border-color:#c05ad8}.sbgpick .th{display:block;width:100%;aspect-ratio:4/3;background-size:cover;background-position:center}.sbgpick b{display:block;padding:6px;font-size:16px}
 .scene .fallback span{position:absolute;pointer-events:none;line-height:1}.scene.hasimg .fallback{display:none}
 .scene .anim{position:absolute;bottom:4%;text-align:center;cursor:pointer}.scene .anim .mascot img,.scene .anim .mascot svg{max-width:100%}
@@ -254,8 +257,8 @@ label.lbl{display:block;font-weight:800;margin:12px 0 6px}
 <body>
 <div id="app"></div>
 <div id="toast"></div>
-<script src="lecons/lecons.js?v=2026-12-13x"></script>
-<script src="exercices.js?v=2026-12-13x"></script>
+<script src="lecons/lecons.js?v=2026-12-13y"></script>
+<script src="exercices.js?v=2026-12-13y"></script>
 <script>
 'use strict';
 /* =============== Utilitaires =============== */
@@ -290,7 +293,7 @@ function dec(n){const s=String(n),p=[];for(let i=0;i<s.length;i++){const d=+s[i]
 /* =============== Sauvegarde (uniquement sur la tablette) =============== */
 const KEY='etoilia-v1';
 /* Mise à jour automatique : si une nouvelle version est en ligne, on recharge (sauf en plein exercice) */
-const APP_V='2026-12-13x';
+const APP_V='2026-12-13y';
 function checkUpdate(){if(location.protocol==='file:')return;fetch('index.html?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const APP_V='([^']+)'/.exec(t);
   if(m&&m[1]!==APP_V&&!['quiz','flash'].includes(VIEW.name)&&sessionStorage.getItem('etoilia-upd')!==m[1]){sessionStorage.setItem('etoilia-upd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setTimeout(checkUpdate,4000);
@@ -373,13 +376,25 @@ const SIR_STAGES=[
  {n:'Gardienne du lagon',min:340,m:'{name} veille maintenant sur le lagon lunaire !'},
  {n:'Gardienne royale',min:470,m:'{name} reçoit sa couronne de perles : c’est une gardienne royale !'},
  {n:'Gardienne éternelle',min:650,m:'Incroyable ! {name} est maintenant la gardienne éternelle des marées !'}];
+const HIP_STAGES=[
+ {n:'Œuf d’opale',min:0,m:''},
+ {n:'Œuf fissuré',min:10,m:'Ton œuf d’opale se fissure… un petit œil violet te regarde !'},
+ {n:'Bébé hippogriffe',min:25,m:'L’œuf a éclos ! Surprise : c’est un bébé hippogriffe ! Voici {name} !'},
+ {n:'Petit hippogriffe',min:55,m:'{name} fait son tout premier bond !'},
+ {n:'Jeune hippogriffe',min:100,m:'Les ailes opalines de {name} grandissent !'},
+ {n:'Hippogriffe adolescent',min:160,m:'{name} s’envole au-dessus des montagnes !'},
+ {n:'Danseur du ciel',min:240,m:'{name} danse entre les nuages !'},
+ {n:'Hippogriffe des hauts cols',min:340,m:'{name} veille maintenant sur les hauts cols d’opale !'},
+ {n:'Hippogriffe royal',min:470,m:'{name} reçoit sa couronne : c’est un hippogriffe royal !'},
+ {n:'Gardien des pics d’opale',min:650,m:'Incroyable ! {name} est maintenant le gardien des pics d’opale !'}];
 /* Les créatures, dans l'ordre. mult : combien d'étoiles en plus il faut par rapport à l'alicorne */
 const CREATURES=[
- {id:'alicorne',nom:'Alicorne',dir:'img/',mult:2,stages:ALI_STAGES,legend:'Ton alicorne est devenue une légende ! 💫'},
+ {id:'alicorne',nom:'Alicorne',dir:'img/alicorne/',mult:2,stages:ALI_STAGES,legend:'Ton alicorne est devenue une légende ! 💫'},
  {id:'dragon',nom:'Dragon',dir:'img/dragon/',mult:2,stages:DRA_STAGES,legend:'Ton dragon est devenu une légende ! 🔥'},
  {id:'fee',nom:'Fée des rêves',dir:'img/fee/',mult:2,stages:FEE_STAGES,legend:'Ta fée est devenue une légende ! 🌙'},
  {id:'phenix',nom:'Phénix',dir:'img/phenix/',mult:2,stages:PHE_STAGES,legend:'Ton phénix est devenu une légende ! ☀️'},
- {id:'sirene',nom:'Sirène',dir:'img/sirene/',mult:2,stages:SIR_STAGES,legend:'Ta sirène est devenue une légende ! 🐚'}];
+ {id:'sirene',nom:'Sirène',dir:'img/sirene/',mult:2,stages:SIR_STAGES,legend:'Ta sirène est devenue une légende ! 🐚'},
+ {id:'hippogriffe',nom:'Hippogriffe',dir:'img/hippogriffe/',mult:2,stages:HIP_STAGES,legend:'Ton hippogriffe est devenu une légende ! 🏔️'}];
 const CUR=()=>CREATURES[S.cycle]||CREATURES[0];
 const STG=()=>CUR().stages;
 const LAST=9;
@@ -391,7 +406,7 @@ function eggChoices(){const r=CREATURES.map((_,c)=>c).filter(c=>c!==S.cycle&&!ra
 const NEXT_C=()=>CREATURES[eggChoices()[0]];
 const preloadEggs=()=>eggChoices().forEach(c=>loadStage(0,c));
 const hatched=(c,n)=>raised(c)||(S.cycle===c&&stageOf(S.stars)>=n);
-/* Images personnalisées : si img/stade1.png … img/stade10.png existent, elles remplacent les dessins */
+/* Images personnalisées : si <dossier de l'animal>/stade1.png … stade10.png existent, elles remplacent les dessins */
 const IMG={};
 const VARIANTS=['','-joie','-dodo'];
 function loadStage(i,c=S.cycle){const C=CREATURES[c]||CREATURES[0];return Promise.all(VARIANTS.map(v=>{const k=c+':'+i+v;if(k in IMG)return null;return new Promise(res=>{const im=new Image();im.onload=()=>{IMG[k]=im.src;res()};im.onerror=()=>{IMG[k]=null;res()};im.src=`${C.dir}stade${i+1}${v}.png`})}))}
@@ -780,6 +795,8 @@ const BADGES=[
  {id:'phatch',ic:'🪶',n:'Né du feu',d:'Faire éclore l’œuf de braise du phénix',t:()=>hatched(3,2)},
  {id:'plegend',ic:'☀️',n:'Roi du soleil',d:'Atteindre le dernier stade : « Phénix solaire »',t:()=>hatched(3,9)},
  {id:'shatch',ic:'🧜‍♀️',n:'Une sirène !',d:'Faire éclore la perle de lune',t:()=>hatched(4,2)},
+ {id:'hhatch',ic:'🪽',n:'Un hippogriffe !',d:'Faire éclore l’œuf d’opale',t:()=>hatched(5,2)},
+ {id:'hlegend',ic:'🏔️',n:'Gardien des sommets',d:'Atteindre le dernier stade : « Gardien des pics d’opale »',t:()=>hatched(5,9)},
  {id:'slegend',ic:'🐚',n:'Reine des marées',d:'Atteindre le dernier stade : « Gardienne éternelle » des marées',t:()=>hatched(4,9)},
 ];
 function checkBadges(ctx){const got=BADGES.filter(b=>!S.badges.includes(b.id)&&b.t(ctx));got.forEach(b=>S.badges.push(b.id));if(got.length){save();got.forEach((b,i)=>setTimeout(()=>toast(`${b.ic} Nouveau badge : ${b.n} !`),800+i*2600))}}
@@ -959,6 +976,8 @@ const PTC={alicorne:()=>({c:'spark',t:pick(['✦','✧','⭐']),col:pick(['#ff9f
    :{c:'dot',col:pick(['#e6d3ff','#ffffff','#f7c6ff']),glow:'#a66bff',s:rand(9,14),dy:rand(-60,40),dx:rand(-40,40),d:3},
  phenix:()=>Math.random()<0.3?{c:'spark',t:'🔥',s:rand(14,22),dy:-rand(70,120),dx:rand(-20,20),d:2,top:[40,90]}
    :{c:'dot',col:pick(['#ffb347','#ff7a2e','#ffd36e','#ff5a3c']),glow:'#ff6a00',s:rand(9,14),dy:-rand(70,130),dx:rand(-25,25),d:2.2},
+ hippogriffe:()=>Math.random()<0.5?{c:'spark',t:pick(['✦','✧','⭐']),col:pick(['#c9b3ff','#9fd8ff','#ffd6f5','#ffffff']),s:rand(16,26),dy:-rand(50,90),dx:rand(-30,30)}
+   :{c:'dot',col:pick(['#e9dcff','#d6f0ff','#ffffff']),glow:'#b79cff',s:rand(8,13),dy:rand(-70,-20),dx:rand(-40,40),d:3},
  sirene:()=>({c:'bubble',s:rand(10,22),dy:-rand(70,120),dx:rand(-20,20),d:3,top:[30,85]}),
  dragon:()=>Math.random()<0.6?{c:'smoke',s:rand(34,54),dy:-rand(40,70),dx:rand(-15,15),d:3.2,top:[8,30]}
    :{c:'dot',col:pick(['#9be37a','#5ccf9c','#ffd36e']),glow:'#2f9e5e',s:rand(8,12),dy:-rand(50,80),dx:rand(-20,20)}};
@@ -981,6 +1000,7 @@ function react(el,cls){if(!el)return;el.classList.remove('happy','yum','nope','y
 const PLAYV=['hab','walk','game'];
 const FOODS={alicorne:[['🥕','carotte','fav'],['🍎','pomme','like'],['🍭','barbe à papa','like'],['🥦','brocoli','bof']],
  dragon:[['🌶️','piment','fav'],['🫑','poivron grillé','like'],['🍖','viande grillée','like'],['🥬','salade','bof']],
+ hippogriffe:[['🍎','pomme dorée','fav'],['🥕','carotte','like'],['🍯','miel','like'],['🧅','oignon','bof']],
  sirene:[['🌿','algues sucrées','fav'],['🍉','pastèque','like'],['🫐','myrtilles','like'],['🌶️','piment','bof']],
  phenix:[['🔥','braises','fav'],['🌻','graines de tournesol','like'],['🍒','cerises','like'],['🧊','glaçon','bof']],
  fee:[['🍯','nectar de fleur','fav'],['🫐','myrtilles','like'],['🌸','pétales de fleur','like'],['🧀','fromage','bof']]};
@@ -989,7 +1009,9 @@ const SHOP=[
  {id:'t_bonbon',cat:'treat',ic:'🍬',n:'Bonbon arc-en-ciel',p:20},{id:'t_biscuit',cat:'treat',ic:'🍪',n:'Biscuit étoilé',p:20},
  {id:'j_balle',cat:'toy',ic:'⚽',n:'Balle',p:40},{id:'j_bulles',cat:'toy',ic:'🫧',n:'Bulles',p:40},{id:'j_ruban',cat:'toy',ic:'🎀',n:'Ruban',p:45},
  {id:'j_doudou',cat:'toy',ic:'🧸',n:'Doudou',p:50},{id:'j_cerf',cat:'toy',ic:'🪁',n:'Cerf-volant',p:60},
- {id:'l_montagne',cat:'place',ic:'🏔️',n:'La montagne',p:200},{id:'l_ciel',cat:'place',ic:'☁️',n:'Au-dessus des nuages',p:200},{id:'l_lac',cat:'place',ic:'🌙',n:'Le lac étoilé',p:200}];
+ {id:'l_montagne',cat:'place',ic:'🏔️',n:'La montagne',p:200},{id:'l_ciel',cat:'place',ic:'☁️',n:'Au-dessus des nuages',p:200},{id:'l_lac',cat:'place',ic:'🌙',n:'Le lac étoilé',p:200},
+ {id:'s_ile',cat:'sanct',bg:'s-ile-celeste',n:'Sanctuaire céleste',p:300},{id:'s_automne',cat:'sanct',bg:'s-automne',n:'Sanctuaire d’automne',p:300},
+ {id:'s_tropical',cat:'sanct',bg:'s-tropical',n:'Oasis tropicale',p:350},{id:'s_foret',cat:'sanct',bg:'s-foret',n:'Forêt émeraude',p:350},{id:'s_quartz',cat:'sanct',bg:'s-quartz',n:'Oasis de quartz rose',p:400}];
 /* Les anciennes décorations (emoji) ont été retirées de la boutique : celles déjà achetées sont remboursées une fois */
 const OLD_DECO={d_fleurs:80,d_champi:80,d_arbre:90,d_lanterne:100,d_papillons:120,d_fontaine:150,d_arc:150};
 (function refundDeco(){const had=S.play.own.filter(id=>id in OLD_DECO);if(!had.length)return;const n=had.reduce((a,id)=>a+OLD_DECO[id],0);
@@ -997,15 +1019,15 @@ const OLD_DECO={d_fleurs:80,d_champi:80,d_arbre:90,d_lanterne:100,d_papillons:12
 const PLACES=[{id:'prairie',ic:'🌼',n:'La prairie fleurie',free:1},{id:'foret',ic:'🌲',n:'La forêt enchantée',free:1},{id:'plage',ic:'🏖️',n:'La plage',free:1},
  {id:'montagne',ic:'🏔️',n:'La montagne'},{id:'ciel',ic:'☁️',n:'Au-dessus des nuages'},{id:'lac',ic:'🌙',n:'Le lac étoilé'}];
 /* Décors : img/sanctuaire/<nom>.png si l'image existe, sinon un fond dessiné */
-const SC_BG={sanctuaire:'linear-gradient(#bfe3ff 0%,#eef8ff 58%,#b9eaa8 58%,#86cf7f 100%)','sanctuaire-noel':'linear-gradient(#c9d8ff,#f1f5ff 58%,#ffffff 58%,#dfe9f6)',
+const SC_BG={'s-ile-celeste':'linear-gradient(#2b2f78,#5a5fb8 55%,#3f7fc4 55%,#2d5f9e)','s-automne':'linear-gradient(#f2a46b,#ffd8a8 55%,#d99a4a 55%,#b9772f)','s-tropical':'linear-gradient(#7fd3ff,#d9f4ff 55%,#9fe07a 55%,#6cc25a)','s-foret':'linear-gradient(#3d8f6a,#9fd8a8 55%,#6cbf5a 55%,#4f9a44)','s-quartz':'linear-gradient(#e9a3c9,#ffd9c2 55%,#f4c08a 55%,#e3a468)',sanctuaire:'linear-gradient(#bfe3ff 0%,#eef8ff 58%,#b9eaa8 58%,#86cf7f 100%)','sanctuaire-noel':'linear-gradient(#c9d8ff,#f1f5ff 58%,#ffffff 58%,#dfe9f6)',
  'habitat-alicorne':'linear-gradient(#ffd6f0,#efe2ff 58%,#c9f1bd 58%,#97d68b)','habitat-dragon':'linear-gradient(#ff9f7a,#ffd7a0 58%,#c79a74 58%,#94694c)',
- 'habitat-sirene':'linear-gradient(#b9a6e8,#e3dcff 50%,#7fd6e0 50%,#4fb5c9)','habitat-phenix':'linear-gradient(#ffcf7a,#ffe9b8 58%,#e6b77a 58%,#c98d52)','habitat-fee':'linear-gradient(#2f2c63,#7d68b8 58%,#86b394 58%,#527f66)',
+ 'habitat-hippogriffe':'linear-gradient(#cdbdf2,#efe8ff 58%,#e2efb8 58%,#c3d996)','habitat-sirene':'linear-gradient(#b9a6e8,#e3dcff 50%,#7fd6e0 50%,#4fb5c9)','habitat-phenix':'linear-gradient(#ffcf7a,#ffe9b8 58%,#e6b77a 58%,#c98d52)','habitat-fee':'linear-gradient(#2f2c63,#7d68b8 58%,#86b394 58%,#527f66)',
  'balade-prairie':'linear-gradient(#cfeaff,#f2fbff 58%,#bff0a6 58%,#7fcf6c)','balade-foret':'linear-gradient(#bfe8c9,#e3f6e6 58%,#7cbf7a 58%,#4e9a57)',
  'balade-plage':'linear-gradient(#a8dcff,#e6f6ff 50%,#7cc7f0 50%,#7cc7f0 62%,#ffe7b0 62%,#f5d08a)','balade-montagne':'linear-gradient(#bcd6ff,#eef4ff 58%,#c9d3c4 58%,#97a88f)',
  'balade-ciel':'linear-gradient(#8fc8ff,#d8ecff 62%,#ffffff 62%,#eef4ff)','balade-lac':'linear-gradient(#1f2156,#4b4a92 58%,#3d5fa0 58%,#2a3f78)'};
 const SC_DECO={'sanctuaire-noel':[['🎄',42,14,100],['⛄',10,58,60],['❄️',80,10,40],['❄️',20,8,30]],sanctuaire:[['🏰',40,18,90],['☁️',10,8,60],['☁️',78,12,50],['🌷',30,70,34],['🌼',70,74,34]],
  'habitat-alicorne':[['🌈',8,6,90],['☁️',70,8,60],['🌸',12,72,36],['🌼',84,76,36]],'habitat-dragon':[['🌋',70,14,90],['💰',10,70,44],['🔥',84,72,36],['🪨',20,52,40]],
- 'habitat-sirene':[['🌙',76,6,60],['🐚',12,74,40],['🪸',84,70,48],['🫧',40,60,30]],'habitat-phenix':[['☀️',76,4,80],['🌋',6,20,80],['🔥',84,72,36],['🌵',14,66,44]],'habitat-fee':[['🌙',76,6,70],['⭐',20,10,30],['✨',50,16,28],['🍄',10,70,44],['🌸',86,72,36]],
+ 'habitat-hippogriffe':[['🏔️',60,8,110],['☁️',14,10,60],['🌸',10,74,36],['🪶',84,72,36]],'habitat-sirene':[['🌙',76,6,60],['🐚',12,74,40],['🪸',84,70,48],['🫧',40,60,30]],'habitat-phenix':[['☀️',76,4,80],['🌋',6,20,80],['🔥',84,72,36],['🌵',14,66,44]],'habitat-fee':[['🌙',76,6,70],['⭐',20,10,30],['✨',50,16,28],['🍄',10,70,44],['🌸',86,72,36]],
  'balade-prairie':[['🌼',8,72,36],['🌷',40,80,30],['🌻',86,70,40],['☁️',20,8,50]],'balade-foret':[['🌲',2,24,110],['🌳',80,22,110],['🍄',40,80,34]],
  'balade-plage':[['🌴',4,26,100],['🐚',60,82,32],['⛱️',84,58,60],['☀️',80,4,60]],'balade-montagne':[['🏔️',8,10,130],['⛰️',62,16,110],['🌲',88,56,50]],
  'balade-ciel':[['☁️',10,40,90],['☁️',60,52,110],['🌈',30,6,90],['☀️',84,4,56]],'balade-lac':[['🌙',78,6,60],['⭐',20,8,26],['⭐',50,14,22],['🌲',4,40,80],['🪷',60,74,36]]};
@@ -1021,15 +1043,15 @@ const VIDS={},VORDER=[];
    - neige légère sur toutes les scènes du sanctuaire ;
    - un cadeau caché par jour (sanctuaire, un habitat ou une balade) ;
    - à partir du 25 : le sanctuaire de Noël offert (quand son image existe : XMAS_SANCT). */
-const XMAS_SANCT=false; // passer à true quand img/sanctuaire/sanctuaire-noel.jpg est ajoutée
-const SANCTS=[{id:'sanctuaire',n:'Sanctuaire du lagon'},{id:'sanctuaire-noel',n:'Sanctuaire de Noël',own:'s_noel'}];
+const XMAS_SANCT=true; // passer à true quand img/sanctuaire/sanctuaire-noel.jpg est ajoutée
+const SANCTS=[{id:'sanctuaire',n:'Sanctuaire enchanté'},{id:'sanctuaire-noel',n:'Château enneigé de Noël',own:'s_noel'},...SHOP.filter(x=>x.cat==='sanct').map(x=>({id:x.bg,n:x.n,own:x.id}))];
 function isXmas(){const d=new Date(),m=d.getMonth()+1;return m===12||(m===1&&d.getDate()<=6)}
 function isXmasGiftDay(){const d=new Date(),m=d.getMonth()+1,j=d.getDate();return (m===12&&j>=25)||(m===1&&j<=6)}
 const SNOW=Array.from({length:36},()=>{const z=6+Math.random()*7,d=7+Math.random()*7;return `<i style="left:${(Math.random()*100).toFixed(1)}%;width:${z.toFixed(1)}px;height:${z.toFixed(1)}px;animation-duration:${d.toFixed(1)}s;animation-delay:-${(Math.random()*d).toFixed(1)}s;opacity:${(.55+Math.random()*.4).toFixed(2)}"></i>`}).join('');
 function xm(){if(!S.xmas||typeof S.xmas!=='object')S.xmas={day:null,where:null,x:0,y:0,found:false,n:0};return S.xmas}
 function xmasToday(){const X=xm(),t=today();if(X.day!==t){X.day=t;X.where=pick(['sanctuaire','habitat','balade']);const left=Math.random()<.5;X.x=left?rand(5,14):rand(84,93);X.y=rand(58,80);X.found=false;save()}return X}
 function xmasLayer(name){if(!isXmas())return '';let h=`<div class="snow">${SNOW}</div>`;const X=xmasToday();
-  if(!X.found&&VIEW.name!=='game'&&name.split('-')[0]===X.where)h+=`<button class="xgift" aria-label="Cadeau" style="left:${X.x}%;top:${X.y}%" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation();openXGift(this)">🎁</button>`;
+  if(!X.found&&VIEW.name!=='game'&&(VIEW.name==='sanct'?'sanctuaire':name.split('-')[0])===X.where)h+=`<button class="xgift" aria-label="Cadeau" style="left:${X.x}%;top:${X.y}%" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation();openXGift(this)">🎁</button>`;
   return h}
 function openXGift(b){const X=xm();if(X.found)return;X.found=true;X.n=(X.n||0)+1;b.classList.add('open');setTimeout(()=>b.remove(),500);
   const r=Math.random();let msg;
@@ -1044,7 +1066,7 @@ function xmasHint(){const X=xmasToday();return X.found?'🎄 Tu as trouvé le ca
 const ownSanct=x=>!x.own||S.play.own.includes(x.own);
 function sanctBg(){const x=SANCTS.find(x=>x.id===S.sanctSel);return x&&ownSanct(x)?x.id:'sanctuaire'}
 function pickSanct(){const m=document.createElement('div');m.className='modal';
-  m.innerHTML=`<div class="card center"><h1>🏞️ Choisis ton sanctuaire</h1><div class="sbgpick">${SANCTS.filter(ownSanct).map(x=>`<button class="${sanctBg()===x.id?'on':''}" data-id="${x.id}"><span class="th" style="background-image:url('img/sanctuaire/${x.id}.jpg'),${SC_BG[x.id]}"></span><b>${x.n}</b></button>`).join('')}</div><button class="btn light">Fermer</button></div>`;
+  m.innerHTML=`<div class="card center" style="max-height:90vh;overflow:auto;max-width:760px"><h1>🏞️ Choisis ton sanctuaire</h1><div class="sbgpick">${SANCTS.filter(ownSanct).map(x=>`<button class="${sanctBg()===x.id?'on':''}" data-id="${x.id}"><span class="th" style="background-image:url('img/sanctuaire/${x.id}.jpg'),${SC_BG[x.id]}"></span><b>${x.n}</b></button>`).join('')}</div><button class="btn light">Fermer</button></div>`;
   document.body.appendChild(m);m.querySelectorAll('.sbgpick button').forEach(b=>b.onclick=()=>{S.sanctSel=b.dataset.id;save();m.remove();rSanct()});m.querySelector('.btn').onclick=()=>m.remove()}
 /* Le cadeau du 25 décembre : le sanctuaire de Noël, offert une fois */
 function xmasGift25(force){if(!XMAS_SANCT||S.play.own.includes('s_noel'))return;if(!force&&(!isXmasGiftDay()||VIEW.name!=='home'||document.querySelector('.modal,.vmodal')))return;
@@ -1206,14 +1228,14 @@ function endGame(){const g=GAME;stopGame();if(!g)return;const x=S.sanctuary[g.i]
 
 /* ---- Boutique ---- */
 let SHOPTAB='treat';
-function rShop(){const tabs=[['treat','🍬 Friandises'],['toy','⚽ Jouets'],['place','🗺️ Lieux']];
+function rShop(){const tabs=[['treat','🍬 Friandises'],['toy','⚽ Jouets'],['place','🗺️ Lieux'],['sanct','🏰 Sanctuaires']];
   $app.innerHTML=hud(backBtn('sanct'))+`<h1 style="margin:4px 0">🛍️ La boutique</h1><p class="small" style="font-size:16px">Chaque étoile gagnée en travaillant te donne 1 pépite 🪙.</p>
   <div class="tabs">${tabs.map(([k,l])=>`<button class="tab ${SHOPTAB===k?'on':''}" onclick="SHOPTAB='${k}';rShop()">${l}</button>`).join('')}</div>
   <div class="shopgrid">${SHOP.filter(s=>s.cat===SHOPTAB).map(s=>{const owned=s.cat!=='treat'&&S.play.own.includes(s.id),cnt=S.play.inv[s.id]||0,can=S.play.peps>=s.p;
-    return `<div class="item"><div class="iic">${s.ic}</div><b>${s.n}</b><span class="small">${s.cat==='treat'?'Tous les animaux adorent !'+(cnt?` · J’en ai ${cnt}`:''):s.cat==='toy'?'Pour jouer dans l’habitat':s.cat==='deco'?'Pour décorer le sanctuaire':'Un nouveau lieu de balade'}</span>
+    return `<div class="item">${s.cat==='sanct'?`<div class="sthumb" style="background:url('img/sanctuaire/${s.bg}.jpg') center/cover,${SC_BG[s.bg]}"></div>`:`<div class="iic">${s.ic}</div>`}<b>${s.n}</b><span class="small">${s.cat==='treat'?'Tous les animaux adorent !'+(cnt?` · J’en ai ${cnt}`:''):s.cat==='toy'?'Pour jouer dans l’habitat':s.cat==='sanct'?'Un nouveau décor pour ton sanctuaire':'Un nouveau lieu de balade'}</span>
      ${owned?'<div class="small" style="font-size:16px">✅ Déjà à toi</div>':`<button class="btn ${can?'pink':'light'}" ${can?`onclick="buy('${s.id}')"`:'disabled'}>${s.p} 🪙</button>`}</div>`}).join('')}</div>`}
 function buy(id){const s=SHOP.find(s=>s.id===id);if(!s||S.play.peps<s.p||(s.cat!=='treat'&&S.play.own.includes(id)))return;if(!confirm(`Acheter « ${s.n} » pour ${s.p} pépites ?`))return;
-  S.play.peps-=s.p;if(s.cat==='treat')S.play.inv[id]=(S.play.inv[id]||0)+1;else S.play.own.push(id);save();confetti(15);toast(`${s.ic} ${s.n} : c’est à toi !`);say('Super achat !');rShop()}
+  S.play.peps-=s.p;if(s.cat==='treat')S.play.inv[id]=(S.play.inv[id]||0)+1;else S.play.own.push(id);if(s.cat==='sanct')S.sanctSel=s.bg;save();confetti(15);toast(s.cat==='sanct'?`🏰 ${s.n} : c’est à toi ! Il est installé dans ton sanctuaire (bouton « Changer de décor » pour revenir à un autre).`:`${s.ic} ${s.n} : c’est à toi !`);say('Super achat !');rShop()}
 
 /* ---------- Badges ---------- */
 function rBadges(){$app.innerHTML=`<div class="top">${backBtn()}<h1 style="margin:0">🏅 Mes badges</h1></div><div class="badges">
@@ -1381,7 +1403,7 @@ function setTest(on){if(on&&!confirm('Activer le mode test sur cet appareil ?\n\
   on?localStorage.setItem(TESTK,'1'):localStorage.removeItem(TESTK);rParent()}
 function tAct(f){f();save();checkBadges();rParent();toast('🧪 C’est fait')}
 const tStage=d=>{const st=Math.min(LAST,Math.max(0,stageOf(S.stars)+d));S.stars=Math.max(S.stars,th(st))};
-function tAllSanct(){CREATURES.forEach((C,c)=>{if(c!==S.cycle&&!raised(c))S.sanctuary.push({c,name:['Ali','Drago','Lunette','Flamme','Perle'][c]||C.nom,date:today()})})}
+function tAllSanct(){CREATURES.forEach((C,c)=>{if(c!==S.cycle&&!raised(c))S.sanctuary.push({c,name:['Ali','Drago','Lunette','Flamme','Perle','Plume'][c]||C.nom,date:today()})})}
 function pTest(){const b=(l,f,cl='light')=>`<button class="btn ${cl}" style="padding:8px 14px;font-size:16px" onclick="tAct(()=>{${f}})">${l}</button>`;
   if(!isTest())return `<div class="sect"><h2>🧪 Mode test</h2><p class="small">Pour essayer l’appli sur un autre appareil (votre PC) sans toucher à la progression de Justine. Les données sont propres à chaque appareil.</p>
    <button class="btn light" onclick="setTest(true)">Activer le mode test sur cet appareil</button></div>`;
