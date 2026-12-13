@@ -407,6 +407,64 @@ function genData(){const cats=MIX(CATS).slice(0,4);let vals=MIX([2,3,4,5,6,7,8,9
   return{title:'Lire un '+(useTable?'tableau':'graphique'),html:`${lead}${fig}Combien d’élèves de plus préfèrent ${cats[vals[i]>=vals[j]?i:j][2]} plutôt que ${cats[vals[i]>=vals[j]?j:i][2]} ?`,speak:'Combien d’élèves de plus ?',kind:'number',answer:Math.abs(vals[i]-vals[j]),
     hints:['Lis d’abord les deux nombres.','Fais la soustraction : le plus grand moins le plus petit.']}}
 
+/* ================= ENCADRER ET ARRONDIR ================= */
+const UNAME={10:'dizaine',100:'centaine',1000:'millier'};
+function encLine(n,lo,u){const X=v=>30+(v-lo)/u*460;let s=`<line x1="20" y1="70" x2="500" y2="70" stroke="#6b4fa0" stroke-width="4"/>`;
+  for(let i=0;i<=10;i++){const x=X(lo+i*u/10),big=i%5===0;s+=`<line x1="${x}" y1="${big?56:62}" x2="${x}" y2="${big?84:78}" stroke="#6b4fa0" stroke-width="${big?3:2}"/>`}
+  s+=`<text x="${X(lo)}" y="108" text-anchor="middle" font-size="18" font-weight="bold" fill="#3b2f5c">${fmtN(lo)}</text><text x="${X(lo+u)}" y="108" text-anchor="middle" font-size="18" font-weight="bold" fill="#3b2f5c">${fmtN(lo+u)}</text><text x="${X(lo+u/2)}" y="104" text-anchor="middle" font-size="13" fill="#868e96">${fmtN(lo+u/2)}</text>`;
+  const x=X(n);s+=`<polygon points="${x-9},26 ${x+9},26 ${x},48" fill="#1c7ed6"/><text x="${x}" y="20" text-anchor="middle" font-size="18" font-weight="bold" fill="#1c7ed6">${fmtN(n)}</text>`;
+  return svg(520,118,s)}
+function genEnc(){const v=R(0,9),u=P([10,100,100,1000]);let n;do n=R(1001,9989);while(n%u===0||n%u===u/2||(u===10&&n%100<10));const lo=Math.floor(n/u)*u,hi=lo+u,ar=n-lo<u/2?lo:hi;
+  const H=['Cherche les deux '+UNAME[u]+'s qui entourent '+fmtN(n)+'. Regarde la droite graduée !',`Le milieu entre ${fmtN(lo)} et ${fmtN(hi)} est ${fmtN(lo+u/2)}. Est-ce que ${fmtN(n)} est avant ou après le milieu ?`];
+  if(v<4)return{title:'Arrondir un nombre',html:`Arrondis <b>${fmtN(n)}</b> à la <b>${UNAME[u]}</b> la plus proche.${v<2?encLine(n,lo,u):''}`,speak:`Arrondis ${n} à la ${UNAME[u]} la plus proche.`,kind:'number',answer:ar,hints:H};
+  if(v<6)return{title:'Plus près de…',html:`Le nombre <b>${fmtN(n)}</b> est-il plus près de ${fmtN(lo)} ou de ${fmtN(hi)} ?${encLine(n,lo,u)}`,speak:`Le nombre ${n} est-il plus près de ${lo} ou de ${hi} ?`,kind:'choice',choices:[fmtN(lo),fmtN(hi)],answer:fmtN(ar),hints:H};
+  if(v<8){const c=MIX([`${fmtN(lo)} et ${fmtN(hi)}`,`${fmtN(lo-u)} et ${fmtN(lo)}`,`${fmtN(hi)} et ${fmtN(hi+u)}`,u<1000?`${fmtN(lo)} et ${fmtN(lo+10*u)}`:`${fmtN(lo-u)} et ${fmtN(hi+u)}`]);
+    return{title:'Encadrer un nombre',html:`Entre quels ${UNAME[u]}s qui se suivent se trouve <b>${fmtN(n)}</b> ?`,speak:`Entre quels ${UNAME[u]}s qui se suivent se trouve ${n} ?`,kind:'choice',choices:c,answer:`${fmtN(lo)} et ${fmtN(hi)}`,
+     hints:[`Une ${UNAME[u]} plus petite que ${fmtN(n)}, et la ${UNAME[u]} juste après.`,`Remplace les chiffres de droite par des 0 : ${fmtN(lo)}… puis ajoute 1 ${UNAME[u]}.`]}}
+  const a=R(1,8)*100+P([-2,-1,1,2,3]),b=R(1,8)*100+P([-3,-1,1,2]),e=Math.round(a/100)*100+Math.round(b/100)*100;
+  return{title:'Calcul approché',html:`Environ combien font <b>${a} + ${b}</b> ?`,speak:`Environ combien font ${a} plus ${b} ?`,kind:'choice',choices:MIX(uniq([e,e-100,e+100,e*10]).map(fmtN)),answer:fmtN(e),
+   hints:['Arrondis chaque nombre à la centaine la plus proche.',`${a} est presque ${Math.round(a/100)*100}, et ${b} est presque ${Math.round(b/100)*100}.`]}}
+
+/* ================= COMPARER DES AIRES ================= */
+function polyo(s,N){const set=new Set(['2-2']);while(set.size<s){const k=P([...set]).split('-').map(Number),d=P([[1,0],[-1,0],[0,1],[0,-1]]),c=k[0]+d[0],r=k[1]+d[1];if(c>=0&&r>=0&&c<N&&r<N)set.add(c+'-'+r)}
+  const cells=[...set].map(x=>x.split('-').map(Number)),mc=Math.min(...cells.map(x=>x[0])),mr=Math.min(...cells.map(x=>x[1]));return cells.map(([c,r])=>[c-mc,r-mr])}
+const shapeKey=cs=>cs.map(x=>x.join('-')).sort().join('|');
+function figPanel(cells,ox,cs,fill,N){const w=Math.max(...cells.map(x=>x[0]))+1,h=Math.max(...cells.map(x=>x[1]))+1,dx=ox+Math.floor((N-w)/2)*cs,dy=10+Math.floor((N-h)/2)*cs;
+  return cells.map(([c,r])=>`<rect x="${dx+c*cs}" y="${dy+r*cs}" width="${cs}" height="${cs}" fill="${fill}" stroke="#5f3dc4" stroke-width="2"/>`).join('')}
+function gridBg(ox,cs,N){let s='';for(let i=0;i<=N;i++)s+=`<line x1="${ox+i*cs}" y1="10" x2="${ox+i*cs}" y2="${10+N*cs}" stroke="#dee2e6" stroke-width="1.5"/><line x1="${ox}" y1="${10+i*cs}" x2="${ox+N*cs}" y2="${10+i*cs}" stroke="#dee2e6" stroke-width="1.5"/>`;return s}
+function genAire(){const v=R(0,9),N=6,cs=26,PW=N*cs,gap=24;
+  if(v<3){const s=R(5,13),cells=polyo(s,N),c2=34;return{title:'Mesurer une aire',html:`Combien de carreaux mesure l’<b>aire</b> de cette figure ?${svg(N*c2+20,N*c2+20,gridBg(10,c2,N)+figPanel(cells,10,c2,'#ffc9de',N))}`,speak:'Combien de carreaux mesure l’aire de cette figure ?',kind:'number',answer:s,
+    hints:['L’aire, c’est la surface à l’intérieur de la figure : compte les carreaux coloriés.','Compte ligne par ligne, et barre-les dans ta tête pour ne pas en oublier.']}}
+  if(v<7){const big=Math.random()<0.5;let sz;do sz=[R(4,12),R(4,12),R(4,12)];while(new Set(sz).size<3||Math.max(...sz)-Math.min(...sz)<2);
+    const figs=sz.map(s=>polyo(s,N)),ans=sz.indexOf(big?Math.max(...sz):Math.min(...sz));let bg='';const items=figs.map((f,i)=>{const ox=10+i*(PW+gap);bg+=gridBg(ox,cs,N)+`<text x="${ox+PW/2}" y="${N*cs+36}" text-anchor="middle" font-size="20" font-weight="bold" fill="#3b2f5c" pointer-events="none">${'ABC'[i]}</text>`;
+      return{k:'ABC'[i],f:'#a5d8ff',s:`<rect x="${ox}" y="10" width="${PW}" height="${PW}" fill="transparent"/>`+figPanel(f,ox,cs,'{F}',N)}});
+    return{title:'Comparer des aires',html:`Touche la figure qui a la <b>${big?'plus grande':'plus petite'} aire</b>.`,speak:`Touche la figure qui a la ${big?'plus grande':'plus petite'} aire.`,kind:'widget',w0:{t:'pick',sel:null,w:3*PW+2*gap+20,h:N*cs+46,bg,fg:'',items,msg:'Touche une figure, puis valide ✓'},answer:'ABC'[ans],
+     hints:['L’aire, c’est la place que prend la figure : compte les carreaux de chaque figure.','Attention : une figure longue n’a pas forcément une plus grande aire !']}}
+  if(v<9){const s=R(5,10),ref=polyo(s,N);let same;do same=polyo(s,N);while(shapeKey(same)===shapeKey(ref));const o=[same,polyo(s+P([-2,-1,1,2]),N),polyo(s+P([-3,3,2]),N)].map((f,i)=>({f,ok:i===0}));const ord=MIX(o);
+    let bg=gridBg(10,cs,N)+figPanel(ref,10,cs,'#ff8fc8',N)+`<line x1="${PW+22}" y1="10" x2="${PW+22}" y2="${PW+10}" stroke="#adb5bd" stroke-width="3" stroke-dasharray="6 5"/>`;const W=4*PW+3*gap+20;
+    const items=ord.map((x,i)=>{const ox=10+(i+1)*(PW+gap);bg+=gridBg(ox,cs,N)+`<text x="${ox+PW/2}" y="${N*cs+36}" text-anchor="middle" font-size="20" font-weight="bold" fill="#3b2f5c" pointer-events="none">${'ABC'[i]}</text>`;return{k:'ABC'[i],f:'#a5d8ff',s:`<rect x="${ox}" y="10" width="${PW}" height="${PW}" fill="transparent"/>`+figPanel(x.f,ox,cs,'{F}',N)}});
+    return{title:'Même aire',html:'Touche la figure qui a <b>la même aire</b> que la figure rose.',speak:'Touche la figure qui a la même aire que la figure rose.',kind:'widget',w0:{t:'pick',sel:null,w:W,h:N*cs+46,bg,fg:'',items,msg:'Touche une figure bleue, puis valide ✓'},answer:'ABC'[ord.findIndex(x=>x.ok)],
+     hints:['Compte les carreaux de la figure rose.','Cherche la figure bleue qui a le même nombre de carreaux, même si sa forme est différente.']}}
+  return P([{title:'L’aire',html:'Qu’est-ce que l’aire d’une figure ?',speak:'Qu’est-ce que l’aire d’une figure ?',kind:'choice',choices:MIX(['la surface à l’intérieur de la figure','la longueur du tour de la figure','le nombre de côtés','la hauteur de la figure']),answer:'la surface à l’intérieur de la figure',hints:['Le tour de la figure, c’est le périmètre.','L’aire, c’est toute la place qu’elle occupe, comme de la peinture à l’intérieur.']},
+   {title:'L’aire',html:'Deux figures de formes différentes peuvent-elles avoir la même aire ?',speak:'Deux figures de formes différentes peuvent-elles avoir la même aire ?',kind:'choice',choices:['oui','non'],answer:'oui',hints:['Avec 4 carreaux, on peut faire une ligne ou un carré.','La forme change, mais le nombre de carreaux reste le même.']}])}
+
+/* ================= CALCULER UNE DURÉE ================= */
+const fmtD=d=>d<60?`${d} min`:`${Math.floor(d/60)} h${d%60?' '+String(d%60).padStart(2,'0')+' min':''}`;
+const hm=t=>fmtH(Math.floor(t/60),t%60);
+const ACTS=[['Le film commence','dure'],['Le match de foot commence','dure'],['La séance de piscine commence','dure'],['Le trajet en train part','dure'],['La visite du musée commence','dure']];
+function genDuree(){const v=R(0,9),H=['Avance d’abord jusqu’à l’heure pile, puis compte les minutes qui restent.','1 heure = 60 minutes. Tu peux t’aider d’une horloge.'];
+  if(v<3){const st=R(8,17)*60+P([0,10,15,20,30,40,45,50]),d=P([15,20,30,40,45,50,60,75,90,105,120,135]),en=st+d,[a]=P(ACTS);
+    return{title:'Calculer une durée',html:`${a} à <b>${hm(st)}</b> et dure <b>${fmtD(d)}</b>.<br>À quelle heure se termine-t-il ?`,speak:`${a} à ${hm(st)} et dure ${fmtD(d)}. À quelle heure se termine-t-il ?`,kind:'choice',choices:MIX(uniq([hm(en),hm(en+15),hm(en-10),d>=60&&d%60?hm(st+60*Math.floor(d/60)):hm(en+60)])),answer:hm(en),hints:H}}
+  if(v<6){const am=v<5,st=(am?R(8,10):R(13,17))*60+P([0,15,30,45]),d=P([15,30,45,60,75,90,120]),en=st+d;
+    const clk=am?`<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><div class="center"><b>Début</b>${clockSVG(Math.floor(st/60),st%60)}</div><div class="center"><b>Fin</b>${clockSVG(Math.floor(en/60),en%60)}</div></div>`:'';
+    return{title:'Combien de temps ?',html:am?`Combien de temps s’est-il passé entre ces deux horloges (le matin) ?${clk}`:`La sortie au parc commence à <b>${hm(st)}</b> et se termine à <b>${hm(en)}</b>. Combien de temps dure-t-elle ?`,speak:am?'Combien de temps s’est-il passé entre ces deux horloges ?':`La sortie au parc commence à ${hm(st)} et se termine à ${hm(en)}. Combien de temps dure-t-elle ?`,
+     kind:'choice',choices:MIX(uniq([d,d+15,Math.abs(d-15)||45,d+60]).map(fmtD)).slice(0,4),answer:fmtD(d),hints:H}}
+  if(v<8){const h=R(8,17),m1=P([35,40,45,50,55]),m2=P([5,10,15,20,25]),d=60-m1+m2;return{title:'Compter les minutes',html:`De <b>${hm(h*60+m1)}</b> à <b>${hm((h+1)*60+m2)}</b>, combien de <b>minutes</b> se sont écoulées ?`,speak:`De ${hm(h*60+m1)} à ${hm((h+1)*60+m2)}, combien de minutes se sont écoulées ?`,kind:'number',answer:d,
+    hints:[`De ${hm(h*60+m1)} à ${h+1} h pile, il y a ${60-m1} minutes.`,`Ajoute ensuite les ${m2} minutes après ${h+1} h.`]}}
+  const[q,a]=P([['Combien de minutes y a-t-il dans 1 h 30 min ?',90],['Combien de minutes y a-t-il dans 2 heures ?',120],['Combien de minutes y a-t-il dans 1 h 15 min ?',75],['Combien de secondes y a-t-il dans 1 minute ?',60],
+   ['Combien de minutes dure une demi-heure ?',30],['Combien de minutes dure un quart d’heure ?',15],['Combien de minutes durent trois quarts d’heure ?',45],['Combien de minutes y a-t-il dans 1 h 45 min ?',105]]);
+  return{title:'Les unités de temps',html:q,speak:q,kind:'number',answer:a,hints:['1 heure = 60 minutes. 1 minute = 60 secondes.','Une demi-heure, c’est la moitié de 60 minutes ; un quart d’heure, c’est le quart.']}}
+
 /* ================= Liste des thèmes (tous verrouillés au départ) ================= */
 window.CE2={
  francais:[
@@ -434,6 +492,9 @@ window.CE2={
   {id:'quad',label:'Quadrillage et déplacements',ic:'🗺️',gen:genQuad,lock:1,d:'Repérer une case, suivre un chemin'},
   {id:'robot',label:'Programmer le robot',ic:'🤖',gen:genRobot,lock:1,d:'Coder et décoder un déplacement avec des flèches'},
   {id:'perim',label:'Le périmètre',ic:'📐',gen:genPerim,lock:1,d:'Calculer le tour d’une figure'},
+  {id:'aire',label:'Comparer des aires',ic:'🟪',gen:genAire,lock:1,d:'Mesurer et comparer des aires en comptant les carreaux'},
+  {id:'arrondi',label:'Encadrer et arrondir',ic:'🎯',gen:genEnc,lock:1,d:'Encadrer entre deux dizaines, centaines, milliers ; arrondir ; calcul approché'},
+  {id:'duree',label:'Calculer une durée',ic:'⏱️',gen:genDuree,lock:1,d:'Heure de fin, temps écoulé, heures et minutes'},
   {id:'cont',label:'Contenances et masses',ic:'🧴',gen:genCont,lock:1,d:'Litres, décilitres, centilitres, kilos et grammes'},
   {id:'data',label:'Tableaux et graphiques',ic:'📊',gen:genData,lock:1,d:'Lire un tableau ou un graphique en barres'}]};
 })();
