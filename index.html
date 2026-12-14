@@ -302,11 +302,11 @@ label.lbl{display:block;font-weight:800;margin:12px 0 6px}
 <body>
 <div id="app"></div>
 <div id="toast"></div>
-<script src="lecons/lecons.js?v=2026-12-15a"></script>
-<script src="exercices.js?v=2026-12-15a"></script>
-<script src="programme.js?v=2026-12-15a"></script>
-<script src="illus.js?v=2026-12-15a"></script>
-<script src="histgeo.js?v=2026-12-15a"></script>
+<script src="lecons/lecons.js?v=2026-12-15b"></script>
+<script src="exercices.js?v=2026-12-15b"></script>
+<script src="programme.js?v=2026-12-15b"></script>
+<script src="illus.js?v=2026-12-15b"></script>
+<script src="histgeo.js?v=2026-12-15b"></script>
 <script>
 'use strict';
 /* =============== Utilitaires =============== */
@@ -349,7 +349,7 @@ const KID=()=>REG.list.find(k=>k.id===REG.cur)||REG.list[0];
 const LV=()=>KID().level||'CE2';
 let KEY=KID().key;
 /* Mise à jour automatique : si une nouvelle version est en ligne, on recharge (sauf en plein exercice) */
-const APP_V='2026-12-15a';
+const APP_V='2026-12-15b';
 function checkUpdate(){if(location.protocol==='file:')return;fetch('index.html?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const APP_V='([^']+)'/.exec(t);
   if(m&&m[1]!==APP_V&&!['quiz','flash'].includes(VIEW.name)&&sessionStorage.getItem('etoilia-upd')!==m[1]){sessionStorage.setItem('etoilia-upd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setTimeout(checkUpdate,4000);
@@ -1011,7 +1011,7 @@ async function showEvolution(st){const STAGES=STG();const hk=S.cycle+':'+S.cycle
   document.body.appendChild(m);confetti(40);say('Waouh ! '+STAGES[st].m.replace('{name}',S.name));m.querySelector('#evok').onclick=()=>{m.remove();render()}}
 
 /* =============== Navigation =============== */
-let VIEW={name:REG.list.length>1&&!sessionStorage.getItem('etoilia-who')?'who':'home'};
+let VIEW={name:sessionStorage.getItem('etoilia-who')?'home':'who'};
 function go(name,arg){hush();if(typeof stopGame==='function')stopGame();if(typeof WALK!=='undefined'&&WALK)clearTimeout(WALK.t);VIEW={name,arg};window.scrollTo(0,0);render();if(name==='home')setTimeout(()=>xmasGift25(),700)}
 function render(){if(VIEW.name!=='who'&&VIEW.name!=='parent'&&!S.setup&&VIEW.name!=='setup')VIEW={name:'setup',step:0};
   ({home:rHome,lessons:rLessons,lesson:rLesson,subject:rSubject,quiz:rQuiz,result:rResult,decks:rDecks,flash:rFlash,badges:rBadges,sanct:rSanct,hab:rHab,walk:rWalk,game:rGame,repas:rRepas,panier:rPanier,cache:rCache,shop:rShop,egg:rEgg,rattr:rRattr,rappel:rRappel,fiche:rFiche,setup:rSetup,parent:rParent,who:rWho})[VIEW.name]()}
@@ -1021,9 +1021,9 @@ const backBtn=(to='home',arg)=>`<button class="pill" onclick="go('${to}'${arg?`,
 const kidLabel=(k=KID())=>k.kid||'';
 function kidInfo(k){try{const d=JSON.parse(localStorage.getItem(k.key))||{};return{name:d.name||'',stars:d.stars||0,setup:!!d.setup}}catch(e){return{name:'',stars:0,setup:false}}}
 const KCOL=['#ff7fbf','#4dabf7','#2fb36b','#f59f00','#9b6cff','#ff6b6b'];
-function rWho(){$app.innerHTML=`<div class="card center"><h1>Qui joue ? 👋</h1><div class="menu" style="max-width:720px;margin:0 auto">${REG.list.map((k,i)=>{const d=kidInfo(k);
-  return `<button class="big" style="background:${KCOL[i%KCOL.length]}" onclick="switchKid('${k.id}')"><span class="ic">${['🦄','🐉','🧚','🔥','🧜','🦉'][i%6]}</span>${esc(k.kid||('Enfant '+(i+1)))}<span class="small" style="color:#fff;opacity:.95">${k.level||'CE2'}${d.setup?` · ${esc(d.name)} · ⭐ ${d.stars}`:''}</span></button>`}).join('')}</div>
-  <p style="margin-top:18px"><button class="pill" onclick="go('parent')">🔒 Parents</button></p></div>`}
+function rWho(){hush();$app.innerHTML=`<div class="card center"><h1 style="font-size:40px;margin-bottom:4px">✨ Étoilia ✨</h1><h2 style="margin-top:0">Qui joue ? 👋</h2><div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:center;max-width:760px;margin:0 auto">${REG.list.map((k,i)=>{const d=kidInfo(k);
+  return `<button class="big" style="background:${KCOL[i%KCOL.length]};width:300px;max-width:100%;padding:26px 12px" onclick="switchKid('${k.id}')"><span class="ic">${['🦄','🐉','🧚','🔥','🧜','🦉'][i%6]}</span>${esc(k.kid||('Enfant '+(i+1)))}<span class="small" style="color:#fff;opacity:.95">${k.level||'CE2'}${d.setup?` · ${esc(d.name)} · ⭐ ${d.stars}`:''}</span></button>`}).join('')}</div>
+  <p style="margin-top:26px"><button class="btn light" style="font-size:20px" onclick="P.unlocked=false;go('parent')">🔒 Espace parent</button></p></div>`}
 function switchKid(id,to){hush();REG.cur=id;saveReg();KEY=KID().key;S=load();migrateMult();syncBundled();save();sessionStorage.setItem('etoilia-who','1');SETUP={pal:0,name:''};
   preloadImages().then(()=>go(to||(S.setup?'home':'setup')))}
 function addKid(){const n=(document.getElementById('nk').value||'').trim(),lv=document.getElementById('nl').value;if(!n){toast('Écrivez le prénom de l’enfant');return}
@@ -1058,7 +1058,7 @@ function rHome(){const STAGES=STG(),st=stageOf(S.stars),nx=STAGES[st+1],pct=Math
   const msgs=asleep()?[`Zzz… ${esc(S.name)} fait la sieste. Termine une session pour réveiller ${esc(S.name)} ! 😴`,`Zzz… Zzz… (${esc(S.name)} rêve d’étoiles ✨)`]:st<=1?[`Ton œuf frémit… Gagne des étoiles pour faire éclore ${esc(S.name)} !`,'Il se passe quelque chose dans cet œuf… 🥚✨']
    :[`Coucou ! C’est ${esc(S.name)} ! On révise ensemble ?`,'Chaque étoile me fait grandir ! ⭐','Tu es vraiment douée, tu sais ? 💜','J’ai hâte de voir mes ailes grandir ! 🪽','Une petite session et je brille encore plus ✨'];
   const doneToday=S.streak.last===today();const due=DECKS.reduce((a,d)=>a+deckQueue(d.id).length,0);
-  $app.innerHTML=`<div class="top"><div class="pill">⭐ ${S.stars}</div><div class="pill">🔥 ${S.streak.count} jour${S.streak.count>1?'s':''}</div>${isTest()?'<div class="pill" style="background:#ffd27a">🧪 Test</div>':''}${S.sanctuary.length?`<div class="pill">⏳ ${fmtT(S.play.sec)}</div><div class="pill">🪙 ${S.play.peps}</div>`:''}<div class="grow"></div>${REG.list.length>1?`<button class="pill" onclick="go('who')">👤 ${esc(kidLabel()||'Changer')}</button>`:''}<button class="pill" onclick="go('parent')">🔒 Parents</button></div>
+  $app.innerHTML=`<div class="top"><div class="pill">⭐ ${S.stars}</div><div class="pill">🔥 ${S.streak.count} jour${S.streak.count>1?'s':''}</div>${isTest()?'<div class="pill" style="background:#ffd27a">🧪 Test</div>':''}${S.sanctuary.length?`<div class="pill">⏳ ${fmtT(S.play.sec)}</div><div class="pill">🪙 ${S.play.peps}</div>`:''}<div class="grow"></div><button class="pill" onclick="go('who')">🏠 Accueil</button><button class="pill" onclick="go('parent')">🔒 Parents</button></div>
   <div class="home"><div class="card mascot-card"><div class="bubble">${pick(msgs)}</div>
    <div class="mascot" onclick="petMascot(this)">${myMascot(asleep()?'dodo':'')}</div>
    <div class="mname">${esc(S.name)}</div><div class="mstage">${STAGES[st].n}</div><div class="bar"><div style="width:${pct}%"></div></div>
@@ -1633,7 +1633,7 @@ function zoomPhoto(src){const m=document.createElement('div');m.className='modal
 let P={unlocked:false,tab:'prog',buf:'',mode:null,first:''};
 function rParent(){if(!P.unlocked)return rPin();
   const tabs=[['kids','👨‍👩‍👧 Enfants'],['prog','📈 Progrès'],['weak','🩹 Rattrapage'],['help','🙋 À revoir'],['cards','📸 Leçons'],['prgm','🔓 Programme'],['set','⚙️ Réglages']];
-  $app.innerHTML=`<div class="top"><button class="pill" onclick="P.unlocked=false;go('home')">⬅ Quitter</button><h1 style="margin:0">Espace parents</h1>${REG.list.length>1?`<div class="grow"></div><select class="field" style="font-size:17px;padding:8px 10px;width:auto" onchange="switchKid(this.value,'parent')">${REG.list.map((k,i)=>`<option value="${k.id}" ${k.id===REG.cur?'selected':''}>👤 ${esc(k.kid||('Enfant '+(i+1)))} (${k.level||'CE2'})</option>`).join('')}</select>`:''}</div>
+  $app.innerHTML=`<div class="top"><button class="pill" onclick="P.unlocked=false;go('who')">⬅ Quitter</button><h1 style="margin:0">Espace parents</h1>${REG.list.length>1?`<div class="grow"></div><select class="field" style="font-size:17px;padding:8px 10px;width:auto" onchange="switchKid(this.value,'parent')">${REG.list.map((k,i)=>`<option value="${k.id}" ${k.id===REG.cur?'selected':''}>👤 ${esc(k.kid||('Enfant '+(i+1)))} (${k.level||'CE2'})</option>`).join('')}</select>`:''}</div>
   <div class="tabs">${tabs.map(t=>`<button class="tab ${P.tab===t[0]?'on':''}" onclick="P.tab='${t[0]}';rParent()">${t[1]}${t[0]==='help'&&S.help.length?' ('+S.help.length+')':''}</button>`).join('')}</div>
   <div class="card">${({prog:pProg,weak:pWeak,help:pHelp,cards:pCards,prgm:pPrgm,set:pSet,kids:pKids})[P.tab]()}</div>`}
 function pPrgm(){const L=[];for(const [k,s] of Object.entries(SUBJECTS)){const ts=k==='lecons'?[]:s.topics.filter(t=>t.lock&&inLv(t));if(!ts.length)continue;
@@ -1642,7 +1642,7 @@ function pPrgm(){const L=[];for(const [k,s] of Object.entries(SUBJECTS)){const t
 function toggleUnlock(key,on){S.unlockT=(S.unlockT||[]).filter(x=>x!==key);if(on)S.unlockT.push(key);save();toast(on?'🔓 Thème ouvert':'🔒 Thème refermé');rParent()}
 function rPin(){if(!P.mode)P.mode=REG.pin?'enter':'create';
   const title={enter:'Code parent',create:'Créez un code parent (4 chiffres)',confirm:'Confirmez le code'}[P.mode];
-  $app.innerHTML=`<div class="top">${backBtn()}</div><div class="card center"><h1>🔒 ${title}</h1>
+  $app.innerHTML=`<div class="top">${backBtn('who')}</div><div class="card center"><h1>🔒 ${title}</h1>
    <div class="pindots">${[0,1,2,3].map(i=>`<span class="${i<P.buf.length?'on':''}"></span>`).join('')}</div>
    <div style="display:flex;justify-content:center">${keypad().replace(/kp\(/g,'pinKey(')}</div>
    ${P.mode==='enter'?'<p><button class="btn light" style="font-size:16px" onclick="forgotPin()">Code oublié ?</button></p>':''}</div>`}
