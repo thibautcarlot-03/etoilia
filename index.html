@@ -302,11 +302,11 @@ label.lbl{display:block;font-weight:800;margin:12px 0 6px}
 <body>
 <div id="app"></div>
 <div id="toast"></div>
-<script src="lecons/lecons.js?v=2026-12-14z"></script>
-<script src="exercices.js?v=2026-12-14z"></script>
-<script src="programme.js?v=2026-12-14z"></script>
-<script src="illus.js?v=2026-12-14z"></script>
-<script src="histgeo.js?v=2026-12-14z"></script>
+<script src="lecons/lecons.js?v=2026-12-15a"></script>
+<script src="exercices.js?v=2026-12-15a"></script>
+<script src="programme.js?v=2026-12-15a"></script>
+<script src="illus.js?v=2026-12-15a"></script>
+<script src="histgeo.js?v=2026-12-15a"></script>
 <script>
 'use strict';
 /* =============== Utilitaires =============== */
@@ -339,9 +339,17 @@ function words(n){const th=Math.floor(n/1000),r=n%1000;if(!th)return w1000(n);le
 function dec(n){const s=String(n),p=[];for(let i=0;i<s.length;i++){const d=+s[i];if(d)p.push(fmtN(d*10**(s.length-1-i)))}return p.join(' + ')}
 
 /* =============== Sauvegarde (uniquement sur la tablette) =============== */
-const KEY='etoilia-v1';
+/* Plusieurs enfants : un « registre » liste les comptes ; chaque enfant a ses propres données.
+   Le premier compte garde la clé historique 'etoilia-v1' (rien n'est déplacé). Le code parent est commun. */
+const REGK='etoilia-kids',LEVELS=['CP','CE1','CE2','CM1','CM2'];
+let REG=(()=>{try{return JSON.parse(localStorage.getItem(REGK))}catch(e){return null}})();
+if(!REG||!Array.isArray(REG.list)||!REG.list.length)REG={list:[{id:'k1',kid:'',level:'CE2',key:'etoilia-v1',bundled:true}],cur:'k1'};
+function saveReg(){try{localStorage.setItem(REGK,JSON.stringify(REG))}catch(e){}}
+const KID=()=>REG.list.find(k=>k.id===REG.cur)||REG.list[0];
+const LV=()=>KID().level||'CE2';
+let KEY=KID().key;
 /* Mise à jour automatique : si une nouvelle version est en ligne, on recharge (sauf en plein exercice) */
-const APP_V='2026-12-14z';
+const APP_V='2026-12-15a';
 function checkUpdate(){if(location.protocol==='file:')return;fetch('index.html?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const APP_V='([^']+)'/.exec(t);
   if(m&&m[1]!==APP_V&&!['quiz','flash'].includes(VIEW.name)&&sessionStorage.getItem('etoilia-upd')!==m[1]){sessionStorage.setItem('etoilia-upd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setTimeout(checkUpdate,4000);
@@ -349,6 +357,7 @@ const DEFAULT={unlockT:[],setup:false,name:'',palette:0,stars:0,sessions:0,strea
 const clone=o=>JSON.parse(JSON.stringify(o));
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));return Object.assign(clone(DEFAULT),s||{})}catch(e){return clone(DEFAULT)}}
 let S=load();
+if(REG.pin===undefined){REG.pin=S.pin||null}saveReg();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){console.warn('Sauvegarde impossible',e)}}
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 
@@ -875,6 +884,9 @@ const SUBJECTS={
 };
 /* Thèmes du programme de CE2 ajoutés en 12/2026 (fichier programme.js) : verrouillés tant qu'un parent ne les a pas débloqués */
 for(const k in (window.CE2||{}))if(SUBJECTS[k])SUBJECTS[k].topics.push(...window.CE2[k]);
+/* Niveau scolaire : tous les thèmes actuels sont du CE2 ; un thème d'un autre niveau aura lv:['CE1'] etc. */
+for(const k in SUBJECTS)SUBJECTS[k].topics.forEach(t=>{t.lv=t.lv||['CE2']});
+const inLv=t=>!t.lv||t.lv.includes(LV()),hasLv=k=>SUBJECTS[k].topics.some(inLv);
 const isLocked=(k,t)=>!!t.lock&&!(S.unlockT||[]).includes(k+'.'+t.id);
 const N_Q=8;
 /* Anti-répétition : on propose d'abord les questions pas encore vues ; quand tout a été vu, on recommence un tour */
@@ -999,11 +1011,36 @@ async function showEvolution(st){const STAGES=STG();const hk=S.cycle+':'+S.cycle
   document.body.appendChild(m);confetti(40);say('Waouh ! '+STAGES[st].m.replace('{name}',S.name));m.querySelector('#evok').onclick=()=>{m.remove();render()}}
 
 /* =============== Navigation =============== */
-let VIEW={name:'home'};
+let VIEW={name:REG.list.length>1&&!sessionStorage.getItem('etoilia-who')?'who':'home'};
 function go(name,arg){hush();if(typeof stopGame==='function')stopGame();if(typeof WALK!=='undefined'&&WALK)clearTimeout(WALK.t);VIEW={name,arg};window.scrollTo(0,0);render();if(name==='home')setTimeout(()=>xmasGift25(),700)}
-function render(){if(!S.setup&&VIEW.name!=='setup')VIEW={name:'setup',step:0};
-  ({home:rHome,lessons:rLessons,lesson:rLesson,subject:rSubject,quiz:rQuiz,result:rResult,decks:rDecks,flash:rFlash,badges:rBadges,sanct:rSanct,hab:rHab,walk:rWalk,game:rGame,repas:rRepas,panier:rPanier,cache:rCache,shop:rShop,egg:rEgg,rattr:rRattr,rappel:rRappel,fiche:rFiche,setup:rSetup,parent:rParent})[VIEW.name]()}
+function render(){if(VIEW.name!=='who'&&VIEW.name!=='parent'&&!S.setup&&VIEW.name!=='setup')VIEW={name:'setup',step:0};
+  ({home:rHome,lessons:rLessons,lesson:rLesson,subject:rSubject,quiz:rQuiz,result:rResult,decks:rDecks,flash:rFlash,badges:rBadges,sanct:rSanct,hab:rHab,walk:rWalk,game:rGame,repas:rRepas,panier:rPanier,cache:rCache,shop:rShop,egg:rEgg,rattr:rRattr,rappel:rRappel,fiche:rFiche,setup:rSetup,parent:rParent,who:rWho})[VIEW.name]()}
 const backBtn=(to='home',arg)=>`<button class="pill" onclick="go('${to}'${arg?`,'${arg}'`:''})">⬅ Retour</button>`;
+
+/* ---------- Comptes des enfants ---------- */
+const kidLabel=(k=KID())=>k.kid||'';
+function kidInfo(k){try{const d=JSON.parse(localStorage.getItem(k.key))||{};return{name:d.name||'',stars:d.stars||0,setup:!!d.setup}}catch(e){return{name:'',stars:0,setup:false}}}
+const KCOL=['#ff7fbf','#4dabf7','#2fb36b','#f59f00','#9b6cff','#ff6b6b'];
+function rWho(){$app.innerHTML=`<div class="card center"><h1>Qui joue ? 👋</h1><div class="menu" style="max-width:720px;margin:0 auto">${REG.list.map((k,i)=>{const d=kidInfo(k);
+  return `<button class="big" style="background:${KCOL[i%KCOL.length]}" onclick="switchKid('${k.id}')"><span class="ic">${['🦄','🐉','🧚','🔥','🧜','🦉'][i%6]}</span>${esc(k.kid||('Enfant '+(i+1)))}<span class="small" style="color:#fff;opacity:.95">${k.level||'CE2'}${d.setup?` · ${esc(d.name)} · ⭐ ${d.stars}`:''}</span></button>`}).join('')}</div>
+  <p style="margin-top:18px"><button class="pill" onclick="go('parent')">🔒 Parents</button></p></div>`}
+function switchKid(id,to){hush();REG.cur=id;saveReg();KEY=KID().key;S=load();migrateMult();syncBundled();save();sessionStorage.setItem('etoilia-who','1');SETUP={pal:0,name:''};
+  preloadImages().then(()=>go(to||(S.setup?'home':'setup')))}
+function addKid(){const n=(document.getElementById('nk').value||'').trim(),lv=document.getElementById('nl').value;if(!n){toast('Écrivez le prénom de l’enfant');return}
+  const id='k'+Date.now().toString(36);REG.list.push({id,kid:n,level:lv,key:'etoilia-v1-'+id});saveReg();toast('👤 Compte créé pour '+n);switchKid(id,'parent')}
+function setKid(id,f,v){const k=REG.list.find(x=>x.id===id);if(!k)return;if(f==='kid'){v=v.trim();if(!v)return}k[f]=v;saveReg();toast('✅ Enregistré');rParent()}
+async function delKid(id){const k=REG.list.find(x=>x.id===id);if(!k||REG.list.length<2)return;const nm=k.kid||'ce compte';
+  if(!confirm(`Supprimer le compte de ${nm} ? Ses étoiles, sa créature, ses progrès et ses leçons seront effacés de cette tablette.`)||!confirm(`Vraiment sûr ? C’est définitif (pensez à faire une sauvegarde de ${nm} avant).`))return;
+  try{const d=JSON.parse(localStorage.getItem(k.key))||{};for(const l of d.lessons||[])if(l.photos&&!l.bundled)await DB.del(l.id).catch(()=>{})}catch(e){}
+  localStorage.removeItem(k.key);REG.list=REG.list.filter(x=>x.id!==id);if(REG.cur===id){REG.cur=REG.list[0].id;KEY=KID().key;S=load();migrateMult();syncBundled()}saveReg();toast('Compte supprimé');rParent()}
+function pKids(){return `<h2>Les enfants</h2><p class="small" style="font-size:16px">Chaque enfant a sa créature, ses étoiles, ses progrès, ses leçons et son niveau. Le code parent est le même pour tous. Les données restent sur cette tablette.</p>
+  ${REG.list.map((k,i)=>{const d=kidInfo(k),cur=k.id===REG.cur;return `<div class="sect" style="${cur?'background:#f3f0ff;border-radius:18px;padding:12px 16px':''}"><h2 style="margin-top:0">${cur?'👉 ':''}${esc(k.kid||('Enfant '+(i+1)))}${cur?' <span class="small">(compte affiché)</span>':''}</h2>
+   <div class="toggle">Prénom<span class="row"><input id="kn_${k.id}" class="field" style="font-size:18px;width:180px;padding:8px 12px" value="${esc(k.kid||'')}" placeholder="Prénom…"><button class="btn light" style="padding:8px 14px;font-size:16px" onclick="setKid('${k.id}','kid',document.getElementById('kn_${k.id}').value)">OK</button></span></div>
+   <div class="toggle">Classe<select class="field" style="font-size:17px;padding:8px 10px;width:auto" onchange="setKid('${k.id}','level',this.value)">${LEVELS.map(l=>`<option ${l===(k.level||'CE2')?'selected':''}>${l}</option>`).join('')}</select></div>
+   <p class="small">${d.setup?`Créature : <b>${esc(d.name)}</b> · ⭐ ${d.stars}`:'Pas encore commencé'}</p>
+   <div class="row" style="flex-wrap:wrap;gap:8px">${cur?'':`<button class="btn" style="padding:8px 14px;font-size:16px" onclick="switchKid('${k.id}','parent')">Afficher ce compte</button>`}${REG.list.length>1?`<button class="btn red" style="padding:8px 14px;font-size:16px" onclick="delKid('${k.id}')">Supprimer</button>`:''}</div></div>`}).join('')}
+  <div class="sect"><h2>➕ Ajouter un enfant</h2><div class="row" style="flex-wrap:wrap;gap:8px"><input id="nk" class="field" style="font-size:18px;width:200px;padding:8px 12px" maxlength="20" placeholder="Prénom…"><select id="nl" class="field" style="font-size:17px;padding:8px 10px;width:auto">${LEVELS.map(l=>`<option ${l==='CE2'?'selected':''}>${l}</option>`).join('')}</select><button class="btn pink" onclick="addKid()">Créer le compte</button></div>
+  <p class="small">Pour l’instant, seuls les exercices de CE2 sont prêts. Les autres classes ont « Mes leçons » et les cartes mémoire, en attendant leur programme.</p></div>`}
 
 /* ---------- Mise en route ---------- */
 let SETUP={pal:0,name:''};
@@ -1021,7 +1058,7 @@ function rHome(){const STAGES=STG(),st=stageOf(S.stars),nx=STAGES[st+1],pct=Math
   const msgs=asleep()?[`Zzz… ${esc(S.name)} fait la sieste. Termine une session pour réveiller ${esc(S.name)} ! 😴`,`Zzz… Zzz… (${esc(S.name)} rêve d’étoiles ✨)`]:st<=1?[`Ton œuf frémit… Gagne des étoiles pour faire éclore ${esc(S.name)} !`,'Il se passe quelque chose dans cet œuf… 🥚✨']
    :[`Coucou ! C’est ${esc(S.name)} ! On révise ensemble ?`,'Chaque étoile me fait grandir ! ⭐','Tu es vraiment douée, tu sais ? 💜','J’ai hâte de voir mes ailes grandir ! 🪽','Une petite session et je brille encore plus ✨'];
   const doneToday=S.streak.last===today();const due=DECKS.reduce((a,d)=>a+deckQueue(d.id).length,0);
-  $app.innerHTML=`<div class="top"><div class="pill">⭐ ${S.stars}</div><div class="pill">🔥 ${S.streak.count} jour${S.streak.count>1?'s':''}</div>${isTest()?'<div class="pill" style="background:#ffd27a">🧪 Test</div>':''}${S.sanctuary.length?`<div class="pill">⏳ ${fmtT(S.play.sec)}</div><div class="pill">🪙 ${S.play.peps}</div>`:''}<div class="grow"></div><button class="pill" onclick="go('parent')">🔒 Parents</button></div>
+  $app.innerHTML=`<div class="top"><div class="pill">⭐ ${S.stars}</div><div class="pill">🔥 ${S.streak.count} jour${S.streak.count>1?'s':''}</div>${isTest()?'<div class="pill" style="background:#ffd27a">🧪 Test</div>':''}${S.sanctuary.length?`<div class="pill">⏳ ${fmtT(S.play.sec)}</div><div class="pill">🪙 ${S.play.peps}</div>`:''}<div class="grow"></div>${REG.list.length>1?`<button class="pill" onclick="go('who')">👤 ${esc(kidLabel()||'Changer')}</button>`:''}<button class="pill" onclick="go('parent')">🔒 Parents</button></div>
   <div class="home"><div class="card mascot-card"><div class="bubble">${pick(msgs)}</div>
    <div class="mascot" onclick="petMascot(this)">${myMascot(asleep()?'dodo':'')}</div>
    <div class="mname">${esc(S.name)}</div><div class="mstage">${STAGES[st].n}</div><div class="bar"><div style="width:${pct}%"></div></div>
@@ -1029,7 +1066,8 @@ function rHome(){const STAGES=STG(),st=stageOf(S.stars),nx=STAGES[st+1],pct=Math
    ${st===LAST&&NEXT_C()?`<button class="btn pink" style="margin-top:12px" onclick="newEgg()">🥚 Des œufs mystère sont apparus !</button>`:''}</div>
   <div class="menu">
    <div class="defi">${doneToday?'✅ Défi du jour réussi ! Bravo !':'🎯 Défi du jour : termine une session pour garder ta série 🔥'}</div>
-   ${Object.entries(SUBJECTS).filter(([k])=>k!=='lecons').map(([k,s])=>`<button class="big" style="background:${s.color}" onclick="go('subject','${k}')"><span class="ic">${s.ic}</span>${s.label}</button>`).join('')}
+   ${Object.keys(SUBJECTS).some(k=>k!=='lecons'&&hasLv(k))?'':`<div class="defi">🚧 Les exercices de ${LV()} arrivent bientôt ! En attendant, tu peux réviser tes leçons 📒 et tes cartes mémoire 🃏.</div>`}
+   ${Object.entries(SUBJECTS).filter(([k])=>k!=='lecons'&&hasLv(k)).map(([k,s])=>`<button class="big" style="background:${s.color}" onclick="go('subject','${k}')"><span class="ic">${s.ic}</span>${s.label}</button>`).join('')}
    <button class="big" style="background:#9b6cff" onclick="go('decks')">${due?`<span class="tag">${due}</span>`:''}<span class="ic">🃏</span>Cartes mémoire</button>
    <button class="big" style="background:#14b8a6" onclick="go('lessons')">${S.lessons.length?`<span class="tag">${S.lessons.length}</span>`:''}<span class="ic">📒</span>Mes leçons</button>
    ${(()=>{const n=weakTopics().length;return n?`<button class="big" style="background:#ff6b6b" onclick="go('rattr')"><span class="tag">${n}</span><span class="ic">🩹</span>Rattrapage</button>`:''})()}
@@ -1040,13 +1078,13 @@ function rHome(){const STAGES=STG(),st=stageOf(S.stars),nx=STAGES[st+1],pct=Math
 /* ---------- Choix du thème ---------- */
 function rSubject(){const k=VIEW.arg,s=SUBJECTS[k];
   $app.innerHTML=`<div class="top">${backBtn()}<h1 style="margin:0">${s.ic} ${s.label}</h1></div><div class="topics">
-  ${s.topics.filter(t=>!isLocked(k,t)).map(t=>{const st=S.stats[k+'.'+t.id];const pct=st&&st.ok+st.ko?Math.round(100*st.ok/(st.ok+st.ko)):null;
+  ${s.topics.filter(t=>inLv(t)&&!isLocked(k,t)).map(t=>{const st=S.stats[k+'.'+t.id];const pct=st&&st.ok+st.ko?Math.round(100*st.ok/(st.ok+st.ko)):null;
     return `<button class="topic" onclick="startQuiz('${k}','${t.id}')"><span class="ic">${t.ic}</span><span>${t.label}<span class="small">${pct===null?'Nouveau !':'Réussite : '+pct+' %'}</span></span></button>`}).join('')}
-  ${s.topics.filter(t=>isLocked(k,t)).map(t=>`<button class="topic locked" onclick="toast('🔒 Ce thème s’ouvrira quand tu l’auras vu en classe !')"><span class="ic">🔒</span><span>${t.label}<span class="small">Bientôt !</span></span></button>`).join('')}</div>`}
+  ${s.topics.filter(t=>inLv(t)&&isLocked(k,t)).map(t=>`<button class="topic locked" onclick="toast('🔒 Ce thème s’ouvrira quand tu l’auras vu en classe !')"><span class="ic">🔒</span><span>${t.label}<span class="small">Bientôt !</span></span></button>`).join('')}</div>`}
 
 /* ---------- Quiz ---------- */
 let Q=null;
-function startQuiz(k,id){const tp=SUBJECTS[k].topics.find(t=>t.id===id);if(!tp||isLocked(k,tp))return;Q={k,id,label:tp.label,qs:makeQuestions(tp,k+'.'+id),i:0,stars:0,res:[],wb:weakTopics()};resetQ();VIEW={name:'quiz'};render();autoSpeak()}
+function startQuiz(k,id){const tp=SUBJECTS[k].topics.find(t=>t.id===id);if(!tp||isLocked(k,tp)||(k!=='lecons'&&!inLv(tp)))return;Q={k,id,label:tp.label,qs:makeQuestions(tp,k+'.'+id),i:0,stars:0,res:[],wb:weakTopics()};resetQ();VIEW={name:'quiz'};render();autoSpeak()}
 function resetQ(){Object.assign(Q,{tries:0,hints:0,wrong:[],input:'',state:'ask',msg:'',mt:''});const q=Q.qs[Q.i];Q.pz=q&&q.kind==='posee'?{v:{},sel:'r0',bad:[],n:pzCols(q)}:null;Q.w=q&&q.kind==='widget'?clone(q.w0):null}
 const curQ=()=>Q.qs[Q.i];
 function autoSpeak(){if(S.autoRead){const q=curQ();say(q.speak||plain(q.html))}}
@@ -1559,7 +1597,7 @@ async function copyPrompt(){try{await navigator.clipboard.writeText(PROMPT);toas
 
 
 /* Leçons livrées avec l'appli (lecons/lecons.js) : ajoutées ou mises à jour automatiquement */
-function syncBundled(){const B=window.LECONS||[];let ch=false;
+function syncBundled(){if(!KID().bundled)return;const B=window.LECONS||[];let ch=false;
   B.forEach(b=>{if(S.hiddenLessons.includes(b.id))return;const ex=S.lessons.find(l=>l.id===b.id);if(ex&&(ex.v||0)>=b.v)return;
     let L;try{L=parseLesson(JSON.stringify(b))}catch(e){console.warn('Leçon '+b.id,e);return}
     Object.assign(L,{id:b.id,v:b.v,date:ex?ex.date:today(),photos:ex?ex.photos||0:0,urls:b.photos||[],bundled:true});
@@ -1594,15 +1632,15 @@ function zoomPhoto(src){const m=document.createElement('div');m.className='modal
 /* ---------- Espace parents ---------- */
 let P={unlocked:false,tab:'prog',buf:'',mode:null,first:''};
 function rParent(){if(!P.unlocked)return rPin();
-  const tabs=[['prog','📈 Progrès'],['weak','🩹 Rattrapage'],['help','🙋 À revoir'],['cards','📸 Leçons'],['prgm','🔓 Programme'],['set','⚙️ Réglages']];
-  $app.innerHTML=`<div class="top"><button class="pill" onclick="P.unlocked=false;go('home')">⬅ Quitter</button><h1 style="margin:0">Espace parents</h1></div>
+  const tabs=[['kids','👨‍👩‍👧 Enfants'],['prog','📈 Progrès'],['weak','🩹 Rattrapage'],['help','🙋 À revoir'],['cards','📸 Leçons'],['prgm','🔓 Programme'],['set','⚙️ Réglages']];
+  $app.innerHTML=`<div class="top"><button class="pill" onclick="P.unlocked=false;go('home')">⬅ Quitter</button><h1 style="margin:0">Espace parents</h1>${REG.list.length>1?`<div class="grow"></div><select class="field" style="font-size:17px;padding:8px 10px;width:auto" onchange="switchKid(this.value,'parent')">${REG.list.map((k,i)=>`<option value="${k.id}" ${k.id===REG.cur?'selected':''}>👤 ${esc(k.kid||('Enfant '+(i+1)))} (${k.level||'CE2'})</option>`).join('')}</select>`:''}</div>
   <div class="tabs">${tabs.map(t=>`<button class="tab ${P.tab===t[0]?'on':''}" onclick="P.tab='${t[0]}';rParent()">${t[1]}${t[0]==='help'&&S.help.length?' ('+S.help.length+')':''}</button>`).join('')}</div>
-  <div class="card">${({prog:pProg,weak:pWeak,help:pHelp,cards:pCards,prgm:pPrgm,set:pSet})[P.tab]()}</div>`}
-function pPrgm(){const L=[];for(const [k,s] of Object.entries(SUBJECTS)){const ts=s.topics.filter(t=>t.lock);if(!ts.length)continue;
+  <div class="card">${({prog:pProg,weak:pWeak,help:pHelp,cards:pCards,prgm:pPrgm,set:pSet,kids:pKids})[P.tab]()}</div>`}
+function pPrgm(){const L=[];for(const [k,s] of Object.entries(SUBJECTS)){const ts=k==='lecons'?[]:s.topics.filter(t=>t.lock&&inLv(t));if(!ts.length)continue;
     L.push(`<div class="sect"><h2>${s.ic} ${s.label}</h2>${ts.map(t=>{const on=!isLocked(k,t);return `<label class="unl ${on?'on':''}"><input type="checkbox" ${on?'checked':''} onchange="toggleUnlock('${k}.${t.id}',this.checked)"><span class="ic">${t.ic}</span><span><b>${esc(t.label)}</b><span class="small">${esc(t.d||'')}</span></span><span class="st">${on?'🔓 Ouvert':'🔒 Fermé'}</span></label>`}).join('')}</div>`)}
-  return `<h2>Thèmes du programme de CE2</h2><p class="small" style="font-size:16px">Ces thèmes sont fermés tant que Justine ne les a pas vus en classe. Cochez un thème pour l’ouvrir : il apparaît aussitôt dans la matière. Vous pouvez le refermer à tout moment (ses résultats sont gardés).</p>${L.join('')}`}
+  return `<h2>Thèmes du programme de ${LV()}${kidLabel()?' · '+esc(kidLabel()):''}</h2>${L.length?'':`<p>🚧 Les exercices de ${LV()} ne sont pas encore prêts. En attendant, l’enfant peut utiliser « Mes leçons » et les cartes mémoire.</p>`}<p class="small" style="font-size:16px">Ces thèmes sont fermés tant que l’enfant ne les a pas vus en classe. Cochez un thème pour l’ouvrir : il apparaît aussitôt dans la matière. Vous pouvez le refermer à tout moment (ses résultats sont gardés).</p>${L.join('')}`}
 function toggleUnlock(key,on){S.unlockT=(S.unlockT||[]).filter(x=>x!==key);if(on)S.unlockT.push(key);save();toast(on?'🔓 Thème ouvert':'🔒 Thème refermé');rParent()}
-function rPin(){if(!P.mode)P.mode=S.pin?'enter':'create';
+function rPin(){if(!P.mode)P.mode=REG.pin?'enter':'create';
   const title={enter:'Code parent',create:'Créez un code parent (4 chiffres)',confirm:'Confirmez le code'}[P.mode];
   $app.innerHTML=`<div class="top">${backBtn()}</div><div class="card center"><h1>🔒 ${title}</h1>
    <div class="pindots">${[0,1,2,3].map(i=>`<span class="${i<P.buf.length?'on':''}"></span>`).join('')}</div>
@@ -1610,11 +1648,11 @@ function rPin(){if(!P.mode)P.mode=S.pin?'enter':'create';
    ${P.mode==='enter'?'<p><button class="btn light" style="font-size:16px" onclick="forgotPin()">Code oublié ?</button></p>':''}</div>`}
 function pinKey(k){if(k==='del')P.buf=P.buf.slice(0,-1);else if(k!=='ok'&&P.buf.length<4)P.buf+=k;
   if(P.buf.length===4){const b=P.buf;P.buf='';
-    if(P.mode==='enter'){if(b===S.pin){P.unlocked=true;P.mode=null}else toast('Code incorrect')}
+    if(P.mode==='enter'){if(b===REG.pin){P.unlocked=true;P.mode=null}else toast('Code incorrect')}
     else if(P.mode==='create'){P.first=b;P.mode='confirm'}
-    else{if(b===P.first){S.pin=b;save();P.unlocked=true;P.mode=null;toast('Code enregistré ✅')}else{toast('Les codes ne correspondent pas');P.mode='create'}}}
+    else{if(b===P.first){REG.pin=b;saveReg();P.unlocked=true;P.mode=null;toast('Code enregistré ✅')}else{toast('Les codes ne correspondent pas');P.mode='create'}}}
   rParent()}
-function forgotPin(){const a=rand(23,48),b=rand(17,39);const r=prompt(`Pour réinitialiser le code, calculez ${a} × ${b} :`);if(r&&+r===a*b){S.pin=null;save();P.mode='create';toast('Choisissez un nouveau code');rParent()}else if(r)toast('Réponse incorrecte')}
+function forgotPin(){const a=rand(23,48),b=rand(17,39);const r=prompt(`Pour réinitialiser le code, calculez ${a} × ${b} :`);if(r&&+r===a*b){REG.pin=null;saveReg();P.mode='create';toast('Choisissez un nouveau code');rParent()}else if(r)toast('Réponse incorrecte')}
 const pctTag=p=>`<span class="pct" style="background:${p>=80?'#2fb36b':p>=60?'#ffb238':'#ff6b6b'}">${p} %</span>`;
 function pProg(){const mastered=Object.values(S.cards).filter(c=>c.box>=3).length;
   let rows='';for(const [k,s] of Object.entries(SUBJECTS))for(const t of s.topics){const st=S.stats[k+'.'+t.id];if(!st)continue;const n=st.ok+st.ko;rows+=`<tr><td>${s.ic} ${t.label}</td><td>${pctTag(Math.round(100*st.ok/n))}</td><td>${n}</td></tr>`}
@@ -1688,12 +1726,12 @@ function pSet(){pickVoice();return `<h2>Réglages</h2>${pTest()}${pVideos()}${pS
   <div class="sect"><h2>Sauvegarde</h2><p class="small">Les données restent uniquement sur cette tablette. Faites une sauvegarde de temps en temps (dans l’app Fichiers ou par e-mail) pour ne rien perdre.</p>
   <div class="row"><button class="btn" onclick="exportData()">💾 Sauvegarder</button><label class="btn light">📂 Restaurer<input type="file" accept=".json,application/json" style="display:none" onchange="importData(this)"></label>
   <button class="btn red" onclick="resetAll()">Tout effacer</button></div></div>`}
-async function exportData(){const name='etoilia-sauvegarde-'+today()+'.json',data=JSON.stringify(Object.assign({},S,{_photos:await DB.all().catch(()=>({}))}));
+async function exportData(){const name='etoilia-sauvegarde-'+(kidLabel()?kidLabel().replace(/[^\p{L}0-9-]/gu,'')+'-':'')+today()+'.json',ph={};for(const l of S.lessons)if(l.photos){const v=await DB.get(l.id).catch(()=>null);if(v)ph[l.id]=v}const data=JSON.stringify(Object.assign({},S,{_photos:ph}));
   try{const file=new File([data],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Sauvegarde Étoilia'});return}}catch(e){if(e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 function importData(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(typeof d.stars!=='number')throw 0;
   if(!confirm('Remplacer toutes les données actuelles par cette sauvegarde ?'))return;const ph=d._photos;delete d._photos;S=Object.assign(clone(DEFAULT),d);migrateMult();save();if(ph)for(const k in ph)DB.put(k,ph[k]).catch(()=>{});toast('Sauvegarde restaurée ✅');rParent()}catch(e){toast('Ce fichier n’est pas une sauvegarde Étoilia')}};r.readAsText(f)}
-function resetAll(){if(confirm('Effacer TOUTES les données (étoiles, progrès, cartes) ? C’est définitif.')&&confirm('Vraiment sûr ? Pensez à sauvegarder avant.')){localStorage.removeItem(KEY);DB.tx('readwrite',st=>st.clear()).catch(()=>{});S=load();S.multV=MULT_V;save();syncBundled();P={unlocked:false,tab:'prog',buf:'',mode:null,first:''};SETUP={pal:0,name:''};go('setup')}}
+function resetAll(){const nm=kidLabel()||'cet enfant';if(confirm(`Effacer toutes les données de ${nm} (étoiles, créature, progrès, cartes) ? C’est définitif. Les autres enfants ne sont pas touchés.`)&&confirm('Vraiment sûr ? Pensez à sauvegarder avant.')){for(const l of S.lessons)if(l.photos&&!l.bundled)DB.del(l.id).catch(()=>{});localStorage.removeItem(KEY);S=load();S.multV=MULT_V;save();syncBundled();P={unlocked:false,tab:'prog',buf:'',mode:null,first:''};SETUP={pal:0,name:''};go('setup')}}
 
 syncBundled();
 preloadImages().then(render);
