@@ -302,11 +302,11 @@ label.lbl{display:block;font-weight:800;margin:12px 0 6px}
 <body>
 <div id="app"></div>
 <div id="toast"></div>
-<script src="lecons/lecons.js?v=2026-12-15d"></script>
-<script src="exercices.js?v=2026-12-15d"></script>
-<script src="programme.js?v=2026-12-15d"></script>
-<script src="illus.js?v=2026-12-15d"></script>
-<script src="histgeo.js?v=2026-12-15d"></script>
+<script src="lecons/lecons.js?v=2026-12-15e"></script>
+<script src="exercices.js?v=2026-12-15e"></script>
+<script src="programme.js?v=2026-12-15e"></script>
+<script src="illus.js?v=2026-12-15e"></script>
+<script src="histgeo.js?v=2026-12-15e"></script>
 <script>
 'use strict';
 /* =============== Utilitaires =============== */
@@ -349,7 +349,7 @@ const KID=()=>REG.list.find(k=>k.id===REG.cur)||REG.list[0];
 const LV=()=>KID().level||'CE2';
 let KEY=KID().key;
 /* Mise à jour automatique : si une nouvelle version est en ligne, on recharge (sauf en plein exercice) */
-const APP_V='2026-12-15d';
+const APP_V='2026-12-15e';
 function checkUpdate(){if(location.protocol==='file:')return;fetch('index.html?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const APP_V='([^']+)'/.exec(t);
   if(m&&m[1]!==APP_V&&!['quiz','flash'].includes(VIEW.name)&&sessionStorage.getItem('etoilia-upd')!==m[1]){sessionStorage.setItem('etoilia-upd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setTimeout(checkUpdate,4000);
@@ -1197,7 +1197,7 @@ function rEgg(){const ch=eggChoices(),many=ch.length>1;
 function hatchCycle(){const n=EGG.name.trim();if(EGG.c==null||!eggChoices().includes(EGG.c)){toast('Touche l’œuf que tu veux choisir 🥚');return}
   if(!n){toast('Choisis un prénom pour ta future créature ✨');return}
   if(stageOf(S.stars)!==LAST||!NEXT_C())return go('home');
-  S.sanctuary.push({c:S.cycle,name:S.name,date:today()});S.cycle=EGG.c;S.cycleBase=S.stars;S.name=n;save();checkBadges();
+  S.sanctuary.push({c:S.cycle,name:S.name,date:today(),home:sanctBg()});S.cycle=EGG.c;S.cycleBase=S.stars;S.name=n;save();checkBadges();
   go('home');confetti(30);setTimeout(()=>say(`Voici ton œuf mystère ! Gagne des étoiles pour faire éclore ${n}.`),300)}
 /* =============== Animaux vivants : particules et expressions spontanées =============== */
 const PTC={alicorne:()=>({c:'spark',t:pick(['✦','✧','⭐']),col:pick(['#ff9fd2','#b98cff','#ffd36e','#8fd3ff']),s:rand(18,28),dy:-rand(50,90),dx:rand(-25,25)}),
@@ -1296,8 +1296,17 @@ function xmasHint(){const X=xmasToday();return X.found?'🎄 Tu as trouvé le ca
 /* Choix du décor du sanctuaire */
 const ownSanct=x=>!x.own||S.play.own.includes(x.own);
 function sanctBg(){const x=SANCTS.find(x=>x.id===S.sanctSel);return x&&ownSanct(x)?x.id:'sanctuaire'}
+/* Plusieurs sanctuaires : chaque décor possédé est un lieu ; chaque animal a sa maison (x.home) */
+const mySancts=()=>SANCTS.filter(ownSanct);
+const homeOf=x=>{const h=SANCTS.find(s=>s.id===x.home);return h&&ownSanct(h)?h.id:'sanctuaire'};
+const sanctName=id=>(SANCTS.find(s=>s.id===id)||SANCTS[0]).n;
+function fixHomes(){let ch=false;S.sanctuary.forEach(x=>{if(!x.home){x.home=sanctBg();ch=true}});if(ch)save()}
+function sanctNav(d){const L=mySancts(),i=L.findIndex(s=>s.id===sanctBg());S.sanctSel=L[(i+d+L.length)%L.length].id;save();rSanct()}
+function moveAnimal(i){const x=S.sanctuary[i];if(!x)return;const m=document.createElement('div');m.className='modal';const cur=homeOf(x);
+  m.innerHTML=`<div class="card center" style="max-height:90vh;overflow:auto;max-width:760px"><h1>🏠 Où va vivre ${esc(x.name)} ?</h1><div class="sbgpick">${mySancts().map(s=>{const n=S.sanctuary.filter(y=>homeOf(y)===s.id).length;return `<button class="${cur===s.id?'on':''}" data-id="${s.id}"><span class="th" style="background-image:url('img/sanctuaire/${s.id}.jpg'),${SC_BG[s.id]}"></span><b>${s.n}</b><span class="small">${cur===s.id?'🏠 Sa maison actuelle':n?`${n} animal${n>1?'aux':''}`:'Vide'}</span></button>`}).join('')}</div><button class="btn light">Fermer</button></div>`;
+  document.body.appendChild(m);m.querySelectorAll('.sbgpick button').forEach(b=>b.onclick=()=>{m.remove();if(b.dataset.id===cur)return;x.home=b.dataset.id;S.sanctSel=b.dataset.id;save();confetti(12);toast(`🏠 ${x.name} a déménagé : ${sanctName(x.home)} !`);say(`${x.name} a déménagé !`);go('sanct')});m.querySelector('.btn').onclick=()=>m.remove()}
 function pickSanct(){const m=document.createElement('div');m.className='modal';
-  m.innerHTML=`<div class="card center" style="max-height:90vh;overflow:auto;max-width:760px"><h1>🏞️ Choisis ton sanctuaire</h1><div class="sbgpick">${SANCTS.filter(ownSanct).map(x=>`<button class="${sanctBg()===x.id?'on':''}" data-id="${x.id}"><span class="th" style="background-image:url('img/sanctuaire/${x.id}.jpg'),${SC_BG[x.id]}"></span><b>${x.n}</b></button>`).join('')}</div><button class="btn light">Fermer</button></div>`;
+  m.innerHTML=`<div class="card center" style="max-height:90vh;overflow:auto;max-width:760px"><h1>🗺️ Mes sanctuaires</h1><div class="sbgpick">${mySancts().map(x=>{const n=S.sanctuary.filter(y=>homeOf(y)===x.id).length;return `<button class="${sanctBg()===x.id?'on':''}" data-id="${x.id}"><span class="th" style="background-image:url('img/sanctuaire/${x.id}.jpg'),${SC_BG[x.id]}"></span><b>${x.n}</b><span class="small">${n?S.sanctuary.filter(y=>homeOf(y)===x.id).map(y=>esc(y.name)).join(', '):'Vide'}</span></button>`}).join('')}</div><button class="btn light">Fermer</button></div>`;
   document.body.appendChild(m);m.querySelectorAll('.sbgpick button').forEach(b=>b.onclick=()=>{S.sanctSel=b.dataset.id;save();m.remove();rSanct()});m.querySelector('.btn').onclick=()=>m.remove()}
 /* Le cadeau du 25 décembre : le sanctuaire de Noël, offert une fois */
 function xmasGift25(force){if(!XMAS_SANCT||S.play.own.includes('s_noel'))return;if(!force&&(!isXmasGiftDay()||VIEW.name!=='home'||document.querySelector('.modal,.vmodal')))return;
@@ -1358,14 +1367,14 @@ function petCenter(){const sc=document.getElementById('scene'),p=document.getEle
 function fxBurst(e,n){const[cx,cy]=petCenter();for(let k=0;k<n;k++)setTimeout(()=>fx(e,cx+rand(-90,90),cy+rand(-40,60)),k*90)}
 
 /* ---- Vue d'ensemble ---- */
-function rSanct(){if(!S.sanctuary.length)return go('home');const miss=S.sanctuary.filter(x=>!((x.c+':'+LAST) in IMG));if(miss.length)Promise.all(miss.map(x=>loadStage(LAST,x.c))).then(()=>{if(VIEW.name==='sanct')rSanct()});const w=wishOf(),on=S.play.sec>0,n=S.sanctuary.length,wd=Math.min(30,88/n);
-  const animals=S.sanctuary.map((x,i)=>`<div class="anim" style="left:${(100-n*wd)/(n+1)*(i+1)+i*wd}%;width:${wd}%" onclick="openHab(${i})"><div class="mascot">${mascotSVG(LAST,S.palette,on?'':'dodo',x.c)}</div>
+function rSanct(){if(!S.sanctuary.length)return go('home');const miss=S.sanctuary.filter(x=>!((x.c+':'+LAST) in IMG));if(miss.length)Promise.all(miss.map(x=>loadStage(LAST,x.c))).then(()=>{if(VIEW.name==='sanct')rSanct()});fixHomes();const sb=sanctBg(),here=S.sanctuary.map((x,i)=>[x,i]).filter(([x])=>homeOf(x)===sb);const w=wishOf(),on=S.play.sec>0,n=Math.max(1,here.length),wd=Math.min(30,88/n);
+  const animals=here.map(([x,i],j)=>`<div class="anim" style="left:${(100-n*wd)/(n+1)*(j+1)+j*wd}%;width:${wd}%" onclick="openHab(${i})"><div class="mascot">${mascotSVG(LAST,S.palette,on?'':'dodo',x.c)}</div>
     <div class="aname">${esc(x.name)}${w&&w.i===i&&!w.done?' 💭':''}</div></div>`).join('');
-  const sb=sanctBg();$app.innerHTML=hud(backBtn())+`<div ${sceneAttr(sb)}>${fallback(sb)}${animals}</div>
+  const many=mySancts().length>1;$app.innerHTML=hud(backBtn())+`${many?`<div class="row" style="justify-content:center;gap:12px;margin:4px 0 8px"><button class="pill" style="font-size:26px;padding:6px 18px" onclick="sanctNav(-1)" aria-label="Sanctuaire précédent">◀</button><b style="font-size:21px">🏞️ ${esc(sanctName(sb))} <span class="small">(${mySancts().findIndex(s=>s.id===sb)+1}/${mySancts().length})</span></b><button class="pill" style="font-size:26px;padding:6px 18px" onclick="sanctNav(1)" aria-label="Sanctuaire suivant">▶</button></div>`:''}<div ${sceneAttr(sb)}>${fallback(sb)}${animals}${here.length?'':`<div class="fb help center" style="position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);max-width:80%">🍃 Personne n’habite ici… Touche un animal dans un autre sanctuaire, puis « 🏠 Déménager » !</div>`}</div>
    ${isXmas()?`<p class="center small" id="xhint" style="font-size:17px;margin:6px 0 0">${xmasHint()}</p>`:''}
-   ${w?`<div class="wish ${w.done?'done':''}">💭 <b>Envie du jour :</b> ${esc(S.sanctuary[w.i].name)} ${w.t}${w.done?' ✅':''}</div>`:''}
+   ${w?`<div class="wish ${w.done?'done':''}">💭 <b>Envie du jour :</b> ${esc(S.sanctuary[w.i].name)} ${w.t}${w.done?' ✅':''}${!w.done&&homeOf(S.sanctuary[w.i])!==sb?` <span class="small">(dans « ${esc(sanctName(homeOf(S.sanctuary[w.i])))} »)</span>`:''}</div>`:''}
    ${on?'<p class="center" style="font-size:19px">Touche un animal pour t’en occuper !</p>':`<div class="fb help center">😴 Tes animaux font la sieste. Réussis une session à plus de 80 % pour gagner ${CFG().per} minutes de sanctuaire !</div>`}
-   <div class="actions"><button class="btn pink" onclick="go('shop')">🛍️ La boutique</button>${SANCTS.filter(ownSanct).length>1?'<button class="btn light" onclick="pickSanct()">🏞️ Changer de décor</button>':''}</div>`}
+   <div class="actions"><button class="btn pink" onclick="go('shop')">🛍️ La boutique</button>${many?'<button class="btn light" onclick="pickSanct()">🗺️ Mes sanctuaires</button>':''}</div>`}
 function openHab(i){if(S.play.sec<=0){toast('😴 Chut… ils dorment. Gagne du temps avec une session réussie !');return}HAB={i,mode:null};go('hab',i)}
 
 /* ---- Habitat : caresser, nourrir, brosser, jouer, balader, coucher ---- */
@@ -1378,7 +1387,7 @@ function rHab(){const i=+VIEW.arg,x=S.sanctuary[i];if(!x||S.play.sec<=0)return g
   $app.innerHTML=hud(backBtn('sanct'))+`<div ${sceneAttr(bg)}>${fallback(bg)}<div class="hname">${esc(x.name)} <span id="hearts">${hearts(i)}</span></div>
     <div class="mascot bigpet ${HAB.mode==='brush'?'brushing':''}" id="pet">${mascotSVG(LAST,S.palette,HAB.mode==='sleep'?'dodo':'',x.c)}</div>${HAB.mode==='sleep'?'<div class="zz">🌙 💤</div>':''}</div>
    <div class="center hint2">${esc(habHint(x.name))}</div><div id="tray">${habTray(i)}</div>
-   <div class="actbar">${modes.map(([m,ic,l])=>`<button class="actbtn ${HAB.mode===m?'on':''}" onclick="habMode('${m}')">${ic}<span>${l}</span></button>`).join('')}</div>`;
+   <div class="actbar">${modes.map(([m,ic,l])=>`<button class="actbtn ${HAB.mode===m?'on':''}" onclick="habMode('${m}')">${ic}<span>${l}</span></button>`).join('')}${mySancts().length>1?`<button class="actbtn" onclick="moveAnimal(${i})">🏠<span>Déménager</span></button>`:''}</div>`;
   bindPet(i)}
 function habMode(m){const i=HAB.i,x=S.sanctuary[i];if(m==='walk'){WALK=null;go('walk',i);return}
   HAB.mode=HAB.mode===m?null:m;if(HAB.mode==='sleep'){lovingAct(i,'sleep',1);say(`Bonne nuit ${x.name}, fais de beaux rêves.`)}rHab()}
