@@ -302,11 +302,11 @@ label.lbl{display:block;font-weight:800;margin:12px 0 6px}
 <body>
 <div id="app"></div>
 <div id="toast"></div>
-<script src="lecons/lecons.js?v=2026-12-15c"></script>
-<script src="exercices.js?v=2026-12-15c"></script>
-<script src="programme.js?v=2026-12-15c"></script>
-<script src="illus.js?v=2026-12-15c"></script>
-<script src="histgeo.js?v=2026-12-15c"></script>
+<script src="lecons/lecons.js?v=2026-12-15d"></script>
+<script src="exercices.js?v=2026-12-15d"></script>
+<script src="programme.js?v=2026-12-15d"></script>
+<script src="illus.js?v=2026-12-15d"></script>
+<script src="histgeo.js?v=2026-12-15d"></script>
 <script>
 'use strict';
 /* =============== Utilitaires =============== */
@@ -349,11 +349,11 @@ const KID=()=>REG.list.find(k=>k.id===REG.cur)||REG.list[0];
 const LV=()=>KID().level||'CE2';
 let KEY=KID().key;
 /* Mise à jour automatique : si une nouvelle version est en ligne, on recharge (sauf en plein exercice) */
-const APP_V='2026-12-15c';
+const APP_V='2026-12-15d';
 function checkUpdate(){if(location.protocol==='file:')return;fetch('index.html?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const APP_V='([^']+)'/.exec(t);
   if(m&&m[1]!==APP_V&&!['quiz','flash'].includes(VIEW.name)&&sessionStorage.getItem('etoilia-upd')!==m[1]){sessionStorage.setItem('etoilia-upd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setTimeout(checkUpdate,4000);
-const DEFAULT={unlockT:[],setup:false,name:'',palette:0,stars:0,sessions:0,streak:{last:null,count:0},badges:[],history:[],stats:{},help:[],cards:{},custom:[],pin:null,voice:null,lessons:[],hiddenLessons:[],autoRead:true,rate:0.9,cardsReviewed:0,tried:[],cycle:0,cycleBase:0,sanctuary:[],seen:{},rec:{},miss:{},play:{sec:0,day:null,today:0,peps:30,love:{},inv:{},own:[],tastes:{},wish:null,trs:0,best:0},playCfg:{per:5,max:15,stock:30}};
+const DEFAULT={unlockT:[],lockT:[],setup:false,name:'',palette:0,stars:0,sessions:0,streak:{last:null,count:0},badges:[],history:[],stats:{},help:[],cards:{},custom:[],pin:null,voice:null,lessons:[],hiddenLessons:[],autoRead:true,rate:0.9,cardsReviewed:0,tried:[],cycle:0,cycleBase:0,sanctuary:[],seen:{},rec:{},miss:{},play:{sec:0,day:null,today:0,peps:30,love:{},inv:{},own:[],tastes:{},wish:null,trs:0,best:0},playCfg:{per:5,max:15,stock:30}};
 const clone=o=>JSON.parse(JSON.stringify(o));
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));return Object.assign(clone(DEFAULT),s||{})}catch(e){return clone(DEFAULT)}}
 let S=load();
@@ -887,7 +887,10 @@ for(const k in (window.CE2||{}))if(SUBJECTS[k])SUBJECTS[k].topics.push(...window
 /* Niveau scolaire : tous les thèmes actuels sont du CE2 ; un thème d'un autre niveau aura lv:['CE1'] etc. */
 for(const k in SUBJECTS)SUBJECTS[k].topics.forEach(t=>{t.lv=t.lv||['CE2']});
 const inLv=t=>!t.lv||t.lv.includes(LV()),hasLv=k=>SUBJECTS[k].topics.some(inLv);
-const isLocked=(k,t)=>!!t.lock&&!(S.unlockT||[]).includes(k+'.'+t.id);
+/* Verrouillage : les thèmes « lock:1 » sont fermés tant qu'ils ne sont pas dans unlockT ; les autres sont ouverts tant qu'ils ne sont pas dans lockT. « Mes leçons » n'est jamais verrouillé. */
+const isLocked=(k,t)=>k==='lecons'?false:t.lock?!(S.unlockT||[]).includes(k+'.'+t.id):(S.lockT||[]).includes(k+'.'+t.id);
+function setOpen(k,t,on){const key=k+'.'+t.id;S.unlockT=(S.unlockT||[]).filter(x=>x!==key);S.lockT=(S.lockT||[]).filter(x=>x!==key);if(t.lock){if(on)S.unlockT.push(key)}else if(!on)S.lockT.push(key)}
+const progTopics=k=>k==='lecons'?[]:SUBJECTS[k].topics.filter(inLv);
 const N_Q=8;
 /* Anti-répétition : on propose d'abord les questions pas encore vues ; quand tout a été vu, on recommence un tour */
 const qKey=x=>(typeof x==='string'?x:Array.isArray(x)?x.slice(0,2).join('|'):(x.q||'')+'|'+(x.r||x.a||'')).slice(0,70);
@@ -912,7 +915,7 @@ function recordQ(){const q=curQ(),key=Q.k+'.'+Q.id,r=Q.res[Q.i];if(!q||!r)return
   if(!L.length)delete S.miss[key]}
 const recPct=key=>{const r=S.rec[key]||[];return r.length?Math.round(100*r.reduce((a,b)=>a+b,0)/r.length):null};
 function topicOf(key){const i=key.indexOf('.'),k=key.slice(0,i),id=key.slice(i+1),s=SUBJECTS[k];const t=s&&s.topics.find(t=>t.id===id);return t?{k,id,s,t}:null}
-function weakTopics(){return Object.keys(S.rec).filter(key=>S.rec[key].length>=5&&recPct(key)<80&&topicOf(key))}
+function weakTopics(){return Object.keys(S.rec).filter(key=>{if(!(S.rec[key].length>=5&&recPct(key)<80))return false;const o=topicOf(key);return o&&!isLocked(o.k,o.t)})}
 function rattrQs(key,N,forPrint){const o=topicOf(key);N=N||Math.min(o.t.n||N_Q,8);
   const L=(S.miss[key]||[]).slice().sort((a,b)=>b.n-a.n).slice(0,Math.ceil(N*0.6)).map(m=>clone(m.q)),seen=new Set(L.map(mKey));
   let extra=[];try{extra=makeQuestions(Object.assign({},o.t,{n:N+4}),forPrint?null:key)}catch(e){}
@@ -1030,7 +1033,7 @@ function rWho(){hush();$app.innerHTML=`<div class="card center"><h1 style="font-
 function switchKid(id,to){hush();REG.cur=id;saveReg();KEY=KID().key;S=load();migrateMult();syncBundled();save();sessionStorage.setItem('etoilia-who','1');SETUP={pal:0,name:''};
   preloadImages().then(()=>go(to||(S.setup?'home':'setup')))}
 function addKid(){const n=(document.getElementById('nk').value||'').trim(),lv=document.getElementById('nl').value;if(!n){toast('Écrivez le prénom de l’enfant');return}
-  const id='k'+Date.now().toString(36);REG.list.push({id,kid:n,level:lv,key:'etoilia-v1-'+id});saveReg();toast('👤 Compte créé pour '+n);switchKid(id,'parent')}
+  const id='k'+Date.now().toString(36);REG.list.push({id,kid:n,level:lv,key:'etoilia-v1-'+id});saveReg();try{localStorage.setItem('etoilia-v1-'+id,JSON.stringify({lockT:Object.keys(SUBJECTS).flatMap(k=>k==='lecons'?[]:SUBJECTS[k].topics.filter(t=>!t.lock).map(t=>k+'.'+t.id))}))}catch(e){}toast('👤 Compte créé pour '+n);switchKid(id,'parent')}
 function setKid(id,f,v){const k=REG.list.find(x=>x.id===id);if(!k)return;if(f==='kid'){v=v.trim();if(!v)return}k[f]=v;saveReg();toast('✅ Enregistré');rParent()}
 async function delKid(id){const k=REG.list.find(x=>x.id===id);if(!k||REG.list.length<2)return;const nm=k.kid||'ce compte';
   if(!confirm(`Supprimer le compte de ${nm} ? Ses étoiles, sa créature, ses progrès et ses leçons seront effacés de cette tablette.`)||!confirm(`Vraiment sûr ? C’est définitif (pensez à faire une sauvegarde de ${nm} avant).`))return;
@@ -1642,10 +1645,15 @@ function rParent(){if(!P.unlocked)return rPin();
   $app.innerHTML=`<div class="top"><button class="pill" onclick="P.unlocked=false;go('who')">⬅ Quitter</button><h1 style="margin:0">Espace parents</h1>${REG.list.length>1?`<div class="grow"></div><select class="field" style="font-size:17px;padding:8px 10px;width:auto" onchange="switchKid(this.value,'parent')">${REG.list.map((k,i)=>`<option value="${k.id}" ${k.id===REG.cur?'selected':''}>👤 ${esc(k.kid||('Enfant '+(i+1)))} (${k.level||'CE2'})</option>`).join('')}</select>`:''}</div>
   <div class="tabs">${tabs.map(t=>`<button class="tab ${P.tab===t[0]?'on':''}" onclick="P.tab='${t[0]}';rParent()">${t[1]}${t[0]==='help'&&S.help.length?' ('+S.help.length+')':''}</button>`).join('')}</div>
   <div class="card">${({prog:pProg,weak:pWeak,help:pHelp,cards:pCards,prgm:pPrgm,set:pSet,kids:pKids})[P.tab]()}</div>`}
-function pPrgm(){const L=[];for(const [k,s] of Object.entries(SUBJECTS)){const ts=k==='lecons'?[]:s.topics.filter(t=>t.lock&&inLv(t));if(!ts.length)continue;
-    L.push(`<div class="sect"><h2>${s.ic} ${s.label}</h2>${ts.map(t=>{const on=!isLocked(k,t);return `<label class="unl ${on?'on':''}"><input type="checkbox" ${on?'checked':''} onchange="toggleUnlock('${k}.${t.id}',this.checked)"><span class="ic">${t.ic}</span><span><b>${esc(t.label)}</b><span class="small">${esc(t.d||'')}</span></span><span class="st">${on?'🔓 Ouvert':'🔒 Fermé'}</span></label>`}).join('')}</div>`)}
-  return `<h2>Thèmes du programme de ${LV()}${kidLabel()?' · '+esc(kidLabel()):''}</h2>${L.length?'':`<p>🚧 Les exercices de ${LV()} ne sont pas encore prêts. En attendant, l’enfant peut utiliser « Mes leçons » et les cartes mémoire.</p>`}<p class="small" style="font-size:16px">Ces thèmes sont fermés tant que l’enfant ne les a pas vus en classe. Cochez un thème pour l’ouvrir : il apparaît aussitôt dans la matière. Vous pouvez le refermer à tout moment (ses résultats sont gardés).</p>${L.join('')}`}
-function toggleUnlock(key,on){S.unlockT=(S.unlockT||[]).filter(x=>x!==key);if(on)S.unlockT.push(key);save();toast(on?'🔓 Thème ouvert':'🔒 Thème refermé');rParent()}
+function pPrgm(){const L=[];const bt=(l,f,cl='light')=>`<button class="btn ${cl}" style="padding:6px 12px;font-size:15px" onclick="${f}">${l}</button>`;
+  for(const [k,s] of Object.entries(SUBJECTS)){const ts=progTopics(k);if(!ts.length)continue;const nOpen=ts.filter(t=>!isLocked(k,t)).length;
+    L.push(`<div class="sect"><div class="row" style="flex-wrap:wrap;gap:8px;align-items:center"><h2 style="margin:0">${s.ic} ${s.label}</h2><span class="small">${nOpen}/${ts.length} ouverts</span><div class="grow"></div>${bt('🔓 Tout ouvrir',`openAll('${k}',true)`)}${bt('🔒 Tout fermer',`openAll('${k}',false)`)}</div>
+     ${ts.map(t=>{const on=!isLocked(k,t);return `<label class="unl ${on?'on':''}"><input type="checkbox" ${on?'checked':''} onchange="toggleUnlock('${k}','${t.id}',this.checked)"><span class="ic">${t.ic}</span><span><b>${esc(t.label)}</b><span class="small">${esc(t.d||'')}</span></span><span class="st">${on?'🔓 Ouvert':'🔒 Fermé'}</span></label>`}).join('')}</div>`)}
+  return `<h2>Programme de ${LV()}${kidLabel()?' · '+esc(kidLabel()):''}</h2>${L.length?`<div class="row" style="flex-wrap:wrap;gap:8px;margin-bottom:8px">${bt('🔓 Tout ouvrir (tout le programme)','openAll(null,true)','green')}${bt('🔒 Tout fermer (tout le programme)','openAll(null,false)','red')}</div>`:`<p>🚧 Les exercices de ${LV()} ne sont pas encore prêts. En attendant, l’enfant peut utiliser « Mes leçons » et les cartes mémoire.</p>`}
+   <p class="small" style="font-size:16px">Un thème fermé n’apparaît pas pour l’enfant (il voit « 🔒 Bientôt ! »). Ouvrez les thèmes au fil de l’année, quand ils ont été vus en classe. Les résultats sont gardés quand on referme. « Mes leçons » (vos leçons en photo) et les cartes mémoire restent toujours ouvertes.</p>${L.join('')}`}
+function toggleUnlock(k,id,on){const t=SUBJECTS[k].topics.find(x=>x.id===id);if(!t)return;setOpen(k,t,on);save();toast(on?'🔓 Thème ouvert':'🔒 Thème refermé');rParent()}
+function openAll(k,on){const ks=k?[k]:Object.keys(SUBJECTS);const ts=ks.flatMap(x=>progTopics(x).map(t=>[x,t]));const nm=k?SUBJECTS[k].label:'tout le programme';
+  if(!on&&!confirm(`Fermer ${k?'tous les thèmes de '+nm:'tout le programme'} ? L’enfant ne verra plus ces thèmes (ses résultats sont gardés).`))return;ts.forEach(([x,t])=>setOpen(x,t,on));save();toast(on?'🔓 Tout est ouvert':'🔒 Tout est fermé');rParent()}
 function rPin(){if(!P.mode)P.mode=REG.pin?'enter':'create';
   const title={enter:'Code parent',create:'Créez un code parent (4 chiffres)',confirm:'Confirmez le code'}[P.mode];
   $app.innerHTML=`<div class="top">${backBtn('who')}</div><div class="card center"><h1>🔒 ${title}</h1>
