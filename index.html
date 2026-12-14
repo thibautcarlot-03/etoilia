@@ -302,11 +302,11 @@ label.lbl{display:block;font-weight:800;margin:12px 0 6px}
 <body>
 <div id="app"></div>
 <div id="toast"></div>
-<script src="lecons/lecons.js?v=2026-12-15b"></script>
-<script src="exercices.js?v=2026-12-15b"></script>
-<script src="programme.js?v=2026-12-15b"></script>
-<script src="illus.js?v=2026-12-15b"></script>
-<script src="histgeo.js?v=2026-12-15b"></script>
+<script src="lecons/lecons.js?v=2026-12-15c"></script>
+<script src="exercices.js?v=2026-12-15c"></script>
+<script src="programme.js?v=2026-12-15c"></script>
+<script src="illus.js?v=2026-12-15c"></script>
+<script src="histgeo.js?v=2026-12-15c"></script>
 <script>
 'use strict';
 /* =============== Utilitaires =============== */
@@ -349,7 +349,7 @@ const KID=()=>REG.list.find(k=>k.id===REG.cur)||REG.list[0];
 const LV=()=>KID().level||'CE2';
 let KEY=KID().key;
 /* Mise à jour automatique : si une nouvelle version est en ligne, on recharge (sauf en plein exercice) */
-const APP_V='2026-12-15b';
+const APP_V='2026-12-15c';
 function checkUpdate(){if(location.protocol==='file:')return;fetch('index.html?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const APP_V='([^']+)'/.exec(t);
   if(m&&m[1]!==APP_V&&!['quiz','flash'].includes(VIEW.name)&&sessionStorage.getItem('etoilia-upd')!==m[1]){sessionStorage.setItem('etoilia-upd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setTimeout(checkUpdate,4000);
@@ -1020,9 +1020,12 @@ const backBtn=(to='home',arg)=>`<button class="pill" onclick="go('${to}'${arg?`,
 /* ---------- Comptes des enfants ---------- */
 const kidLabel=(k=KID())=>k.kid||'';
 function kidInfo(k){try{const d=JSON.parse(localStorage.getItem(k.key))||{};return{name:d.name||'',stars:d.stars||0,setup:!!d.setup}}catch(e){return{name:'',stars:0,setup:false}}}
+const KICONS=['🦄','🐉','🐱','🐶','🦊','🐼','🐨','🐯','🦁','🐰','🐻','🐸','🐧','🦉','🐬','🦋','🐢','🐴','🐙','🦖'];
+const kidIc=(k,i)=>k.ic||['🦄','🐉','🧚','🔥','🧜','🦉'][i%6];
+const icPick=(cur,on)=>`<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">${KICONS.map(e=>`<button type="button" onclick="${on(e)}" style="font-size:34px;width:60px;height:60px;border-radius:16px;background:${e===cur?'#ffe066':'#fff'};border:3px solid ${e===cur?'#f08c00':'#e5dbff'};cursor:pointer">${e}</button>`).join('')}</div>`;
 const KCOL=['#ff7fbf','#4dabf7','#2fb36b','#f59f00','#9b6cff','#ff6b6b'];
 function rWho(){hush();$app.innerHTML=`<div class="card center"><h1 style="font-size:40px;margin-bottom:4px">✨ Étoilia ✨</h1><h2 style="margin-top:0">Qui joue ? 👋</h2><div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:center;max-width:760px;margin:0 auto">${REG.list.map((k,i)=>{const d=kidInfo(k);
-  return `<button class="big" style="background:${KCOL[i%KCOL.length]};width:300px;max-width:100%;padding:26px 12px" onclick="switchKid('${k.id}')"><span class="ic">${['🦄','🐉','🧚','🔥','🧜','🦉'][i%6]}</span>${esc(k.kid||('Enfant '+(i+1)))}<span class="small" style="color:#fff;opacity:.95">${k.level||'CE2'}${d.setup?` · ${esc(d.name)} · ⭐ ${d.stars}`:''}</span></button>`}).join('')}</div>
+  return `<button class="big" style="background:${KCOL[i%KCOL.length]};width:300px;max-width:100%;padding:26px 12px" onclick="switchKid('${k.id}')"><span class="ic" style="font-size:54px">${kidIc(k,i)}</span>${esc(k.kid||('Enfant '+(i+1)))}<span class="small" style="color:#fff;opacity:.95">${k.level||'CE2'}${d.setup?` · ${esc(d.name)} · ⭐ ${d.stars}`:''}</span></button>`}).join('')}</div>
   <p style="margin-top:26px"><button class="btn light" style="font-size:20px" onclick="P.unlocked=false;go('parent')">🔒 Espace parent</button></p></div>`}
 function switchKid(id,to){hush();REG.cur=id;saveReg();KEY=KID().key;S=load();migrateMult();syncBundled();save();sessionStorage.setItem('etoilia-who','1');SETUP={pal:0,name:''};
   preloadImages().then(()=>go(to||(S.setup?'home':'setup')))}
@@ -1036,6 +1039,7 @@ async function delKid(id){const k=REG.list.find(x=>x.id===id);if(!k||REG.list.le
 function pKids(){return `<h2>Les enfants</h2><p class="small" style="font-size:16px">Chaque enfant a sa créature, ses étoiles, ses progrès, ses leçons et son niveau. Le code parent est le même pour tous. Les données restent sur cette tablette.</p>
   ${REG.list.map((k,i)=>{const d=kidInfo(k),cur=k.id===REG.cur;return `<div class="sect" style="${cur?'background:#f3f0ff;border-radius:18px;padding:12px 16px':''}"><h2 style="margin-top:0">${cur?'👉 ':''}${esc(k.kid||('Enfant '+(i+1)))}${cur?' <span class="small">(compte affiché)</span>':''}</h2>
    <div class="toggle">Prénom<span class="row"><input id="kn_${k.id}" class="field" style="font-size:18px;width:180px;padding:8px 12px" value="${esc(k.kid||'')}" placeholder="Prénom…"><button class="btn light" style="padding:8px 14px;font-size:16px" onclick="setKid('${k.id}','kid',document.getElementById('kn_${k.id}').value)">OK</button></span></div>
+   <div class="toggle" style="flex-wrap:wrap">Animal sur la page de départ <span style="font-size:30px">${kidIc(k,i)}</span></div>${icPick(k.ic,e=>`setKid('${k.id}','ic','${e}')`)}
    <div class="toggle">Classe<select class="field" style="font-size:17px;padding:8px 10px;width:auto" onchange="setKid('${k.id}','level',this.value)">${LEVELS.map(l=>`<option ${l===(k.level||'CE2')?'selected':''}>${l}</option>`).join('')}</select></div>
    <p class="small">${d.setup?`Créature : <b>${esc(d.name)}</b> · ⭐ ${d.stars}`:'Pas encore commencé'}</p>
    <div class="row" style="flex-wrap:wrap;gap:8px">${cur?'':`<button class="btn" style="padding:8px 14px;font-size:16px" onclick="switchKid('${k.id}','parent')">Afficher ce compte</button>`}${REG.list.length>1?`<button class="btn red" style="padding:8px 14px;font-size:16px" onclick="delKid('${k.id}')">Supprimer</button>`:''}</div></div>`}).join('')}
@@ -1043,14 +1047,16 @@ function pKids(){return `<h2>Les enfants</h2><p class="small" style="font-size:1
   <p class="small">Pour l’instant, seuls les exercices de CE2 sont prêts. Les autres classes ont « Mes leçons » et les cartes mémoire, en attendant leur programme.</p></div>`}
 
 /* ---------- Mise en route ---------- */
-let SETUP={pal:0,name:''};
+let SETUP={pal:0,name:'',ic:''};
+function setupIc(e){SETUP.ic=e;rSetup()}
 function rSetup(){
   $app.innerHTML=`<div class="card center"><h1>Bienvenue dans Étoilia ! 🌟</h1>
-   <p style="font-size:21px">Une alicorne magique va grandir avec toi.<br>Chaque fois que tu révises, tu gagnes des étoiles ⭐ pour la faire évoluer.</p>
+   <h2>Choisis ton animal 🐾</h2><p class="small" style="font-size:17px">Il sera sur ton bouton, au début de l’appli.</p>${icPick(SETUP.ic,e=>`setupIc('${e}')`)}
+   <p style="font-size:21px;margin-top:22px">Une alicorne magique va grandir avec toi.<br>Chaque fois que tu révises, tu gagnes des étoiles ⭐ pour la faire évoluer.</p>
    ${hasImages()?`<div class="mascot" style="max-width:300px;margin:0 auto">${mascotSVG(5,0,'joie')}</div><h2>Donne-lui un prénom</h2>`:`<h2>1. Choisis ses couleurs</h2><div class="palettes">${PALETTES.map((p,i)=>`<button class="pal ${SETUP.pal===i?'sel':''}" onclick="SETUP.pal=${i};rSetup()">${mascotSVG(5,i)}${p.name}</button>`).join('')}</div>
    <h2>2. Donne-lui un prénom</h2>`}<input id="nm" class="field center" maxlength="16" placeholder="Son prénom…" value="${esc(SETUP.name)}" oninput="SETUP.name=this.value">
    <div style="margin-top:20px"><button class="btn pink" onclick="finishSetup()">C’est parti ! ✨</button></div></div>`}
-function finishSetup(){const n=SETUP.name.trim();if(!n){toast('Choisis un prénom pour ton alicorne 🦄');return}
+function finishSetup(){const n=SETUP.name.trim();if(!SETUP.ic&&!KID().ic){toast('Choisis d’abord ton animal 🐾');window.scrollTo(0,0);return}if(SETUP.ic){KID().ic=SETUP.ic;saveReg()}if(!n){toast('Choisis un prénom pour ton alicorne 🦄');return}
   S.name=n;S.palette=SETUP.pal;S.setup=true;save();go('home');setTimeout(()=>say(`Voici ton œuf magique ! Gagne des étoiles pour faire éclore ${n}.`),300)}
 
 /* ---------- Accueil ---------- */
