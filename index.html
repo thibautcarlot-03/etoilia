@@ -318,11 +318,11 @@ label.lbl{display:block;font-weight:800;margin:12px 0 6px}
 <body>
 <div id="app"></div>
 <div id="toast"></div>
-<script src="lecons/lecons.js?v=2026-12-15r"></script>
-<script src="exercices.js?v=2026-12-15r"></script>
-<script src="programme.js?v=2026-12-15r"></script>
-<script src="illus.js?v=2026-12-15r"></script>
-<script src="histgeo.js?v=2026-12-15r"></script>
+<script src="lecons/lecons.js?v=2026-12-15s"></script>
+<script src="exercices.js?v=2026-12-15s"></script>
+<script src="programme.js?v=2026-12-15s"></script>
+<script src="illus.js?v=2026-12-15s"></script>
+<script src="histgeo.js?v=2026-12-15s"></script>
 <script>
 'use strict';
 /* =============== Utilitaires =============== */
@@ -365,7 +365,7 @@ const KID=()=>REG.list.find(k=>k.id===REG.cur)||REG.list[0];
 const LV=()=>KID().level||'CE2';
 let KEY=KID().key;
 /* Mise à jour automatique : si une nouvelle version est en ligne, on recharge (sauf en plein exercice) */
-const APP_V='2026-12-15r';
+const APP_V='2026-12-15s';
 function checkUpdate(){if(location.protocol==='file:')return;fetch('index.html?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const APP_V='([^']+)'/.exec(t);
   if(m&&m[1]!==APP_V&&!['quiz','flash'].includes(VIEW.name)&&sessionStorage.getItem('etoilia-upd')!==m[1]){sessionStorage.setItem('etoilia-upd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setTimeout(checkUpdate,4000);
@@ -965,7 +965,7 @@ function adaptOf(key){const a=(S.adapt&&S.adapt[key])||[];if(a.length>=3&&a.slic
 function easeChoices(qs){qs.forEach(q=>{if(q.kind==='choice'&&q.choices&&q.choices.length>=3){const w=q.choices.map((c,i)=>norm(c)===norm(q.answer)?-1:i).filter(i=>i>=0);if(w.length>=2){const j=pick(w);q.choices=q.choices.filter((_,i)=>i!==j)}}});return qs}
 function tday(){if(!S.tday||S.tday.d!==today())S.tday={d:today(),n:{}};return S.tday}
 const doneToday=key=>tday().n[key]||0;
-const maxHints=q=>Q.lv===2?0:Q.lv===1&&Q.ad!==-1?Math.min(1,q.hints.length):q.hints.length;
+const maxHints=q=>Q.exam||Q.lv===2?0:Q.lv===1&&Q.ad!==-1?Math.min(1,q.hints.length):q.hints.length;
 function makeQuestions(tp,key,nOver){const N=nOver||tp.n||N_Q;let out;if(tp.bank)out=(key?pickFresh(key,tp.bank,N):shuffle(tp.bank).slice(0,N)).flatMap(x=>tp.build(x));
   else{out=[];const seen=new Set();let guard=0;while(out.length<N&&guard++<200){const q=tp.gen();if(!seen.has(q.html+q.speak)){seen.add(q.html+q.speak);out.push(q)}}}
   return tp.ecrit?mixWrite(out,tp):out}
@@ -1035,7 +1035,7 @@ const BUILTIN=(()=>{const c=[];
   return c})();
 const allCards=()=>BUILTIN.concat(S.custom);
 const INTERVALS=[0,1,2,4,8,16];
-function deckQueue(deck){const t=today(),due=[],fresh=[];allCards().filter(c=>deck.startsWith('L:')?c.lesson===deck.slice(2):c.deck===deck).forEach(c=>{const st=S.cards[c.id];if(!st)fresh.push(c);else if(st.due<=t)due.push(c)});
+function deckQueue(deck){if(deck.startsWith('X:')){const ids=deck.slice(2).split(',');return shuffle(allCards().filter(c=>ids.includes(c.lesson))).slice(0,20)}const t=today(),due=[],fresh=[];allCards().filter(c=>deck.startsWith('L:')?c.lesson===deck.slice(2):c.deck===deck).forEach(c=>{const st=S.cards[c.id];if(!st)fresh.push(c);else if(st.due<=t)due.push(c)});
   const d=shuffle(due).slice(0,10);return d.concat(fresh.slice(0,Math.max(0,Math.min(5,10-d.length))))}
 
 /* =============== Badges =============== */
@@ -1092,7 +1092,7 @@ async function showEvolution(st){const STAGES=STG();const hk=S.cycle+':'+S.cycle
 let VIEW={name:sessionStorage.getItem('etoilia-who')?'home':'who'};
 function go(name,arg){hush();if(typeof stopGame==='function')stopGame();if(typeof WALK!=='undefined'&&WALK)clearTimeout(WALK.t);VIEW={name,arg};window.scrollTo(0,0);render();if(name==='home')setTimeout(()=>xmasGift25(),700)}
 function render(){if(VIEW.name!=='who'&&VIEW.name!=='parent'&&!S.setup&&VIEW.name!=='setup')VIEW={name:'setup',step:0};
-  ({home:rHome,lessons:rLessons,lesson:rLesson,subject:rSubject,quiz:rQuiz,result:rResult,decks:rDecks,flash:rFlash,badges:rBadges,sanct:rSanct,hab:rHab,walk:rWalk,game:rGame,repas:rRepas,panier:rPanier,cache:rCache,shop:rShop,egg:rEgg,rattr:rRattr,rappel:rRappel,fiche:rFiche,setup:rSetup,parent:rParent,who:rWho})[VIEW.name]()}
+  ({home:rHome,lessons:rLessons,lesson:rLesson,subject:rSubject,exam:rExam,quiz:rQuiz,result:rResult,decks:rDecks,flash:rFlash,badges:rBadges,sanct:rSanct,hab:rHab,walk:rWalk,game:rGame,repas:rRepas,panier:rPanier,cache:rCache,shop:rShop,egg:rEgg,rattr:rRattr,rappel:rRappel,fiche:rFiche,setup:rSetup,parent:rParent,who:rWho})[VIEW.name]()}
 const backBtn=(to='home',arg)=>`<button class="pill" onclick="go('${to}'${arg?`,'${arg}'`:''})">⬅ Retour</button>`;
 
 /* ---------- Comptes des enfants ---------- */
@@ -1150,10 +1150,24 @@ function goalCard(){const g=goalState();if(!g)return '';
 /* =============== Évaluations à venir (notées par les parents) =============== */
 const JOURS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
 function whenTxt(d){const n=daysBetween(today(),d);return n===0?'aujourd’hui':n===1?'demain':n<7?JOURS[new Date(d+'T12:00:00').getDay()]:'le '+frDate(d)}
-function upcomingExams(days){const t=today();S.exams=(S.exams||[]).filter(e=>e.date>=t);return S.exams.filter(e=>daysBetween(t,e.date)<=days).sort((a,b)=>a.date<b.date?-1:1)}
-const examLabel=e=>{const o=e.key&&topicOf(e.key);return o?o.t.label:(e.note||'Évaluation')};
-function examBanner(){return upcomingExams(7).map(e=>{const o=e.key&&topicOf(e.key),ok=o&&!isLocked(o.k,o.t)&&inLv(o.t);
-  return `<div class="exb">📅 Évaluation ${whenTxt(e.date)} : ${esc(examLabel(e))}${e.key&&e.note?` <span class="small">(${esc(e.note)})</span>`:''}${ok?`<button class="btn pink" style="padding:8px 16px;font-size:17px" onclick="startQuiz('${o.k}','${o.id}')">💪 Je m’entraîne</button>`:''}</div>`}).join('')}
+function upcomingExams(days){const t=today();S.exams=(S.exams||[]).filter(e=>e.date>=t);S.exams.forEach(e=>{if(!e.id)e.id='e'+Math.random().toString(36).slice(2,8);e.lessons=(e.lessons||[]).filter(id=>S.lessons.some(l=>l.id===id))});return S.exams.filter(e=>daysBetween(t,e.date)<=days).sort((a,b)=>a.date<b.date?-1:1)}
+const exLessons=e=>(e.lessons||[]).map(id=>S.lessons.find(l=>l.id===id)).filter(Boolean);
+const examLabel=e=>{const L=exLessons(e),o=e.key&&topicOf(e.key);if(L.length)return L.length<=2?L.map(l=>l.titre).join(' + '):e.note||L.length+' leçons';return o?o.t.label:(e.note||'Évaluation')};
+const examNote=e=>e.note&&examLabel(e)!==e.note?e.note:'';
+const examOf=id=>(S.exams||[]).find(e=>e.id===id);
+/* Évaluation blanche : questions tirées des quiz des leçons choisies, à tour de rôle, sans indice */
+function startExamQuiz(id){const e=examOf(id);if(!e)return go('home');const pools=exLessons(e).filter(l=>l.quiz.length).map(l=>shuffle(l.quiz.map(x=>Object.assign({t:'Évaluation : '+l.titre},x))));
+  const raw=[];for(let r=0;raw.length<12&&pools.some(p=>p.length);r++)for(const p of pools)if(p.length&&raw.length<12)raw.push(p.pop());if(!raw.length)return;
+  Q={k:'lecons',id:'exam',label:'Évaluation blanche',exam:id,qs:raw.flatMap(x=>buildLessonQ(x)),i:0,stars:0,res:[],wb:weakTopics(),lv:null,ad:0,t0:Date.now()};resetQ();VIEW={name:'quiz'};render();autoSpeak()}
+function rExam(){const e=examOf(VIEW.arg);if(!e)return go('home');const L=exLessons(e),o=e.key&&topicOf(e.key),nq=L.reduce((a,l)=>a+l.quiz.length,0),nc=allCards().filter(c=>(e.lessons||[]).includes(c.lesson)).length;
+  $app.innerHTML=`<div class="top">${backBtn()}<h1 style="margin:0;font-size:28px">📅 Évaluation ${whenTxt(e.date)}</h1></div>
+  <div class="card">${e.note?`<p style="font-size:20px;margin-top:0">📝 ${esc(e.note)}</p>`:''}
+   <div class="actions" style="justify-content:flex-start">${nq?`<button class="btn pink" onclick="startExamQuiz('${e.id}')">✏️ Évaluation blanche (${Math.min(12,nq)} questions)</button>`:''}${nc?`<button class="btn" onclick="startFlash('X:${e.lessons.join(',')}')">🃏 Toutes les cartes (${Math.min(20,nc)})</button>`:''}${o&&!isLocked(o.k,o.t)&&inLv(o.t)?`<button class="btn light" onclick="startQuiz('${o.k}','${o.id}')">${o.t.ic} ${esc(o.t.label)}</button>`:''}</div>
+   ${nq?'<p class="small">L’évaluation blanche mélange les questions de toutes tes leçons, sans indice, comme en classe. Tu peux la refaire autant que tu veux !</p>':''}</div>
+  ${L.length?`<div class="card"><div class="qtitle">📒 Relis tes leçons</div><div class="topics">${L.map(l=>{const pct=lScore(l.id);return `<button class="topic" onclick="go('lesson','${l.id}')"><span class="ic">${MAT[l.matiere].ic}</span><span>${esc(l.titre)}<span class="small">${pct===null?'Fiche et quiz':'Réussite : '+pct+' %'}</span></span></button>`}).join('')}</div></div>`:''}`}
+function examBanner(){return upcomingExams(7).map(e=>{const o=e.key&&topicOf(e.key),ok=o&&!isLocked(o.k,o.t)&&inLv(o.t),L=exLessons(e).length;
+  const btn=L?`go('exam','${e.id}')`:ok?`startQuiz('${o.k}','${o.id}')`:'';
+  return `<div class="exb">📅 Évaluation ${whenTxt(e.date)} : ${esc(examLabel(e))}${examNote(e)?` <span class="small">(${esc(examNote(e))})</span>`:''}${btn?`<button class="btn pink" style="padding:8px 16px;font-size:17px" onclick="${btn}">💪 Je ${L?'révise':'m’entraîne'}</button>`:''}</div>`}).join('')}
 function rHome(){const STAGES=STG(),st=stageOf(S.stars),nx=STAGES[st+1],pct=Math.round(stageProgress()*100);if(st===LST()&&NEXT_C())preloadEggs();
   const msgs=asleep()?[`Zzz… ${esc(S.name)} fait la sieste. Termine une session pour réveiller ${esc(S.name)} ! 😴`,`Zzz… Zzz… (${esc(S.name)} rêve d’étoiles ✨)`]:st<HATCH()?[`Quelque chose se prépare… Gagne des étoiles pour faire naître ${esc(S.name)} !`,'Il se passe quelque chose de magique… ✨']
    :[`Coucou ! C’est ${esc(S.name)} ! On révise ensemble ?`,'Chaque étoile me fait grandir ! ⭐','Tu es vraiment douée, tu sais ? 💜',(CUR().id==='lapin'?'J’ai hâte de bondir jusqu’à la lune ! 🌙':CUR().id==='chat'?'J’ai hâte de voir mes cristaux briller ! 💎':CUR().id==='kitsune'?'J’ai hâte d’avoir neuf queues et neuf lanternes ! 🦊':'J’ai hâte de voir mes ailes grandir ! 🪽'),'Une petite session et je brille encore plus ✨'];
@@ -1260,7 +1274,7 @@ function rResult(){const ok=Q.res.filter(r=>r==='ok').length;
    <div class="stars-big">+${Q.total} ⭐</div>${Q.perfect?'<p class="small">Dont 3 ⭐ de bonus « sans faute »</p>':''}${Q.goalB?'<div class="fb ok">🎯 Programme du jour terminé ! +5 ⭐ de bonus</div>':''}${Q.defiB?'<div class="fb ok">🌳 Défi réussi ! +5 ⭐ de bonus</div>':Q.lv===2?'<p class="small">🌳 Au Défi, 8 bonnes réponses sur 10 du premier coup donnent +5 ⭐ de bonus.</p>':''}${Q.fixed&&Q.fixed.length?`<div class="fb ok">🩹 Tu as rattrapé ${Q.fixed.map(f=>'« '+esc(f)+' »').join(', ')} ! +${5*Q.fixed.length} ⭐</div>`:''}
    <p style="font-size:20px">${ok} réponse${ok>1?'s':''} trouvée${ok>1?'s':''} du premier coup sur ${Q.qs.length}.</p>
    ${S.sanctuary.length?`<p style="font-size:19px">+${Q.total} 🪙 pépites${Q.play?` · <b>⏳ +${Q.play} min de sanctuaire !</b>`:Q.ratio>=0.8?' · ⏳ Tu as déjà gagné tout ton temps de sanctuaire aujourd’hui.':' · ⏳ Plus de 80 % = 5 min de sanctuaire !'}</p>`:''}
-   <div class="actions">${Q.rattr?`<button class="btn light" onclick="startRattr('${Q.k}.${Q.id}')">🔁 Rejouer</button>`:Q.lv==null?`<button class="btn light" onclick="startQuiz('${Q.k}','${Q.id}')">🔁 Rejouer</button>`:doneToday(Q.k+'.'+Q.id)<3?`<button class="btn light" onclick="startQuiz('${Q.k}','${Q.id}')">${LVS[doneToday(Q.k+'.'+Q.id)].ic} Niveau suivant : ${LVS[doneToday(Q.k+'.'+Q.id)].n}</button>`:`<button class="btn light" onclick="go('subject','${Q.k}')">🌙 Thème fini pour aujourd’hui</button>`}<button class="btn pink" onclick="go('home')">🏠 Accueil</button></div></div>`;
+   <div class="actions">${Q.rattr?`<button class="btn light" onclick="startRattr('${Q.k}.${Q.id}')">🔁 Rejouer</button>`:Q.exam?`<button class="btn light" onclick="startExamQuiz('${Q.exam}')">🔁 Refaire l’évaluation blanche</button><button class="btn light" onclick="go('exam','${Q.exam}')">📅 Retour à l’évaluation</button>`:Q.lv==null?`<button class="btn light" onclick="startQuiz('${Q.k}','${Q.id}')">🔁 Rejouer</button>`:doneToday(Q.k+'.'+Q.id)<3?`<button class="btn light" onclick="startQuiz('${Q.k}','${Q.id}')">${LVS[doneToday(Q.k+'.'+Q.id)].ic} Niveau suivant : ${LVS[doneToday(Q.k+'.'+Q.id)].n}</button>`:`<button class="btn light" onclick="go('subject','${Q.k}')">🌙 Thème fini pour aujourd’hui</button>`}<button class="btn pink" onclick="go('home')">🏠 Accueil</button></div></div>`;
   say(`${msg.replace(/[^\p{L}\s!,']/gu,'')} Tu gagnes ${Q.total} étoiles !`)}
 
 /* ---------- Cartes mémoire ---------- */
@@ -1753,7 +1767,7 @@ function rLessons(){const g=LGROUPS.find(x=>x.p===VIEW.arg);
     ${LGROUPS.map(x=>{const n=S.lessons.filter(l=>lGroup(l)===x.p).length;return n?`<button class="big" style="background:${x.c}" onclick="go('lessons','${x.p}')"><span class="tag">${n}</span><span class="ic">${x.ic}</span>${x.n}</button>`:''}).join('')}</div>`;return}
   const ls=S.lessons.filter(l=>lGroup(l)===g.p).sort((a,b)=>g.p==='X'?0:a.id.localeCompare(b.id,undefined,{numeric:true}));
   $app.innerHTML=`<div class="top">${backBtn('lessons')}<h1 style="margin:0">${g.ic} ${g.n}</h1></div><div class="topics">
-  ${ls.map(l=>{const pct=lScore(l.id);return `<button class="topic" onclick="go('lesson','${l.id}')"><span class="ic">${MAT[l.matiere].ic}</span><span>${esc(l.titre)}<span class="small">${!l.quiz.length?'Fiche de révision':pct===null?'Nouveau !':'Réussite : '+pct+' %'}</span></span></button>`}).join('')}</div>`}
+  ${ls.map(l=>{const pct=lScore(l.id),ex=upcomingExams(7).find(e=>(e.lessons||[]).includes(l.id));return `<button class="topic ${ex?'exam':''}" onclick="go('lesson','${l.id}')"><span class="ic">${MAT[l.matiere].ic}</span><span>${esc(l.titre)}<span class="small">${ex?'📅 Évaluation '+whenTxt(ex.date)+' · ':''}${!l.quiz.length?'Fiche de révision':pct===null?'Nouveau !':'Réussite : '+pct+' %'}</span></span></button>`}).join('')}</div>`}
 function rLesson(){const l=S.lessons.find(x=>x.id===VIEW.arg);if(!l)return go('lessons');const due=deckQueue('L:'+l.id).length;
   $app.innerHTML=`<div class="top">${backBtn('lessons',lGroup(l))}<h1 style="margin:0;font-size:28px">${MAT[l.matiere].ic} ${esc(l.titre)}</h1></div>
   ${l.fiche.length?`<div class="card"><div class="qtitle">Ma fiche de révision <button class="speak" onclick="readFiche()">🔊</button></div><ul class="fiche">${l.fiche.map(f=>`<li>${esc(f)}</li>`).join('')}</ul></div>`:''}
@@ -1813,19 +1827,21 @@ function pGoal(){const g=S.goal||{on:false,subj:{},cards:5},st=goalState();
   <div class="sect"><h2>Aujourd’hui</h2>${st?`<ul>${st.items.map(i=>`<li>${i.ic} ${i.label} : ${i.none?'rien à revoir':i.n+'/'+i.want} ${i.ok?'✅':''}</li>`).join('')}</ul>${S.goalDone===today()?'<p>🎉 Terminé et récompensé aujourd’hui.</p>':''}`:'<p class="small">Choisissez au moins une matière ou des cartes.</p>'}</div>`:''}
   <p class="small">Conseil : 1 thème de maths + 1 de français + 5 cartes, c’est environ 15 à 20 minutes.</p>`}
 /* ----- Évaluations à venir ----- */
-function addExam(){const k=document.getElementById('exk').value,d=document.getElementById('exd').value,n=document.getElementById('exn').value.trim();
-  if(!d){toast('Choisissez la date');return}if(d<today()){toast('Cette date est déjà passée');return}if(!k&&!n){toast('Choisissez un thème ou écrivez une note');return}
+function addExam(){const k=document.getElementById('exk').value,d=document.getElementById('exd').value,n=document.getElementById('exn').value.trim(),ls=[...document.querySelectorAll('.exl:checked')].map(x=>x.value);
+  if(!d){toast('Choisissez la date');return}if(d<today()){toast('Cette date est déjà passée');return}if(!k&&!n&&!ls.length){toast('Cochez des leçons, choisissez un thème ou écrivez une note');return}
   const o=k&&topicOf(k),wasL=o&&isLocked(o.k,o.t);if(wasL)setOpen(o.k,o.t,true);
-  S.exams=(S.exams||[]).concat({key:k||null,date:d,note:n});save();toast(wasL?'📅 Évaluation notée (thème ouvert 🔓)':'📅 Évaluation notée');rParent()}
+  S.exams=(S.exams||[]).concat({id:'e'+Date.now().toString(36),key:k||null,lessons:ls,date:d,note:n});save();toast(wasL?'📅 Évaluation notée (thème ouvert 🔓)':'📅 Évaluation notée');rParent()}
 function delExam(i){const e=upcomingExams(365)[i];if(e){S.exams=S.exams.filter(x=>x!==e);save();rParent()}}
 function pExam(){const L=upcomingExams(365);
   const opts=Object.keys(SUBJECTS).flatMap(k=>progTopics(k).map(t=>`<option value="${k}.${t.id}">${SUBJECTS[k].ic} ${esc(t.label)}${isLocked(k,t)?' (sera ouvert)':''}</option>`)).join('');
-  return `<h2>📅 Évaluations et devoirs à venir</h2><p class="small">Notez une évaluation : pendant les 7 jours d’avant, elle s’affiche sur l’écran d’accueil de votre enfant avec un bouton « Je m’entraîne », et le thème est mis en valeur. Si le thème était fermé, il est ouvert automatiquement.</p>
-  <label class="lbl">Thème</label><select id="exk" class="field" style="font-size:18px"><option value="">— Autre (pas d’exercice dans l’appli) —</option>${opts}</select>
+  const LG=LGROUPS.map(g=>({g,ls:S.lessons.filter(l=>lGroup(l)===g.p).sort((a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true}))})).filter(x=>x.ls.length);
+  return `<h2>📅 Évaluations et devoirs à venir</h2><p class="small">Notez une évaluation : pendant les 7 jours d’avant, elle s’affiche sur l’écran d’accueil de votre enfant avec un bouton « Je révise ». Il y trouve ses leçons à relire, toutes leurs cartes, et une <b>évaluation blanche</b> qui mélange les questions de ces leçons, sans indice.</p>
+  <label class="lbl">📒 Leçons concernées</label>${LG.length?LG.map(x=>`<details class="exg"><summary style="font-size:18px;font-weight:700;cursor:pointer;padding:6px 0">${x.g.ic} ${x.g.n} <span class="small">(${x.ls.length})</span></summary>${x.ls.map(l=>`<label class="unl"><input type="checkbox" class="exl" value="${l.id}"><span>${esc(l.titre)}<span class="small"> · ${l.quiz.length} questions, ${l.cartes.length} cartes</span></span></label>`).join('')}</details>`).join(''):'<p class="small">Aucune leçon pour l’instant (onglet « 📸 Leçons »).</p>'}
+  <label class="lbl">Thème d’exercices en plus <span class="small">(facultatif)</span></label><select id="exk" class="field" style="font-size:18px"><option value="">— Aucun —</option>${opts}</select>
   <label class="lbl">Date</label><input id="exd" type="date" class="field" style="font-size:18px" min="${today()}" value="${addDays(today(),3)}">
   <label class="lbl">Note <span class="small">(facultatif, ex. : « réciter la poésie », « les tables de 6 et 7 »)</span></label><input id="exn" class="field" style="font-size:18px" maxlength="60">
   <div style="margin-top:12px"><button class="btn green" onclick="addExam()">➕ Ajouter</button></div>
-  <div class="sect"><h2>À venir (${L.length})</h2>${L.length?`<table>${L.map(e=>`<tr><td>${frDate(e.date)} <span class="small">(${whenTxt(e.date)})</span></td><td><b>${esc(examLabel(e))}</b>${e.key&&e.note?`<br><span class="small">${esc(e.note)}</span>`:''}</td><td><button class="btn light" style="padding:6px 12px;font-size:16px" onclick="delExam(${L.indexOf(e)})">🗑️</button></td></tr>`).join('')}</table>`:'<p class="small">Rien de prévu pour l’instant. Les évaluations passées disparaissent toutes seules.</p>'}</div>`}
+  <div class="sect"><h2>À venir (${L.length})</h2>${L.length?`<table>${L.map(e=>`<tr><td>${frDate(e.date)} <span class="small">(${whenTxt(e.date)})</span></td><td><b>${esc(examLabel(e))}</b>${exLessons(e).length>2?`<br><span class="small">${exLessons(e).map(l=>esc(l.titre)).join(', ')}</span>`:''}${examNote(e)?`<br><span class="small">${esc(examNote(e))}</span>`:''}</td><td><button class="btn light" style="padding:6px 12px;font-size:16px" onclick="delExam(${L.indexOf(e)})">🗑️</button></td></tr>`).join('')}</table>`:'<p class="small">Rien de prévu pour l’instant. Les évaluations passées disparaissent toutes seules.</p>'}</div>`}
 function pPrgm(){const L=[];const bt=(l,f,cl='light')=>`<button class="btn ${cl}" style="padding:6px 12px;font-size:15px" onclick="${f}">${l}</button>`;
   for(const [k,s] of Object.entries(SUBJECTS)){const ts=progTopics(k);if(!ts.length)continue;const nOpen=ts.filter(t=>!isLocked(k,t)).length;
     L.push(`<div class="sect"><div class="row" style="flex-wrap:wrap;gap:8px;align-items:center"><h2 style="margin:0">${s.ic} ${s.label}</h2><span class="small">${nOpen}/${ts.length} ouverts</span><div class="grow"></div>${bt('🔓 Tout ouvrir',`openAll('${k}',true)`)}${bt('🔒 Tout fermer',`openAll('${k}',false)`)}</div>
