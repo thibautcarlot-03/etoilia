@@ -320,11 +320,11 @@ label.lbl{display:block;font-weight:800;margin:12px 0 6px}
 <body>
 <div id="app"></div>
 <div id="toast"></div>
-<script src="lecons/lecons.js?v=2026-12-15v"></script>
-<script src="exercices.js?v=2026-12-15v"></script>
-<script src="programme.js?v=2026-12-15v"></script>
-<script src="illus.js?v=2026-12-15v"></script>
-<script src="histgeo.js?v=2026-12-15v"></script>
+<script src="lecons/lecons.js?v=2026-12-15w"></script>
+<script src="exercices.js?v=2026-12-15w"></script>
+<script src="programme.js?v=2026-12-15w"></script>
+<script src="illus.js?v=2026-12-15w"></script>
+<script src="histgeo.js?v=2026-12-15w"></script>
 <script>
 'use strict';
 /* =============== Utilitaires =============== */
@@ -367,7 +367,7 @@ const KID=()=>REG.list.find(k=>k.id===REG.cur)||REG.list[0];
 const LV=()=>KID().level||'CE2';
 let KEY=KID().key;
 /* Mise à jour automatique : si une nouvelle version est en ligne, on recharge (sauf en plein exercice) */
-const APP_V='2026-12-15v';
+const APP_V='2026-12-15w';
 function checkUpdate(){if(location.protocol==='file:')return;fetch('index.html?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const APP_V='([^']+)'/.exec(t);
   if(m&&m[1]!==APP_V&&!['quiz','flash'].includes(VIEW.name)&&sessionStorage.getItem('etoilia-upd')!==m[1]){sessionStorage.setItem('etoilia-upd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setTimeout(checkUpdate,4000);
@@ -1381,13 +1381,13 @@ const FOODS={alicorne:[['🥕','carotte','fav'],['🍎','pomme','like'],['🍭',
  phenix:[['🔥','braises','fav'],['🌻','graines de tournesol','like'],['🍒','cerises','like'],['🧊','glaçon','bof']],
  fee:[['🍯','nectar de fleur','fav'],['🫐','myrtilles','like'],['🌸','pétales de fleur','like'],['🧀','fromage','bof']]};
 const SHOP=[
- {id:'t_cup',cat:'treat',ic:'🧁',n:'Cupcake',p:10},{id:'t_fraise',cat:'treat',ic:'🍓',n:'Fraises',p:10},{id:'t_choco',cat:'treat',ic:'🍫',n:'Chocolat',p:15},
- {id:'t_bonbon',cat:'treat',ic:'🍬',n:'Bonbon arc-en-ciel',p:20},{id:'t_biscuit',cat:'treat',ic:'🍪',n:'Biscuit étoilé',p:20},
- {id:'j_balle',cat:'toy',ic:'⚽',n:'Balle',p:40},{id:'j_bulles',cat:'toy',ic:'🫧',n:'Bulles',p:40},{id:'j_ruban',cat:'toy',ic:'🎀',n:'Ruban',p:45},
- {id:'j_doudou',cat:'toy',ic:'🧸',n:'Doudou',p:50},{id:'j_cerf',cat:'toy',ic:'🪁',n:'Cerf-volant',p:60},
- {id:'l_montagne',cat:'place',ic:'🏔️',n:'La montagne',p:200},{id:'l_ciel',cat:'place',ic:'☁️',n:'Au-dessus des nuages',p:200},{id:'l_lac',cat:'place',ic:'🌙',n:'Le lac étoilé',p:200},
- {id:'s_ile',cat:'sanct',bg:'s-ile-celeste',n:'Sanctuaire céleste',p:300},{id:'s_automne',cat:'sanct',bg:'s-automne',n:'Sanctuaire d’automne',p:300},
- {id:'s_tropical',cat:'sanct',bg:'s-tropical',n:'Oasis tropicale',p:350},{id:'s_foret',cat:'sanct',bg:'s-foret',n:'Forêt émeraude',p:350},{id:'s_quartz',cat:'sanct',bg:'s-quartz',n:'Oasis de quartz rose',p:400}];
+ {id:'t_cup',cat:'treat',ic:'🧁',n:'Cupcake',p:20},{id:'t_fraise',cat:'treat',ic:'🍓',n:'Fraises',p:20},{id:'t_choco',cat:'treat',ic:'🍫',n:'Chocolat',p:30},
+ {id:'t_bonbon',cat:'treat',ic:'🍬',n:'Bonbon arc-en-ciel',p:40},{id:'t_biscuit',cat:'treat',ic:'🍪',n:'Biscuit étoilé',p:40},
+ {id:'j_balle',cat:'toy',ic:'⚽',n:'Balle',p:80},{id:'j_bulles',cat:'toy',ic:'🫧',n:'Bulles',p:80},{id:'j_ruban',cat:'toy',ic:'🎀',n:'Ruban',p:90},
+ {id:'j_doudou',cat:'toy',ic:'🧸',n:'Doudou',p:100},{id:'j_cerf',cat:'toy',ic:'🪁',n:'Cerf-volant',p:120},
+ {id:'l_montagne',cat:'place',ic:'🏔️',n:'La montagne',p:400},{id:'l_ciel',cat:'place',ic:'☁️',n:'Au-dessus des nuages',p:400},{id:'l_lac',cat:'place',ic:'🌙',n:'Le lac étoilé',p:400},
+ {id:'s_ile',cat:'sanct',bg:'s-ile-celeste',n:'Sanctuaire céleste',p:600},{id:'s_automne',cat:'sanct',bg:'s-automne',n:'Sanctuaire d’automne',p:600},
+ {id:'s_tropical',cat:'sanct',bg:'s-tropical',n:'Oasis tropicale',p:700},{id:'s_foret',cat:'sanct',bg:'s-foret',n:'Forêt émeraude',p:700},{id:'s_quartz',cat:'sanct',bg:'s-quartz',n:'Oasis de quartz rose',p:800}];
 /* Les anciennes décorations (emoji) ont été retirées de la boutique : celles déjà achetées sont remboursées une fois */
 const OLD_DECO={d_fleurs:80,d_champi:80,d_arbre:90,d_lanterne:100,d_papillons:120,d_fontaine:150,d_arc:150};
 (function refundDeco(){const had=S.play.own.filter(id=>id in OLD_DECO);if(!had.length)return;const n=had.reduce((a,id)=>a+OLD_DECO[id],0);
