@@ -320,11 +320,11 @@ label.lbl{display:block;font-weight:800;margin:12px 0 6px}
 <body>
 <div id="app"></div>
 <div id="toast"></div>
-<script src="lecons/lecons.js?v=2026-12-15x"></script>
-<script src="exercices.js?v=2026-12-15x"></script>
-<script src="programme.js?v=2026-12-15x"></script>
-<script src="illus.js?v=2026-12-15x"></script>
-<script src="histgeo.js?v=2026-12-15x"></script>
+<script src="lecons/lecons.js?v=2026-12-15y"></script>
+<script src="exercices.js?v=2026-12-15y"></script>
+<script src="programme.js?v=2026-12-15y"></script>
+<script src="illus.js?v=2026-12-15y"></script>
+<script src="histgeo.js?v=2026-12-15y"></script>
 <script>
 'use strict';
 /* =============== Utilitaires =============== */
@@ -367,7 +367,7 @@ const KID=()=>REG.list.find(k=>k.id===REG.cur)||REG.list[0];
 const LV=()=>KID().level||'CE2';
 let KEY=KID().key;
 /* Mise à jour automatique : si une nouvelle version est en ligne, on recharge (sauf en plein exercice) */
-const APP_V='2026-12-15x';
+const APP_V='2026-12-15y';
 function checkUpdate(){if(location.protocol==='file:')return;fetch('index.html?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const APP_V='([^']+)'/.exec(t);
   if(m&&m[1]!==APP_V&&!['quiz','flash'].includes(VIEW.name)&&sessionStorage.getItem('etoilia-upd')!==m[1]){sessionStorage.setItem('etoilia-upd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setTimeout(checkUpdate,4000);
@@ -497,23 +497,26 @@ const TOR_STAGES=[
  {n:'Reine tortue-dragon d’émeraude',min:650,m:'Incroyable ! {name} est devenue la reine légendaire des cascades d’émeraude !'}];
 /* Les créatures, dans l'ordre. mult : combien d'étoiles en plus il faut par rapport à l'alicorne */
 const CREATURES=[
- {id:'alicorne',nom:'Alicorne',dir:'img/alicorne/',mult:1.7,stages:ALI_STAGES,legend:'Ton alicorne est devenue une légende ! 💫'},
- {id:'dragon',nom:'Dragon',dir:'img/dragon/',mult:1.7,stages:DRA_STAGES,legend:'Ton dragon est devenu une légende ! 🔥'},
- {id:'fee',nom:'Fée des rêves',dir:'img/fee/',mult:1.7,stages:FEE_STAGES,legend:'Ta fée est devenue une légende ! 🌙'},
- {id:'phenix',nom:'Phénix',dir:'img/phenix/',mult:1.7,stages:PHE_STAGES,legend:'Ton phénix est devenu une légende ! ☀️'},
- {id:'sirene',nom:'Sirène',dir:'img/sirene/',mult:1.7,stages:SIR_STAGES,legend:'Ta sirène est devenue une légende ! 🐚'},
- {id:'hippogriffe',nom:'Hippogriffe',dir:'img/hippogriffe/',mult:1.7,stages:HIP_STAGES,legend:'Ton hippogriffe est devenu une légende ! 🏔️'},
- {id:'lapin',nom:'Lapin céleste',dir:'img/lapin/',mult:1.7,stages:LAP_STAGES,hatch:1,legend:'Ton lapin céleste est devenu une légende ! 🌙'},
- {id:'chat',nom:'Chat cristallin',dir:'img/chat/',mult:1.7,stages:CHA_STAGES,hatch:1,legend:'Ton chat cristallin est devenu une légende ! 💎'},
- {id:'kitsune',nom:'Kitsune',dir:'img/kitsune/',mult:1.7,stages:KIT_STAGES,legend:'Ta kitsune est devenue une légende ! 🏮'},
- {id:'tortue',nom:'Tortue-dragon',dir:'img/tortue/',mult:1.7,stages:TOR_STAGES,hatch:1,legend:'Ta tortue-dragon est devenue une légende ! 💧'}];
+ {id:'alicorne',nom:'Alicorne',dir:'img/alicorne/',mult:3.4,stages:ALI_STAGES,legend:'Ton alicorne est devenue une légende ! 💫'},
+ {id:'dragon',nom:'Dragon',dir:'img/dragon/',mult:3.4,stages:DRA_STAGES,legend:'Ton dragon est devenu une légende ! 🔥'},
+ {id:'fee',nom:'Fée des rêves',dir:'img/fee/',mult:3.4,stages:FEE_STAGES,legend:'Ta fée est devenue une légende ! 🌙'},
+ {id:'phenix',nom:'Phénix',dir:'img/phenix/',mult:3.4,stages:PHE_STAGES,legend:'Ton phénix est devenu une légende ! ☀️'},
+ {id:'sirene',nom:'Sirène',dir:'img/sirene/',mult:3.4,stages:SIR_STAGES,legend:'Ta sirène est devenue une légende ! 🐚'},
+ {id:'hippogriffe',nom:'Hippogriffe',dir:'img/hippogriffe/',mult:3.4,stages:HIP_STAGES,legend:'Ton hippogriffe est devenu une légende ! 🏔️'},
+ {id:'lapin',nom:'Lapin céleste',dir:'img/lapin/',mult:3.4,stages:LAP_STAGES,hatch:1,legend:'Ton lapin céleste est devenu une légende ! 🌙'},
+ {id:'chat',nom:'Chat cristallin',dir:'img/chat/',mult:3.4,stages:CHA_STAGES,hatch:1,legend:'Ton chat cristallin est devenu une légende ! 💎'},
+ {id:'kitsune',nom:'Kitsune',dir:'img/kitsune/',mult:3.4,stages:KIT_STAGES,legend:'Ta kitsune est devenue une légende ! 🏮'},
+ {id:'tortue',nom:'Tortue-dragon',dir:'img/tortue/',mult:3.4,stages:TOR_STAGES,hatch:1,legend:'Ta tortue-dragon est devenue une légende ! 💧'}];
 const CUR=()=>CREATURES[S.cycle]||CREATURES[0];
 const STG=()=>CUR().stages;
 /* dernier palier et palier d'éclosion de chaque animal (10 paliers en général, 5 pour certains) */
 const LST=(c=S.cycle)=>(CREATURES[c]||CREATURES[0]).stages.length-1;
 const HATCH=(c=S.cycle)=>(CREATURES[c]||CREATURES[0]).hatch||2;
 /* nombre total d'étoiles qu'il faut pour atteindre le stade i de la créature actuelle */
-const th=i=>S.cycleBase+Math.round(STG()[i].min*CUR().mult);
+/* Étoiles par palier : celles de l'animal au moment où il a été choisi (S.cmult). Les animaux commencés avant
+   le 2026-12-15 gardent l'ancien rythme (1,7) ; les suivants demandent 2 fois plus d'étoiles (3,4 → 2 210 ⭐ pour la légende). */
+const curMult=()=>S.cmult||1.7;
+const th=i=>S.cycleBase+Math.round(STG()[i].min*curMult());
 /* Choix de l'œuf : les créatures pas encore élevées ; quand toutes l'ont été, toutes redeviennent possibles */
 const raised=c=>S.sanctuary.some(x=>x.c===c);
 function eggChoices(){const r=CREATURES.map((_,c)=>c).filter(c=>c!==S.cycle&&!raised(c));return r.length?r:CREATURES.map((_,c)=>c)}
@@ -533,7 +536,7 @@ const stageOf=st=>{let s=0;STG().forEach((x,i)=>{if(st>=th(i))s=i});return s};
 const MULT_V=3;
 function migrateMult(){if((S.multV||1)>=MULT_V)return;const C=CUR(),old=S.multV===2?2:(C.id==='alicorne'?1:1.5),oldKey=S.cycle+':'+S.cycleBase;
   const before=STG().filter(x=>S.stars>=S.cycleBase+Math.round(x.min*old)).length-1;
-  const done=(S.stars-S.cycleBase)/old;S.cycleBase=Math.round(S.stars-done*C.mult);let g=0;while(stageOf(S.stars)<before&&g++<50)S.cycleBase--;g=0;while(stageOf(S.stars)>before&&g++<50)S.cycleBase++;
+  const done=(S.stars-S.cycleBase)/old;S.cycleBase=Math.round(S.stars-done*curMult());let g=0;while(stageOf(S.stars)<before&&g++<50)S.cycleBase--;g=0;while(stageOf(S.stars)>before&&g++<50)S.cycleBase++;
   if(S.hv&&S.hv[oldKey]){S.hv[S.cycle+':'+S.cycleBase]=1}S.multV=MULT_V;save()}
 migrateMult();
 const starPath=(x,y,r)=>{let d='';for(let i=0;i<10;i++){const a=Math.PI/5*i-Math.PI/2,rr=i%2?r*0.45:r;d+=(i?'L':'M')+(x+rr*Math.cos(a)).toFixed(1)+' '+(y+rr*Math.sin(a)).toFixed(1)}return d+'Z'};
@@ -1340,7 +1343,7 @@ function rEgg(){const ch=eggChoices(),many=ch.length>1;
 function hatchCycle(){const n=EGG.name.trim();if(EGG.c==null||!eggChoices().includes(EGG.c)){toast('Touche la surprise que tu veux choisir 🎁');return}
   if(!n){toast('Choisis un prénom pour ta future créature ✨');return}
   if(stageOf(S.stars)!==LST()||!NEXT_C())return go('home');
-  S.sanctuary.push({c:S.cycle,name:S.name,date:today(),home:sanctBg()});S.cycle=EGG.c;S.cycleBase=S.stars;S.name=n;save();checkBadges();
+  S.sanctuary.push({c:S.cycle,name:S.name,date:today(),home:sanctBg()});S.cycle=EGG.c;S.cycleBase=S.stars;S.cmult=CREATURES[EGG.c].mult;S.name=n;save();checkBadges();
   go('home');confetti(30);setTimeout(()=>say(`Voici ta surprise magique ! Gagne des étoiles pour faire naître ${n}.`),300)}
 /* =============== Animaux vivants : particules et expressions spontanées =============== */
 const PTC={alicorne:()=>({c:'spark',t:pick(['✦','✧','⭐']),col:pick(['#ff9fd2','#b98cff','#ffd36e','#8fd3ff']),s:rand(18,28),dy:-rand(50,90),dx:rand(-25,25)}),
