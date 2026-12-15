@@ -320,11 +320,11 @@ label.lbl{display:block;font-weight:800;margin:12px 0 6px}
 <body>
 <div id="app"></div>
 <div id="toast"></div>
-<script src="lecons/lecons.js?v=2026-12-15z"></script>
-<script src="exercices.js?v=2026-12-15z"></script>
-<script src="programme.js?v=2026-12-15z"></script>
-<script src="illus.js?v=2026-12-15z"></script>
-<script src="histgeo.js?v=2026-12-15z"></script>
+<script src="lecons/lecons.js?v=2026-12-16a"></script>
+<script src="exercices.js?v=2026-12-16a"></script>
+<script src="programme.js?v=2026-12-16a"></script>
+<script src="illus.js?v=2026-12-16a"></script>
+<script src="histgeo.js?v=2026-12-16a"></script>
 <script>
 'use strict';
 /* =============== Utilitaires =============== */
@@ -367,7 +367,7 @@ const KID=()=>REG.list.find(k=>k.id===REG.cur)||REG.list[0];
 const LV=()=>KID().level||'CE2';
 let KEY=KID().key;
 /* Mise à jour automatique : si une nouvelle version est en ligne, on recharge (sauf en plein exercice) */
-const APP_V='2026-12-15z';
+const APP_V='2026-12-16a';
 function checkUpdate(){if(location.protocol==='file:')return;fetch('index.html?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const APP_V='([^']+)'/.exec(t);
   if(m&&m[1]!==APP_V&&!['quiz','flash'].includes(VIEW.name)&&sessionStorage.getItem('etoilia-upd')!==m[1]){sessionStorage.setItem('etoilia-upd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setTimeout(checkUpdate,4000);
@@ -969,6 +969,8 @@ function pickFresh(key,bank,N){const seen=new Set(S.seen[key]||[]);let fresh=shu
   const out=fresh.slice(0,N);S.seen[key]=(S.seen[key]||[]).concat(out.map(qKey));return out}
 /* =============== 3 passages par thème et par jour : 🌱 Découverte, 🌿 Entraînement, 🌳 Défi ===============
    Le compteur repart à zéro chaque jour. « Mes leçons » (photos) et le rattrapage ne sont pas concernés. */
+/* Étoiles gagnées par réponse (÷1,5 depuis le 2026-12-16, arrondi à la fin de la session) : [3e essai ou plus, avec aide ou 2e essai, du premier coup] */
+const STAR_GAIN=[0,2/3,4/3];
 const LVS=[{ic:'🌱',n:'Découverte'},{ic:'🌿',n:'Entraînement'},{ic:'🌳',n:'Défi'}];
 let QLV=1; /* taille des nombres pour certains exercices de maths : 0 plus petits, 1 normal, 2 plus grands (Défi ou enfant très à l’aise) */
 /* Difficulté qui s’ajuste toute seule, thème par thème, d’après les 3 dernières sessions :
@@ -1250,7 +1252,7 @@ const PRAISE=['Bravo ! 🎉','Super ! ⭐','Génial ! ✨','Excellent ! 💜','T
    - « pause tortue » : 2 mauvaises réponses de suite données en moins de 2 s chacune → réponses bloquées 5 s et question relue. */
 const FAST_MS=2000,TORTUE_MS=5000;
 function check(val){if(Q.state!=='ask')return;const q=curQ(),now=Date.now();if(Q.lock&&now<Q.lock){toast('🐢 Attends un peu, relis bien la question…');return null}const tm=q.kind==='text'?textMatch(val,q):(norm(val)===norm(q.answer)?1:0);
-  if(tm){Q.fastW=0;const g=Q.lv===2?(Q.tries===0&&Q.hints===0?2:0):Q.tries>=2?0:(Q.tries===0&&Q.hints===0&&tm<3)?2:1;Q.stars+=g;Q.res[Q.i]=g===2?'ok':'mid';stat(true);Q.state='ok';const p=g===0?(Q.lv===2&&Q.tries<2?'Tu as trouvé ! Au Défi, seules les réponses du premier coup rapportent des étoiles 🌳':'Tu as trouvé ! La prochaine fois, prends le temps de réfléchir 🐢'):tm===3?'Presque parfait ! 👍':pick(PRAISE);Q.msg=g?`${p} +${g} ⭐`:p+(tm>1&&q.kind==='text'?`<br><span class="small">On écrit : « <b>${esc(q.answer)}</b> »</span>`:'');Q.mt='ok';say(p.replace(/[^\p{L}\s!]/gu,''));rQuiz();
+  if(tm){Q.fastW=0;const b=Q.lv===2?(Q.tries===0&&Q.hints===0?2:0):Q.tries>=2?0:(Q.tries===0&&Q.hints===0&&tm<3)?2:1,g=STAR_GAIN[b];Q.stars+=g;Q.res[Q.i]=b===2?'ok':'mid';stat(true);Q.state='ok';const p=g===0?(Q.lv===2&&Q.tries<2?'Tu as trouvé ! Au Défi, seules les réponses du premier coup rapportent des étoiles 🌳':'Tu as trouvé ! La prochaine fois, prends le temps de réfléchir 🐢'):tm===3?'Presque parfait ! 👍':pick(PRAISE);Q.msg=g?p:p+(tm>1&&q.kind==='text'?`<br><span class="small">On écrit : « <b>${esc(q.answer)}</b> »</span>`:'');Q.mt='ok';say(p.replace(/[^\p{L}\s!]/gu,''));rQuiz();
     const m=document.querySelector('.qmini');if(m){m.classList.add('happy')}return true}
   Q.tries++;stat(false);Q.fastW=now-(Q.tA||0)<FAST_MS?(Q.fastW||0)+1:0;Q.tA=now;
   if(Q.fastW>=2){Q.fastW=0;Q.lock=now+TORTUE_MS;Q.msg='🐢 Doucement ! Relis bien la question…';Q.mt='ko';rQuiz();say('Doucement ! Relis bien la question. '+(q.speak||plain(q.html)));
@@ -1265,7 +1267,7 @@ function askHelp(){const q=curQ();S.help.push({date:today(),topic:SUBJECTS[Q.k].
   Q.msg='Pas de souci 💜 Demande à papa ou maman de t’expliquer. Je garde cette question pour plus tard.';Q.mt='help';save();rQuiz();say('Pas de souci. Demande à papa ou maman de t’expliquer.')}
 function nextQ(){recordQ();Q.i++;if(Q.i>=Q.qs.length)return finishQuiz();resetQ();rQuiz();autoSpeak()}
 function finishQuiz(){const ok=Q.res.filter(r=>r==='ok').length,perfect=ok===Q.qs.length;Q.defiB=Q.lv===2&&ok>=Q.qs.length*0.8?5:0;const bonus=(perfect?3:0)+Q.defiB;
-  if(Q.lv!=null&&!Q.rattr){const T=tday(),key=Q.k+'.'+Q.id;T.n[key]=(T.n[key]||0)+1}const W=weakTopics();Q.fixed=(Q.wb||[]).filter(k=>!W.includes(k)).map(k=>topicOf(k).t.label);Q.total=Q.stars+bonus+5*Q.fixed.length;Q.perfect=perfect;
+  if(Q.lv!=null&&!Q.rattr){const T=tday(),key=Q.k+'.'+Q.id;T.n[key]=(T.n[key]||0)+1}const W=weakTopics();Q.fixed=(Q.wb||[]).filter(k=>!W.includes(k)).map(k=>topicOf(k).t.label);Q.total=Math.round(Q.stars)+bonus+5*Q.fixed.length;Q.perfect=perfect;
   let evo=addStars(Q.total);S.sessions++;Q.ratio=ok/Q.qs.length;Q.play=S.sanctuary.length&&Q.ratio>=0.8?gainPlay():0;touchStreak();if(!S.tried.includes(Q.k))S.tried.push(Q.k);
   const sec=Math.round(Math.min((Date.now()-(Q.t0||Date.now()))/1000,Q.qs.length*180));
   S.history.push({date:today(),subj:Q.k,topic:Q.label,key:Q.k+'.'+Q.id,n:Q.qs.length,ok,sec,rattr:!!Q.rattr,mid:Q.res.filter(r=>r==='mid').length,help:Q.res.filter(r=>r==='help').length});if(S.history.length>300)S.history.shift();
@@ -1284,7 +1286,7 @@ function rQuiz(){const q=curQ();
   const hints=q.hints.slice(0,Q.hints).map(h=>`<div class="hint">💡 ${esc(h)}</div>`).join('');
   const acts=Q.state==='ask'?`${maxHints(q)?`<button class="btn light" onclick="showHint()" ${Q.hints>=maxHints(q)?'disabled':''}>💡 Un indice</button>`:''}<button class="btn light" onclick="askHelp()">🙋 Je demande à un adulte</button>`
     :`<button class="btn pink" onclick="nextQ()">${Q.i===Q.qs.length-1?'Voir mes étoiles ⭐':'Suivant ➜'}</button>`;
-  $app.innerHTML=`<div class="qhead"><button class="pill" onclick="if(confirm('Arrêter la session ? Les étoiles de cette session seront perdues.'))go('home')">✕</button><div class="dots">${dots}</div>${Q.lv!=null?`<div class="pill lvpill">${LVS[Q.lv].ic} ${LVS[Q.lv].n}${Q.ad>0?' · 🚀':''}</div>`:''}<div class="pill">⭐ ${Q.stars}</div></div>
+  $app.innerHTML=`<div class="qhead"><button class="pill" onclick="if(confirm('Arrêter la session ? Les étoiles de cette session seront perdues.'))go('home')">✕</button><div class="dots">${dots}</div>${Q.lv!=null?`<div class="pill lvpill">${LVS[Q.lv].ic} ${LVS[Q.lv].n}${Q.ad>0?' · 🚀':''}</div>`:''}<div class="pill">⭐ ${Math.round(Q.stars)}</div></div>
   <div class="card qcard"><div class="qtitle">${esc(q.title)} <button class="speak" onclick="sayQ()" aria-label="Écouter">🔊</button></div><div class="qtext">${q.html}</div>
    <div class="qmini mascot">${myMascot(Q.state==='ok'?'joie':'')}</div></div>
   ${Q.lock>Date.now()?`<div class="tlock">${ans}</div>`:ans}${Q.msg?`<div class="fb ${Q.mt}">${Q.msg}</div>`:''}${hints}<div class="actions">${acts}</div>`;if(q.kind==='widget')wBind(q)}
