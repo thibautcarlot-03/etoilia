@@ -54,6 +54,8 @@ h1{font-size:34px;margin:0 0 12px}h2{font-size:26px;margin:0 0 12px}
 .mascot img.cr-hippogriffe{animation:hipIdle 4s ease-in-out infinite}
 @keyframes lapIdle{0%,100%{transform:translateY(0) scale(1,1) rotate(0)}20%{transform:translateY(-14px) scale(.98,1.03) rotate(-2deg)}35%{transform:translateY(0) scale(1.03,.97) rotate(0)}60%{transform:translateY(-6px) scale(1,1.02) rotate(1.5deg)}}
 .mascot img.cr-lapin{animation:lapIdle 3.8s ease-in-out infinite}
+@keyframes chaIdle{0%,100%{transform:translateY(0) scale(1,1) rotate(0)}30%{transform:translateY(-6px) scale(1.01,1.02) rotate(-1.5deg)}55%{transform:translateY(-2px) scale(1.02,.99) rotate(0)}80%{transform:translateY(-8px) scale(1,1.02) rotate(1.5deg)}}
+.mascot img.cr-chat{animation:chaIdle 4.2s ease-in-out infinite;filter:drop-shadow(0 0 5px rgba(110,50,140,.55)) drop-shadow(0 2px 2px rgba(110,50,140,.35))}
 @keyframes sirIdle{0%,100%{transform:translate(0,0) rotate(0)}25%{transform:translate(-5px,-9px) rotate(-3deg)}50%{transform:translate(0,-14px) rotate(0)}75%{transform:translate(5px,-8px) rotate(3deg)}}
 .ptc.bubble{border-radius:50%;width:var(--s,14px);height:var(--s,14px);border:2px solid rgba(255,255,255,.95);background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.95) 0 18%,rgba(190,235,255,.35) 40%,rgba(160,200,255,.15));box-shadow:0 0 6px rgba(140,200,255,.8)}
 .mascot img.cr.zzz{animation:sleepy 5s ease-in-out infinite}
@@ -304,11 +306,11 @@ label.lbl{display:block;font-weight:800;margin:12px 0 6px}
 <body>
 <div id="app"></div>
 <div id="toast"></div>
-<script src="lecons/lecons.js?v=2026-12-15g"></script>
-<script src="exercices.js?v=2026-12-15g"></script>
-<script src="programme.js?v=2026-12-15g"></script>
-<script src="illus.js?v=2026-12-15g"></script>
-<script src="histgeo.js?v=2026-12-15g"></script>
+<script src="lecons/lecons.js?v=2026-12-15h"></script>
+<script src="exercices.js?v=2026-12-15h"></script>
+<script src="programme.js?v=2026-12-15h"></script>
+<script src="illus.js?v=2026-12-15h"></script>
+<script src="histgeo.js?v=2026-12-15h"></script>
 <script>
 'use strict';
 /* =============== Utilitaires =============== */
@@ -351,7 +353,7 @@ const KID=()=>REG.list.find(k=>k.id===REG.cur)||REG.list[0];
 const LV=()=>KID().level||'CE2';
 let KEY=KID().key;
 /* Mise à jour automatique : si une nouvelle version est en ligne, on recharge (sauf en plein exercice) */
-const APP_V='2026-12-15g';
+const APP_V='2026-12-15h';
 function checkUpdate(){if(location.protocol==='file:')return;fetch('index.html?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const APP_V='([^']+)'/.exec(t);
   if(m&&m[1]!==APP_V&&!['quiz','flash'].includes(VIEW.name)&&sessionStorage.getItem('etoilia-upd')!==m[1]){sessionStorage.setItem('etoilia-upd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setTimeout(checkUpdate,4000);
@@ -453,6 +455,12 @@ const LAP_STAGES=[
  {n:'Lapin comète',min:195,m:'{name} bondit d’étoile en étoile avec sa queue de comète !'},
  {n:'Héraut de l’éclipse',min:405,m:'{name} flotte dans le ciel, enveloppé de voiles d’étoiles !'},
  {n:'Gardien du trône lunaire',min:650,m:'Incroyable ! {name} est devenu le gardien légendaire du trône lunaire !'}];
+const CHA_STAGES=[
+ {n:'Cœur d’opale',min:0,m:''},
+ {n:'Chaton de quartz rose',min:25,m:'Le cœur d’opale s’ouvre… Surprise : c’est un chaton de cristal ! Voici {name} !'},
+ {n:'Chat opalin',min:195,m:'{name} bondit partout en faisant tinter ses cristaux !'},
+ {n:'Félin des reflets lunaires',min:405,m:'{name} flotte dans les airs, entouré de rubans de cristal !'},
+ {n:'Gardien du cristal opalin',min:650,m:'Incroyable ! {name} est devenu le gardien légendaire du cristal opalin !'}];
 /* Les créatures, dans l'ordre. mult : combien d'étoiles en plus il faut par rapport à l'alicorne */
 const CREATURES=[
  {id:'alicorne',nom:'Alicorne',dir:'img/alicorne/',mult:1.7,stages:ALI_STAGES,legend:'Ton alicorne est devenue une légende ! 💫'},
@@ -461,7 +469,8 @@ const CREATURES=[
  {id:'phenix',nom:'Phénix',dir:'img/phenix/',mult:1.7,stages:PHE_STAGES,legend:'Ton phénix est devenu une légende ! ☀️'},
  {id:'sirene',nom:'Sirène',dir:'img/sirene/',mult:1.7,stages:SIR_STAGES,legend:'Ta sirène est devenue une légende ! 🐚'},
  {id:'hippogriffe',nom:'Hippogriffe',dir:'img/hippogriffe/',mult:1.7,stages:HIP_STAGES,legend:'Ton hippogriffe est devenu une légende ! 🏔️'},
- {id:'lapin',nom:'Lapin céleste',dir:'img/lapin/',mult:1.7,stages:LAP_STAGES,hatch:1,noVid:1,legend:'Ton lapin céleste est devenu une légende ! 🌙'}];
+ {id:'lapin',nom:'Lapin céleste',dir:'img/lapin/',mult:1.7,stages:LAP_STAGES,hatch:1,noVid:1,legend:'Ton lapin céleste est devenu une légende ! 🌙'},
+ {id:'chat',nom:'Chat cristallin',dir:'img/chat/',mult:1.7,stages:CHA_STAGES,hatch:1,noVid:1,legend:'Ton chat cristallin est devenu une légende ! 💎'}];
 const CUR=()=>CREATURES[S.cycle]||CREATURES[0];
 const STG=()=>CUR().stages;
 /* dernier palier et palier d'éclosion de chaque animal (10 paliers en général, 5 pour certains) */
@@ -1007,6 +1016,8 @@ const BADGES=[
  {id:'hlegend',ic:'🏔️',n:'Gardien des sommets',d:'Atteindre le dernier stade : « Gardien des pics d’opale »',t:()=>hatched(5,9)},
  {id:'lhatch',ic:'🐰',n:'Un lapin céleste !',d:'Faire naître le lapereau de la lueur d’astre',t:()=>hatched(6,1)},
  {id:'llegend',ic:'🌕',n:'Gardien de la lune',d:'Atteindre le dernier stade : « Gardien du trône lunaire »',t:()=>hatched(6,4)},
+ {id:'chatch',ic:'🐱',n:'Un chat de cristal !',d:'Faire naître le chaton du cœur d’opale',t:()=>hatched(7,1)},
+ {id:'clegend',ic:'💎',n:'Gardien du cristal',d:'Atteindre le dernier stade : « Gardien du cristal opalin »',t:()=>hatched(7,4)},
  {id:'slegend',ic:'🐚',n:'Reine des marées',d:'Atteindre le dernier stade : « Gardienne éternelle » des marées',t:()=>hatched(4,9)},
 ];
 function checkBadges(ctx){const got=BADGES.filter(b=>!S.badges.includes(b.id)&&b.t(ctx));got.forEach(b=>S.badges.push(b.id));if(got.length){save();got.forEach((b,i)=>setTimeout(()=>toast(`${b.ic} Nouveau badge : ${b.n} !`),800+i*2600))}}
@@ -1079,7 +1090,7 @@ function finishSetup(){const n=SETUP.name.trim();if(!SETUP.ic&&!KID().ic){toast(
 /* ---------- Accueil ---------- */
 function rHome(){const STAGES=STG(),st=stageOf(S.stars),nx=STAGES[st+1],pct=Math.round(stageProgress()*100);if(st===LST()&&NEXT_C())preloadEggs();
   const msgs=asleep()?[`Zzz… ${esc(S.name)} fait la sieste. Termine une session pour réveiller ${esc(S.name)} ! 😴`,`Zzz… Zzz… (${esc(S.name)} rêve d’étoiles ✨)`]:st<HATCH()?[`Quelque chose se prépare… Gagne des étoiles pour faire naître ${esc(S.name)} !`,'Il se passe quelque chose de magique… ✨']
-   :[`Coucou ! C’est ${esc(S.name)} ! On révise ensemble ?`,'Chaque étoile me fait grandir ! ⭐','Tu es vraiment douée, tu sais ? 💜',(CUR().id==='lapin'?'J’ai hâte de bondir jusqu’à la lune ! 🌙':'J’ai hâte de voir mes ailes grandir ! 🪽'),'Une petite session et je brille encore plus ✨'];
+   :[`Coucou ! C’est ${esc(S.name)} ! On révise ensemble ?`,'Chaque étoile me fait grandir ! ⭐','Tu es vraiment douée, tu sais ? 💜',(CUR().id==='lapin'?'J’ai hâte de bondir jusqu’à la lune ! 🌙':CUR().id==='chat'?'J’ai hâte de voir mes cristaux briller ! 💎':'J’ai hâte de voir mes ailes grandir ! 🪽'),'Une petite session et je brille encore plus ✨'];
   const doneToday=S.streak.last===today();const due=DECKS.reduce((a,d)=>a+deckQueue(d.id).length,0);
   $app.innerHTML=`<div class="top"><div class="pill">⭐ ${S.stars}</div><div class="pill">🔥 ${S.streak.count} jour${S.streak.count>1?'s':''}</div>${isTest()?'<div class="pill" style="background:#ffd27a">🧪 Test</div>':''}${S.sanctuary.length?`<div class="pill">⏳ ${fmtT(S.play.sec)}</div><div class="pill">🪙 ${S.play.peps}</div>`:''}<div class="grow"></div><button class="pill" onclick="go('who')">🏠 Accueil</button><button class="pill" onclick="go('parent')">🔒 Parents</button></div>
   <div class="home"><div class="card mascot-card"><div class="bubble">${pick(msgs)}</div>
@@ -1223,6 +1234,8 @@ const PTC={alicorne:()=>({c:'spark',t:pick(['✦','✧','⭐']),col:pick(['#ff9f
    :{c:'dot',col:pick(['#e9dcff','#d6f0ff','#ffffff']),glow:'#b79cff',s:rand(8,13),dy:rand(-70,-20),dx:rand(-40,40),d:3},
  lapin:()=>Math.random()<0.5?{c:'spark',t:pick(['✦','✧','⭐']),col:pick(['#ffd36e','#f5c24a','#ffffff','#8fb3ff']),s:rand(16,26),dy:-rand(50,90),dx:rand(-30,30)}
    :{c:'dot',col:pick(['#ffe6a0','#cfd9ff','#ffffff']),glow:'#4a5bd1',s:rand(8,13),dy:rand(-70,-20),dx:rand(-40,40),d:3},
+ chat:()=>Math.random()<0.55?{c:'spark',t:pick(['✦','✧','💎']),col:pick(['#ffb3d9','#d9b3ff','#ffffff','#b3e6ff']),s:rand(14,24),dy:-rand(50,90),dx:rand(-30,30)}
+   :{c:'dot',col:pick(['#ffd6ec','#ead6ff','#ffffff']),glow:'#ff8fc8',s:rand(8,13),dy:rand(-70,-20),dx:rand(-40,40),d:3},
  sirene:()=>({c:'bubble',s:rand(10,22),dy:-rand(70,120),dx:rand(-20,20),d:3,top:[30,85]}),
  dragon:()=>Math.random()<0.6?{c:'smoke',s:rand(34,54),dy:-rand(40,70),dx:rand(-15,15),d:3.2,top:[8,30]}
    :{c:'dot',col:pick(['#9be37a','#5ccf9c','#ffd36e']),glow:'#2f9e5e',s:rand(8,12),dy:-rand(50,80),dx:rand(-20,20)}};
@@ -1247,6 +1260,7 @@ const FOODS={alicorne:[['🥕','carotte','fav'],['🍎','pomme','like'],['🍭',
  dragon:[['🌶️','piment','fav'],['🫑','poivron grillé','like'],['🍖','viande grillée','like'],['🥬','salade','bof']],
  hippogriffe:[['🍎','pomme dorée','fav'],['🥕','carotte','like'],['🍯','miel','like'],['🧅','oignon','bof']],
  lapin:[['🥕','carotte étoilée','fav'],['🍀','trèfle','like'],['🫐','myrtilles','like'],['🌶️','piment','bof']],
+ chat:[['🐟','poisson','fav'],['🥛','lait','like'],['🍬','bonbon de cristal','like'],['🥒','concombre','bof']],
  sirene:[['🌿','algues sucrées','fav'],['🍉','pastèque','like'],['🫐','myrtilles','like'],['🌶️','piment','bof']],
  phenix:[['🔥','braises','fav'],['🌻','graines de tournesol','like'],['🍒','cerises','like'],['🧊','glaçon','bof']],
  fee:[['🍯','nectar de fleur','fav'],['🫐','myrtilles','like'],['🌸','pétales de fleur','like'],['🧀','fromage','bof']]};
@@ -1267,13 +1281,13 @@ const PLACES=[{id:'prairie',ic:'🌼',n:'La prairie fleurie',free:1},{id:'foret'
 /* Décors : img/sanctuaire/<nom>.png si l'image existe, sinon un fond dessiné */
 const SC_BG={'s-ile-celeste':'linear-gradient(#2b2f78,#5a5fb8 55%,#3f7fc4 55%,#2d5f9e)','s-automne':'linear-gradient(#f2a46b,#ffd8a8 55%,#d99a4a 55%,#b9772f)','s-tropical':'linear-gradient(#7fd3ff,#d9f4ff 55%,#9fe07a 55%,#6cc25a)','s-foret':'linear-gradient(#3d8f6a,#9fd8a8 55%,#6cbf5a 55%,#4f9a44)','s-quartz':'linear-gradient(#e9a3c9,#ffd9c2 55%,#f4c08a 55%,#e3a468)',sanctuaire:'linear-gradient(#bfe3ff 0%,#eef8ff 58%,#b9eaa8 58%,#86cf7f 100%)','sanctuaire-noel':'linear-gradient(#c9d8ff,#f1f5ff 58%,#ffffff 58%,#dfe9f6)',
  'habitat-alicorne':'linear-gradient(#ffd6f0,#efe2ff 58%,#c9f1bd 58%,#97d68b)','habitat-dragon':'linear-gradient(#ff9f7a,#ffd7a0 58%,#c79a74 58%,#94694c)',
- 'habitat-lapin':'linear-gradient(#1c2154,#3d4a8f 58%,#5d7d5a 58%,#3f5f42)','habitat-hippogriffe':'linear-gradient(#cdbdf2,#efe8ff 58%,#e2efb8 58%,#c3d996)','habitat-sirene':'linear-gradient(#b9a6e8,#e3dcff 50%,#7fd6e0 50%,#4fb5c9)','habitat-phenix':'linear-gradient(#ffcf7a,#ffe9b8 58%,#e6b77a 58%,#c98d52)','habitat-fee':'linear-gradient(#2f2c63,#7d68b8 58%,#86b394 58%,#527f66)',
+ 'habitat-chat':'linear-gradient(#f3c6dc,#fbe6f0 58%,#ecd3ea 58%,#d9b6d6)','habitat-lapin':'linear-gradient(#1c2154,#3d4a8f 58%,#5d7d5a 58%,#3f5f42)','habitat-hippogriffe':'linear-gradient(#cdbdf2,#efe8ff 58%,#e2efb8 58%,#c3d996)','habitat-sirene':'linear-gradient(#b9a6e8,#e3dcff 50%,#7fd6e0 50%,#4fb5c9)','habitat-phenix':'linear-gradient(#ffcf7a,#ffe9b8 58%,#e6b77a 58%,#c98d52)','habitat-fee':'linear-gradient(#2f2c63,#7d68b8 58%,#86b394 58%,#527f66)',
  'balade-prairie':'linear-gradient(#cfeaff,#f2fbff 58%,#bff0a6 58%,#7fcf6c)','balade-foret':'linear-gradient(#bfe8c9,#e3f6e6 58%,#7cbf7a 58%,#4e9a57)',
  'balade-plage':'linear-gradient(#a8dcff,#e6f6ff 50%,#7cc7f0 50%,#7cc7f0 62%,#ffe7b0 62%,#f5d08a)','balade-montagne':'linear-gradient(#bcd6ff,#eef4ff 58%,#c9d3c4 58%,#97a88f)',
  'balade-ciel':'linear-gradient(#8fc8ff,#d8ecff 62%,#ffffff 62%,#eef4ff)','balade-lac':'linear-gradient(#1f2156,#4b4a92 58%,#3d5fa0 58%,#2a3f78)'};
 const SC_DECO={'sanctuaire-noel':[['🎄',42,14,100],['⛄',10,58,60],['❄️',80,10,40],['❄️',20,8,30]],sanctuaire:[['🏰',40,18,90],['☁️',10,8,60],['☁️',78,12,50],['🌷',30,70,34],['🌼',70,74,34]],
  'habitat-alicorne':[['🌈',8,6,90],['☁️',70,8,60],['🌸',12,72,36],['🌼',84,76,36]],'habitat-dragon':[['🌋',70,14,90],['💰',10,70,44],['🔥',84,72,36],['🪨',20,52,40]],
- 'habitat-lapin':[['🌕',78,6,60],['⭐',20,8,26],['✨',50,14,26],['🌷',84,74,34]],'habitat-hippogriffe':[['🏔️',60,8,110],['☁️',14,10,60],['🌸',10,74,36],['🪶',84,72,36]],'habitat-sirene':[['🌙',76,6,60],['🐚',12,74,40],['🪸',84,70,48],['🫧',40,60,30]],'habitat-phenix':[['☀️',76,4,80],['🌋',6,20,80],['🔥',84,72,36],['🌵',14,66,44]],'habitat-fee':[['🌙',76,6,70],['⭐',20,10,30],['✨',50,16,28],['🍄',10,70,44],['🌸',86,72,36]],
+ 'habitat-chat':[['💎',12,10,50],['✨',70,12,30],['🔮',84,72,36],['🌸',14,74,34]],'habitat-lapin':[['🌕',78,6,60],['⭐',20,8,26],['✨',50,14,26],['🌷',84,74,34]],'habitat-hippogriffe':[['🏔️',60,8,110],['☁️',14,10,60],['🌸',10,74,36],['🪶',84,72,36]],'habitat-sirene':[['🌙',76,6,60],['🐚',12,74,40],['🪸',84,70,48],['🫧',40,60,30]],'habitat-phenix':[['☀️',76,4,80],['🌋',6,20,80],['🔥',84,72,36],['🌵',14,66,44]],'habitat-fee':[['🌙',76,6,70],['⭐',20,10,30],['✨',50,16,28],['🍄',10,70,44],['🌸',86,72,36]],
  'balade-prairie':[['🌼',8,72,36],['🌷',40,80,30],['🌻',86,70,40],['☁️',20,8,50]],'balade-foret':[['🌲',2,24,110],['🌳',80,22,110],['🍄',40,80,34]],
  'balade-plage':[['🌴',4,26,100],['🐚',60,82,32],['⛱️',84,58,60],['☀️',80,4,60]],'balade-montagne':[['🏔️',8,10,130],['⛰️',62,16,110],['🌲',88,56,50]],
  'balade-ciel':[['☁️',10,40,90],['☁️',60,52,110],['🌈',30,6,90],['☀️',84,4,56]],'balade-lac':[['🌙',78,6,60],['⭐',20,8,26],['⭐',50,14,22],['🌲',4,40,80],['🪷',60,74,36]]};
@@ -1741,7 +1755,7 @@ function setTest(on){if(on&&!confirm('Activer le mode test sur cet appareil ?\n\
   on?localStorage.setItem(TESTK,'1'):localStorage.removeItem(TESTK);rParent()}
 function tAct(f){f();save();checkBadges();rParent();toast('🧪 C’est fait')}
 const tStage=d=>{const st=Math.min(LST(),Math.max(0,stageOf(S.stars)+d));S.stars=Math.max(S.stars,th(st))};
-function tAllSanct(){CREATURES.forEach((C,c)=>{if(c!==S.cycle&&!raised(c))S.sanctuary.push({c,name:['Ali','Drago','Lunette','Flamme','Perle','Plume','Comète'][c]||C.nom,date:today()})})}
+function tAllSanct(){CREATURES.forEach((C,c)=>{if(c!==S.cycle&&!raised(c))S.sanctuary.push({c,name:['Ali','Drago','Lunette','Flamme','Perle','Plume','Comète','Opale'][c]||C.nom,date:today()})})}
 function pTest(){const b=(l,f,cl='light')=>`<button class="btn ${cl}" style="padding:8px 14px;font-size:16px" onclick="tAct(()=>{${f}})">${l}</button>`;
   if(!isTest())return `<div class="sect"><h2>🧪 Mode test</h2><p class="small">Pour essayer l’appli sur un autre appareil (votre PC) sans toucher à la progression de Justine. Les données sont propres à chaque appareil.</p>
    <button class="btn light" onclick="setTest(true)">Activer le mode test sur cet appareil</button></div>`;
