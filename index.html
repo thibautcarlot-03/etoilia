@@ -47,6 +47,12 @@ h1{font-size:34px;margin:0 0 12px}h2{font-size:26px;margin:0 0 12px}
 .mascot img.cr{transform-origin:50% 100%}
 .lvdots{display:block;margin-top:4px;font-size:15px;letter-spacing:2px}.lvdots i{font-style:normal;opacity:.25;filter:grayscale(1)}.lvdots i.on{opacity:1;filter:none}
 .topic.tdone{opacity:.6}
+.topic.exam{box-shadow:0 0 0 3px #ffb238}
+.goal{display:flex;flex-direction:column;gap:8px}.goal .gl{display:flex;flex-wrap:wrap;gap:8px}
+.gi{border:0;border-radius:14px;padding:8px 12px;font:inherit;font-size:16px;font-weight:700;background:#f1ecff;color:#5a3c8c;cursor:pointer}.gi.on{background:#d3f5e1;color:#1f7a4a}
+.exb{grid-column:1/-1;background:#fff3d6;border-radius:22px;padding:12px 18px;font-size:18px;font-weight:700;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.warnb{background:#fff3d6;border-radius:18px;padding:12px 16px;margin-bottom:12px;font-size:17px}
+.days7{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:10px 0}.days7 div{background:#f1ecff;border-radius:12px;padding:6px 2px;text-align:center;font-size:14px}.days7 div.on{background:#d3f5e1}.days7 b{display:block;font-size:17px}
 .lvpill{font-size:15px}
 .tlock{opacity:.4;filter:grayscale(.6);pointer-events:none;transition:opacity .3s}
 .mascot img.cr-alicorne{animation:aliIdle 3.4s ease-in-out infinite}
@@ -312,11 +318,11 @@ label.lbl{display:block;font-weight:800;margin:12px 0 6px}
 <body>
 <div id="app"></div>
 <div id="toast"></div>
-<script src="lecons/lecons.js?v=2026-12-15q"></script>
-<script src="exercices.js?v=2026-12-15q"></script>
-<script src="programme.js?v=2026-12-15q"></script>
-<script src="illus.js?v=2026-12-15q"></script>
-<script src="histgeo.js?v=2026-12-15q"></script>
+<script src="lecons/lecons.js?v=2026-12-15r"></script>
+<script src="exercices.js?v=2026-12-15r"></script>
+<script src="programme.js?v=2026-12-15r"></script>
+<script src="illus.js?v=2026-12-15r"></script>
+<script src="histgeo.js?v=2026-12-15r"></script>
 <script>
 'use strict';
 /* =============== Utilitaires =============== */
@@ -359,17 +365,24 @@ const KID=()=>REG.list.find(k=>k.id===REG.cur)||REG.list[0];
 const LV=()=>KID().level||'CE2';
 let KEY=KID().key;
 /* Mise à jour automatique : si une nouvelle version est en ligne, on recharge (sauf en plein exercice) */
-const APP_V='2026-12-15q';
+const APP_V='2026-12-15r';
 function checkUpdate(){if(location.protocol==='file:')return;fetch('index.html?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const APP_V='([^']+)'/.exec(t);
   if(m&&m[1]!==APP_V&&!['quiz','flash'].includes(VIEW.name)&&sessionStorage.getItem('etoilia-upd')!==m[1]){sessionStorage.setItem('etoilia-upd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setTimeout(checkUpdate,4000);
 const DEFAULT={unlockT:[],lockT:[],setup:false,name:'',palette:0,stars:0,sessions:0,streak:{last:null,count:0},badges:[],history:[],stats:{},help:[],cards:{},custom:[],pin:null,voice:null,lessons:[],hiddenLessons:[],autoRead:true,rate:0.9,cardsReviewed:0,tried:[],cycle:0,cycleBase:0,sanctuary:[],seen:{},rec:{},miss:{},play:{sec:0,day:null,today:0,peps:30,love:{},inv:{},own:[],tastes:{},wish:null,trs:0,best:0},playCfg:{per:5,max:15,stock:30}};
+/* Programme du jour (fixé par les parents), évaluations à venir, difficulté adaptée, journal du temps, dernière sauvegarde */
+Object.assign(DEFAULT,{goal:{on:false,subj:{},cards:5},goalDone:null,exams:[],adapt:{},dlog:{},lastBackup:null});
 const clone=o=>JSON.parse(JSON.stringify(o));
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));return Object.assign(clone(DEFAULT),s||{})}catch(e){return clone(DEFAULT)}}
 let S=load();
 if(REG.pin===undefined){REG.pin=S.pin||null}saveReg();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){console.warn('Sauvegarde impossible',e)}}
-if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+let PERSISTED=null;if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().then(r=>PERSISTED=r).catch(()=>{});
+const isInstalled=()=>navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+const isIOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const daysBetween=(a,b)=>Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5);
+/* Journal par jour : temps passé (s), sessions (q), cartes réussies (c). Gardé 60 jours. */
+function dlog(f){const t=today();S.dlog=S.dlog||{};const d=S.dlog[t]||(S.dlog[t]={s:0,q:0,c:0});f(d);const lim=addDays(t,-60);for(const k in S.dlog)if(k<lim)delete S.dlog[k]}
 
 /* =============== Voix (synthèse vocale de l'iPad, gratuite) =============== */
 let VOICE=null;
@@ -587,7 +600,7 @@ function genAdd(){const a=rand(15,480),b=rand(12,450);return{title:'Calcule',htm
 function genSub(){const a=rand(100,900),b=rand(11,a-10);return{title:'Calcule',html:`${a} − ${b} = ?`,speak:`Combien font ${a} moins ${b} ?`,kind:'number',answer:a-b,
   hints:['Commence par les unités. Si le chiffre du haut est plus petit, pense à la retenue !',`Astuce : compte combien il faut ajouter à ${b} pour arriver à ${a}.`]}}
 function genMult(){if(QLV===2&&Math.random()<0.5){const t=rand(6,9),n=rand(2,10);return{title:'Table de '+t,html:`${t} × ? = ${t*n}`,speak:`${t} fois combien font ${t*n} ?`,kind:'number',answer:n,hints:[`Récite la table de ${t} jusqu’à trouver ${t*n}.`,`Compte de ${t} en ${t} : combien de bonds pour arriver à ${t*n} ?`]}}
-  const t=QLV===2?rand(6,9):rand(2,9),n=rand(1,10);return{title:'Table de '+t,html:`${t} × ${n} = ?`,speak:`Combien font ${t} fois ${n} ?`,kind:'number',answer:t*n,
+  const t=QLV===2?rand(6,9):QLV===0?pick([2,3,4,5,10]):rand(2,9),n=rand(1,10);return{title:'Table de '+t,html:`${t} × ${n} = ?`,speak:`Combien font ${t} fois ${n} ?`,kind:'number',answer:t*n,
   hints:[`${t} × ${n}, c’est ${n} fois le nombre ${t} : ${Array(Math.min(n,10)).fill(t).join(' + ')}.`,n>1?`Tu sais que ${t} × ${n-1} = ${t*(n-1)}. Il ne reste plus qu’à ajouter ${t}.`:'Multiplier par 1 ne change pas le nombre !']}}
 function genNum(){{const r=Math.random();if(r<0.25)return genBlocs();if(r<0.45)return genLine()}
   const v=rand(0,3);
@@ -622,12 +635,12 @@ const COLN=['u','d','c','m','dm'];
 const dAt=(x,i)=>{x=String(x);const k=x.length-1-i;return k>=0?x[k]:''};
 function addCarry(a,b){let c=0,any=false;for(let i=0;i<5;i++){const t=(+dAt(a,i)||0)+(+dAt(b,i)||0)+c;c=t>=10?1:0;if(c)any=true}return any}
 function subBorrow(a,b){let c=0,any=false;for(let i=0;i<5;i++){const t=+dAt(a,i)||0,u=(+dAt(b,i)||0)+c;c=t<u?1:0;if(c)any=true}return any}
-function genPoseeAdd(){const D=QLV===2,want=D||Math.random()<0.8;let a,b,g=0;
-  do{const da=D?4:pick([3,3,4]),db=D?pick([3,4]):pick([2,3,3]);a=rand(10**(da-1),10**da-1);b=rand(10**(db-1),10**db-1)}while((a+b>9999||addCarry(a,b)!==want)&&++g<80);
+function genPoseeAdd(){const D=QLV===2,E=QLV===0,want=D||Math.random()<(E?0.5:0.8);let a,b,g=0;
+  do{const da=D?4:E?pick([2,3]):pick([3,3,4]),db=D?pick([3,4]):E?2:pick([2,3,3]);a=rand(10**(da-1),10**da-1);b=rand(10**(db-1),10**db-1)}while((a+b>9999||addCarry(a,b)!==want)&&++g<80);
   return{title:'Pose et calcule l’addition',html:`${fmtN(a)} + ${fmtN(b)}`,speak:`Pose l’addition : ${a} plus ${b}.`,kind:'posee',op:'+',a,b,answer:a+b,
   hints:['Commence par la colonne des unités, tout à droite, puis avance vers la gauche.','Si une colonne fait 10 ou plus, écris le chiffre des unités en bas, et la retenue dans la petite case orange en haut de la colonne suivante. N’oublie pas de l’ajouter !']}}
-function genPoseeSub(){const D=QLV===2,want=D||Math.random()<0.8;let a,b,g=0;
-  do{const da=D?4:pick([3,3,4]),db=D?pick([3,4]):Math.max(2,pick([da-1,da]));a=rand(2*10**(da-1),10**da-1);b=rand(10**(db-1),Math.min(10**db-1,a-1))}while((b>=a||subBorrow(a,b)!==want)&&++g<80);
+function genPoseeSub(){const D=QLV===2,E=QLV===0,want=D||Math.random()<(E?0.5:0.8);let a,b,g=0;
+  do{const da=D?4:E?pick([2,3]):pick([3,3,4]),db=D?pick([3,4]):E?2:Math.max(2,pick([da-1,da]));a=rand(2*10**(da-1),10**da-1);b=rand(10**(db-1),Math.min(10**db-1,a-1))}while((b>=a||subBorrow(a,b)!==want)&&++g<80);
   return{title:'Pose et calcule la soustraction',html:`${fmtN(a)} − ${fmtN(b)}`,speak:`Pose la soustraction : ${a} moins ${b}.`,kind:'posee',op:'-',a,b,answer:a-b,
   hints:['Commence par les unités. Si le chiffre du haut est plus petit que celui du bas, il faut faire une retenue.','La retenue : écris 1 dans la petite case à gauche du chiffre du haut (il gagne 10), puis écris 1 dans la petite case sous le chiffre du bas de la colonne suivante (il faudra l’ajouter).']}}
 function pzCols(q){return q.op==='+'?Math.max(String(q.a).length,String(q.b).length)+1:String(q.a).length}
@@ -654,7 +667,7 @@ function pzCheck(){const q=curQ(),n=Q.pz.n,v=Q.pz.v;let top=-1;for(let i=0;i<n;i
   const E=String(q.answer);if(+r===q.answer){check(E);return}
   Q.pz.bad=[];for(let i=0;i<n;i++){const e=dAt(E,i),g=v['r'+i]||'';if(e!==g&&!(e===''&&g==='0'))Q.pz.bad.push('r'+i)}
   check('faux');Q.msg='Les cases en orange ne sont pas justes : vérifie ces colonnes et tes retenues ! 🔍'+(Q.tries>=3?' Tu peux aussi demander à un adulte 🙋':'');rQuiz()}
-function genMental(){if(QLV===2)return genMentalDefi();const v=rand(0,4);
+function genMental(){if(QLV===2)return genMentalDefi();const v=QLV===0?rand(0,3):rand(0,4);
   if(v===3){const a=rand(1,9)*10;return{title:'Calcul mental',html:`${a} + ? = 100`,speak:`Combien faut-il ajouter à ${a} pour faire 100 ?`,kind:'number',answer:100-a,hints:['Compte de 10 en 10 jusqu’à 100.',`${a}, c’est ${a/10} dizaines. Combien de dizaines manque-t-il pour en avoir 10 ?`]}}
   if(v===4){const a=rand(1,8)*100,b=rand(1,9-a/100)*100;return{title:'Calcul mental',html:`${a} + ${b} = ?`,speak:`Combien font ${a} plus ${b} ?`,kind:'number',answer:a+b,hints:['Compte les centaines : c’est comme 1 + 1, mais avec des centaines !',`${a} c’est ${a/100} centaines, ${b} c’est ${b/100} centaines.`]}}
   let a,b,op;if(v===0){a=rand(12,89);b=rand(2,9);op='+'}else if(v===1){a=rand(23,98);b=rand(2,9);op='−'}else{a=rand(21,89);b=rand(1,4)*10;op=Math.random()<.5&&b<a?'−':'+'}
@@ -896,10 +909,10 @@ function genMonnaie(){if(Math.random()<0.4)return genPay();if(Math.random()<0.4)
   const vals=shuffle([20,10,5,2,1]).slice(0,rand(2,3)).sort((a,b)=>b-a);let tot=0;const parts=vals.map(v=>{const n=rand(1,v>=10?2:4);tot+=n*v;return `${CNT[n]} ${v>=5?'billet':'pièce'}${n>1?'s':''} de ${v} €`});
   return{title:'La monnaie',html:`Dans ta tirelire, tu as : ${parts.slice(0,-1).join(', ')} et ${parts[parts.length-1]}. Combien d’euros as-tu en tout ?`,kind:'number',answer:tot,
    hints:['Calcule d’abord la valeur de chaque sorte de billet ou de pièce.','Puis additionne le tout. Par exemple : deux billets de 10 €, c’est 20 €.']}}
-function genDouble(){const v=rand(0,3),D=QLV===2;
-  if(v===0){const n=D?rand(51,249):rand(6,49);return{title:'Les doubles',html:`Quel est le double de ${n} ?`,kind:'number',answer:2*n,hints:['Le double, c’est le nombre ajouté à lui-même.',`Calcule ${n} + ${n}. Tu peux doubler les dizaines puis les unités.`]}}
+function genDouble(){const v=rand(0,3),D=QLV===2,E=QLV===0;
+  if(v===0){const n=D?rand(51,249):E?rand(6,25):rand(6,49);return{title:'Les doubles',html:`Quel est le double de ${n} ?`,kind:'number',answer:2*n,hints:['Le double, c’est le nombre ajouté à lui-même.',`Calcule ${n} + ${n}. Tu peux doubler les dizaines puis les unités.`]}}
   if(v===1){const n=rand(1,9)*pick([10,100]);return{title:'Les doubles',html:`Quel est le double de ${n} ?`,kind:'number',answer:2*n,hints:['Le double, c’est le nombre ajouté à lui-même.','Pense au double du chiffre, puis ajoute les zéros.']}}
-  if(v===2){const n=(D?rand(26,249):rand(3,49))*2;return{title:'Les moitiés',html:`Quelle est la moitié de ${n} ?`,kind:'number',answer:n/2,hints:['La moitié, c’est partager en 2 parts égales.',`Quel nombre ajouté à lui-même donne ${n} ?`]}}
+  if(v===2){const n=(D?rand(26,249):E?rand(3,25):rand(3,49))*2;return{title:'Les moitiés',html:`Quelle est la moitié de ${n} ?`,kind:'number',answer:n/2,hints:['La moitié, c’est partager en 2 parts égales.',`Quel nombre ajouté à lui-même donne ${n} ?`]}}
   const n=rand(1,9)*2*pick([10,100]);return{title:'Les moitiés',html:`Quelle est la moitié de ${n} ?`,kind:'number',answer:n/2,hints:['La moitié, c’est partager en 2 parts égales.','Pense à la moitié du nombre sans les zéros, puis remets les zéros.']}}
 function genMesure(){if(Math.random()<0.3)return genBal();const v=rand(0,6);
   if(v===0){const k=rand(1,9);return{title:'Les mesures',html:`${k} m = ? cm`,speak:`${k} mètres, ça fait combien de centimètres ?`,kind:'number',answer:k*100,hints:['1 mètre = 100 centimètres.',`Il y a ${k} fois 100 centimètres.`]}}
@@ -945,10 +958,14 @@ function pickFresh(key,bank,N){const seen=new Set(S.seen[key]||[]);let fresh=shu
 /* =============== 3 passages par thème et par jour : 🌱 Découverte, 🌿 Entraînement, 🌳 Défi ===============
    Le compteur repart à zéro chaque jour. « Mes leçons » (photos) et le rattrapage ne sont pas concernés. */
 const LVS=[{ic:'🌱',n:'Découverte'},{ic:'🌿',n:'Entraînement'},{ic:'🌳',n:'Défi'}];
-let QLV=0; /* niveau de la session en cours, lu par certains exercices de maths (nombres plus grands au Défi) */
+let QLV=1; /* taille des nombres pour certains exercices de maths : 0 plus petits, 1 normal, 2 plus grands (Défi ou enfant très à l’aise) */
+/* Difficulté qui s’ajuste toute seule, thème par thème, d’après les 3 dernières sessions :
+   3 sessions de suite à 90 % ou plus du premier coup → 🚀 renforcé ; 2 sessions de suite sous 50 % → allégé. */
+function adaptOf(key){const a=(S.adapt&&S.adapt[key])||[];if(a.length>=3&&a.slice(-3).every(r=>r>=0.9))return 1;if(a.length>=2&&a.slice(-2).every(r=>r<0.5))return -1;return 0}
+function easeChoices(qs){qs.forEach(q=>{if(q.kind==='choice'&&q.choices&&q.choices.length>=3){const w=q.choices.map((c,i)=>norm(c)===norm(q.answer)?-1:i).filter(i=>i>=0);if(w.length>=2){const j=pick(w);q.choices=q.choices.filter((_,i)=>i!==j)}}});return qs}
 function tday(){if(!S.tday||S.tday.d!==today())S.tday={d:today(),n:{}};return S.tday}
 const doneToday=key=>tday().n[key]||0;
-const maxHints=q=>Q.lv===2?0:Q.lv===1?Math.min(1,q.hints.length):q.hints.length;
+const maxHints=q=>Q.lv===2?0:Q.lv===1&&Q.ad!==-1?Math.min(1,q.hints.length):q.hints.length;
 function makeQuestions(tp,key,nOver){const N=nOver||tp.n||N_Q;let out;if(tp.bank)out=(key?pickFresh(key,tp.bank,N):shuffle(tp.bank).slice(0,N)).flatMap(x=>tp.build(x));
   else{out=[];const seen=new Set();let guard=0;while(out.length<N&&guard++<200){const q=tp.gen();if(!seen.has(q.html+q.speak)){seen.add(q.html+q.speak);out.push(q)}}}
   return tp.ecrit?mixWrite(out,tp):out}
@@ -974,7 +991,7 @@ function rattrQs(key,N,forPrint){const o=topicOf(key);N=N||Math.min(o.t.n||N_Q,8
   for(const q of extra){if(L.length>=N)break;const k=mKey(q);if(!seen.has(k)){seen.add(k);L.push(q)}}
   return shuffle(L)}
 function startRattr(key){const o=topicOf(key);if(!o)return go('rattr');
-  Q={k:o.k,id:o.id,label:'Rattrapage — '+o.t.label,rattr:true,qs:rattrQs(key),i:0,stars:0,res:[],wb:weakTopics()};resetQ();VIEW={name:'quiz'};render();autoSpeak()}
+  Q={k:o.k,id:o.id,label:'Rattrapage — '+o.t.label,rattr:true,qs:rattrQs(key),i:0,stars:0,res:[],wb:weakTopics(),t0:Date.now()};resetQ();VIEW={name:'quiz'};render();autoSpeak()}
 function rappelOf(key){const o=topicOf(key);if(o&&o.k==='lecons'){const l=S.lessons.find(l=>l.id===o.id);if(l&&l.fiche.length)return l.fiche}
   const h=[];(S.miss[key]||[]).forEach(m=>(m.q.hints||[]).forEach(x=>{if(!h.includes(x))h.push(x)}));return h.slice(0,6)}
 const qText=q=>q.title==='Dictée de nombres'?'Dictée : '+q.speak:plain(q.html).replace(/\s+/g,' ').trim()+(q.kind==='posee'?' (à poser)':'');
@@ -1121,6 +1138,22 @@ function finishSetup(){const n=SETUP.name.trim();if(!SETUP.ic&&!KID().ic){toast(
   S.name=n;S.palette=SETUP.pal;S.setup=true;save();go('home');setTimeout(()=>say(`Voici ton œuf magique ! Gagne des étoiles pour faire éclore ${n}.`),300)}
 
 /* ---------- Accueil ---------- */
+/* =============== Programme du jour (choisi par les parents) =============== */
+const GOAL_SUBJ=()=>Object.keys(SUBJECTS).filter(k=>k!=='lecons'&&hasLv(k));
+function goalState(){const g=S.goal;if(!g||!g.on)return null;const t=today(),items=[];
+  for(const k of GOAL_SUBJ()){const want=+(g.subj[k]||0);if(!want)continue;const n=S.history.filter(h=>h.date===t&&h.subj===k).length;items.push({k,ic:SUBJECTS[k].ic,label:SUBJECTS[k].label,n:Math.min(n,want),want,ok:n>=want})}
+  if(+g.cards){const n=S.cardDay&&S.cardDay.d===t?S.cardDay.ids.length:0,due=DECKS.reduce((a,d)=>a+deckQueue(d.id).length,0);items.push({k:'cards',ic:'🃏',label:'Cartes',n:Math.min(n,+g.cards),want:+g.cards,ok:n>=+g.cards||(!due&&n>0),none:!due&&!n})}
+  return items.length?{items,all:items.every(i=>i.ok||i.none)}:null}
+function goalBonus(){const g=goalState();if(!g||!g.all||S.goalDone===today())return 0;S.goalDone=today();return 5}
+function goalCard(){const g=goalState();if(!g)return '';
+  return `<div class="defi goal"><div>🎯 Mon programme du jour${g.all?' : tout est fait, bravo ! 🎉':''}</div><div class="gl">${g.items.map(i=>`<button class="gi ${i.ok?'on':''}" onclick="${i.k==='cards'?"go('decks')":`go('subject','${i.k}')`}">${i.ic} ${i.label} ${i.none?'(rien à revoir)':i.n+'/'+i.want}${i.ok?' ✅':''}</button>`).join('')}</div>${g.all?'':'<div class="small">Termine tout pour gagner 5 ⭐ de bonus !</div>'}</div>`}
+/* =============== Évaluations à venir (notées par les parents) =============== */
+const JOURS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+function whenTxt(d){const n=daysBetween(today(),d);return n===0?'aujourd’hui':n===1?'demain':n<7?JOURS[new Date(d+'T12:00:00').getDay()]:'le '+frDate(d)}
+function upcomingExams(days){const t=today();S.exams=(S.exams||[]).filter(e=>e.date>=t);return S.exams.filter(e=>daysBetween(t,e.date)<=days).sort((a,b)=>a.date<b.date?-1:1)}
+const examLabel=e=>{const o=e.key&&topicOf(e.key);return o?o.t.label:(e.note||'Évaluation')};
+function examBanner(){return upcomingExams(7).map(e=>{const o=e.key&&topicOf(e.key),ok=o&&!isLocked(o.k,o.t)&&inLv(o.t);
+  return `<div class="exb">📅 Évaluation ${whenTxt(e.date)} : ${esc(examLabel(e))}${e.key&&e.note?` <span class="small">(${esc(e.note)})</span>`:''}${ok?`<button class="btn pink" style="padding:8px 16px;font-size:17px" onclick="startQuiz('${o.k}','${o.id}')">💪 Je m’entraîne</button>`:''}</div>`}).join('')}
 function rHome(){const STAGES=STG(),st=stageOf(S.stars),nx=STAGES[st+1],pct=Math.round(stageProgress()*100);if(st===LST()&&NEXT_C())preloadEggs();
   const msgs=asleep()?[`Zzz… ${esc(S.name)} fait la sieste. Termine une session pour réveiller ${esc(S.name)} ! 😴`,`Zzz… Zzz… (${esc(S.name)} rêve d’étoiles ✨)`]:st<HATCH()?[`Quelque chose se prépare… Gagne des étoiles pour faire naître ${esc(S.name)} !`,'Il se passe quelque chose de magique… ✨']
    :[`Coucou ! C’est ${esc(S.name)} ! On révise ensemble ?`,'Chaque étoile me fait grandir ! ⭐','Tu es vraiment douée, tu sais ? 💜',(CUR().id==='lapin'?'J’ai hâte de bondir jusqu’à la lune ! 🌙':CUR().id==='chat'?'J’ai hâte de voir mes cristaux briller ! 💎':CUR().id==='kitsune'?'J’ai hâte d’avoir neuf queues et neuf lanternes ! 🦊':'J’ai hâte de voir mes ailes grandir ! 🪽'),'Une petite session et je brille encore plus ✨'];
@@ -1132,7 +1165,7 @@ function rHome(){const STAGES=STG(),st=stageOf(S.stars),nx=STAGES[st+1],pct=Math
    <div class="small">${nx?`Encore ${th(st+1)-S.stars} ⭐ pour devenir « ${nx.n} »`:CUR().legend}</div>
    ${st===LST()&&NEXT_C()?`<button class="btn pink" style="margin-top:12px" onclick="newEgg()">🎁 Des surprises magiques sont apparues !</button>`:''}</div>
   <div class="menu">
-   <div class="defi">${doneToday?'✅ Défi du jour réussi ! Bravo !':'🎯 Défi du jour : termine une session pour garder ta série 🔥'}</div>
+   ${examBanner()}${goalCard()||`<div class="defi">${doneToday?'✅ Défi du jour réussi ! Bravo !':'🎯 Défi du jour : termine une session pour garder ta série 🔥'}</div>`}
    ${Object.keys(SUBJECTS).some(k=>k!=='lecons'&&hasLv(k))?'':`<div class="defi">🚧 Les exercices de ${LV()} arrivent bientôt ! En attendant, tu peux réviser tes leçons 📒 et tes cartes mémoire 🃏.</div>`}
    ${Object.entries(SUBJECTS).filter(([k])=>k!=='lecons'&&hasLv(k)).map(([k,s])=>`<button class="big" style="background:${s.color}" onclick="go('subject','${k}')"><span class="ic">${s.ic}</span>${s.label}</button>`).join('')}
    <button class="big" style="background:#9b6cff" onclick="go('decks')">${due?`<span class="tag">${due}</span>`:''}<span class="ic">🃏</span>Cartes mémoire</button>
@@ -1147,15 +1180,17 @@ function rSubject(){const k=VIEW.arg,s=SUBJECTS[k];
   $app.innerHTML=`<div class="top">${backBtn()}<h1 style="margin:0">${s.ic} ${s.label}</h1></div><div class="topics">
   ${s.topics.filter(t=>inLv(t)&&!isLocked(k,t)).map(t=>{const st=S.stats[k+'.'+t.id];const pct=st&&st.ok+st.ko?Math.round(100*st.ok/(st.ok+st.ko)):null;
     const dn=doneToday(k+'.'+t.id),lvd=`<span class="lvdots">${LVS.map((L,j)=>`<i class="${j<dn?'on':''}">${L.ic}</i>`).join('')}</span>`;
-    return `<button class="topic ${dn>=3?'tdone':''}" onclick="startQuiz('${k}','${t.id}')"><span class="ic">${dn>=3?'🌙':t.ic}</span><span>${t.label}<span class="small">${dn>=3?'Fini pour aujourd’hui !':pct===null?'Nouveau !':'Réussite : '+pct+' %'}</span>${lvd}</span></button>`}).join('')}
+    const ex=upcomingExams(7).find(e=>e.key===k+'.'+t.id);
+    return `<button class="topic ${dn>=3?'tdone':''} ${ex?'exam':''}" onclick="startQuiz('${k}','${t.id}')"><span class="ic">${dn>=3?'🌙':t.ic}</span><span>${t.label}<span class="small">${ex?'📅 Évaluation '+whenTxt(ex.date)+' · ':''}${dn>=3?'Fini pour aujourd’hui !':pct===null?'Nouveau !':'Réussite : '+pct+' %'}</span>${lvd}</span></button>`}).join('')}
   ${s.topics.filter(t=>inLv(t)&&isLocked(k,t)).map(t=>`<button class="topic locked" onclick="toast('🔒 Ce thème s’ouvrira quand tu l’auras vu en classe !')"><span class="ic">🔒</span><span>${t.label}<span class="small">Bientôt !</span></span></button>`).join('')}</div>`}
 
 /* ---------- Quiz ---------- */
 let Q=null;
 function startQuiz(k,id){const tp=SUBJECTS[k].topics.find(t=>t.id===id);if(!tp||isLocked(k,tp)||(k!=='lecons'&&!inLv(tp)))return;
   const key=k+'.'+id,lv=k==='lecons'?0:doneToday(key);if(lv>=3){toast('🌙 Tu as fini ce thème pour aujourd’hui ! Choisis-en un autre, ou reviens demain.');return}
-  const N=tp.n||N_Q,nq=lv?N+(N<8?1:2):N;QLV=lv;let qs;try{qs=makeQuestions(tp,key,nq)}finally{QLV=0}
-  Q={k,id,label:tp.label,qs,i:0,stars:0,res:[],wb:weakTopics(),lv:k==='lecons'?null:lv};resetQ();VIEW={name:'quiz'};render();autoSpeak()}
+  const N=tp.n||N_Q,nq=lv?N+(N<8?1:2):N,ad=k==='lecons'?0:adaptOf(key);QLV=Math.max(0,Math.min(2,(lv===2?2:1)+ad));
+  const tp2=tp.ecrit&&ad?Object.assign({},tp,{ecrit:ad>0?Math.min(1,tp.ecrit+0.3):0}):tp;let qs;try{qs=makeQuestions(tp2,key,nq)}finally{QLV=1}if(ad<0)easeChoices(qs);
+  Q={k,id,label:tp.label,qs,i:0,stars:0,res:[],wb:weakTopics(),lv:k==='lecons'?null:lv,ad,t0:Date.now()};resetQ();VIEW={name:'quiz'};render();autoSpeak()}
 function resetQ(){Object.assign(Q,{tries:0,hints:0,wrong:[],input:'',state:'ask',msg:'',mt:'',tA:Date.now(),lock:0});const q=Q.qs[Q.i];Q.pz=q&&q.kind==='posee'?{v:{},sel:'r0',bad:[],n:pzCols(q)}:null;Q.w=q&&q.kind==='widget'?clone(q.w0):null}
 const curQ=()=>Q.qs[Q.i];
 function autoSpeak(){if(S.autoRead){const q=curQ();say(q.speak||plain(q.html))}}
@@ -1195,8 +1230,12 @@ function askHelp(){const q=curQ();S.help.push({date:today(),topic:SUBJECTS[Q.k].
 function nextQ(){recordQ();Q.i++;if(Q.i>=Q.qs.length)return finishQuiz();resetQ();rQuiz();autoSpeak()}
 function finishQuiz(){const ok=Q.res.filter(r=>r==='ok').length,perfect=ok===Q.qs.length;Q.defiB=Q.lv===2&&ok>=Q.qs.length*0.8?5:0;const bonus=(perfect?3:0)+Q.defiB;
   if(Q.lv!=null&&!Q.rattr){const T=tday(),key=Q.k+'.'+Q.id;T.n[key]=(T.n[key]||0)+1}const W=weakTopics();Q.fixed=(Q.wb||[]).filter(k=>!W.includes(k)).map(k=>topicOf(k).t.label);Q.total=Q.stars+bonus+5*Q.fixed.length;Q.perfect=perfect;
-  const evo=addStars(Q.total);S.sessions++;Q.ratio=ok/Q.qs.length;Q.play=S.sanctuary.length&&Q.ratio>=0.8?gainPlay():0;touchStreak();if(!S.tried.includes(Q.k))S.tried.push(Q.k);
-  S.history.push({date:today(),subj:Q.k,topic:Q.label,n:Q.qs.length,ok,mid:Q.res.filter(r=>r==='mid').length,help:Q.res.filter(r=>r==='help').length});if(S.history.length>200)S.history.shift();
+  let evo=addStars(Q.total);S.sessions++;Q.ratio=ok/Q.qs.length;Q.play=S.sanctuary.length&&Q.ratio>=0.8?gainPlay():0;touchStreak();if(!S.tried.includes(Q.k))S.tried.push(Q.k);
+  const sec=Math.round(Math.min((Date.now()-(Q.t0||Date.now()))/1000,Q.qs.length*180));
+  S.history.push({date:today(),subj:Q.k,topic:Q.label,key:Q.k+'.'+Q.id,n:Q.qs.length,ok,sec,rattr:!!Q.rattr,mid:Q.res.filter(r=>r==='mid').length,help:Q.res.filter(r=>r==='help').length});if(S.history.length>300)S.history.shift();
+  dlog(d=>{d.s+=sec;d.q++});
+  if(Q.lv!=null&&!Q.rattr){S.adapt=S.adapt||{};const key=Q.k+'.'+Q.id;S.adapt[key]=(S.adapt[key]||[]).concat(Math.round(Q.ratio*100)/100).slice(-3)}
+  Q.goalB=goalBonus();if(Q.goalB){Q.total+=Q.goalB;evo=addStars(Q.goalB)||evo}
   save();checkBadges({perfect});VIEW={name:'result'};render();if(perfect)confetti();if(evo)setTimeout(()=>showEvolution(evo),900)}
 const keypad=()=>`<div class="keypad">${['1','2','3','4','5','6','7','8','9'].map(d=>`<button class="key" onclick="kp('${d}')">${d}</button>`).join('')}<button class="key del" onclick="kp('del')">⌫</button><button class="key" onclick="kp('0')">0</button><button class="key ok" onclick="kp('ok')">✓</button></div>`;
 function rQuiz(){const q=curQ();
@@ -1209,7 +1248,7 @@ function rQuiz(){const q=curQ();
   const hints=q.hints.slice(0,Q.hints).map(h=>`<div class="hint">💡 ${esc(h)}</div>`).join('');
   const acts=Q.state==='ask'?`${maxHints(q)?`<button class="btn light" onclick="showHint()" ${Q.hints>=maxHints(q)?'disabled':''}>💡 Un indice</button>`:''}<button class="btn light" onclick="askHelp()">🙋 Je demande à un adulte</button>`
     :`<button class="btn pink" onclick="nextQ()">${Q.i===Q.qs.length-1?'Voir mes étoiles ⭐':'Suivant ➜'}</button>`;
-  $app.innerHTML=`<div class="qhead"><button class="pill" onclick="if(confirm('Arrêter la session ? Les étoiles de cette session seront perdues.'))go('home')">✕</button><div class="dots">${dots}</div>${Q.lv!=null?`<div class="pill lvpill">${LVS[Q.lv].ic} ${LVS[Q.lv].n}</div>`:''}<div class="pill">⭐ ${Q.stars}</div></div>
+  $app.innerHTML=`<div class="qhead"><button class="pill" onclick="if(confirm('Arrêter la session ? Les étoiles de cette session seront perdues.'))go('home')">✕</button><div class="dots">${dots}</div>${Q.lv!=null?`<div class="pill lvpill">${LVS[Q.lv].ic} ${LVS[Q.lv].n}${Q.ad>0?' · 🚀':''}</div>`:''}<div class="pill">⭐ ${Q.stars}</div></div>
   <div class="card qcard"><div class="qtitle">${esc(q.title)} <button class="speak" onclick="sayQ()" aria-label="Écouter">🔊</button></div><div class="qtext">${q.html}</div>
    <div class="qmini mascot">${myMascot(Q.state==='ok'?'joie':'')}</div></div>
   ${Q.lock>Date.now()?`<div class="tlock">${ans}</div>`:ans}${Q.msg?`<div class="fb ${Q.mt}">${Q.msg}</div>`:''}${hints}<div class="actions">${acts}</div>`;if(q.kind==='widget')wBind(q)}
@@ -1218,7 +1257,7 @@ function rQuiz(){const q=curQ();
 function rResult(){const ok=Q.res.filter(r=>r==='ok').length;
   const msg=Q.perfect?'Sans aucune faute ! Incroyable ! 🏆':ok>=Q.qs.length*0.6?'Très beau travail ! 💪':'Tu as bien travaillé, continue comme ça ! 🌱';
   $app.innerHTML=`<div class="card center"><h1>${msg}</h1><div class="mascot happy" style="max-width:300px;margin:0 auto">${myMascot('joie')}</div>
-   <div class="stars-big">+${Q.total} ⭐</div>${Q.perfect?'<p class="small">Dont 3 ⭐ de bonus « sans faute »</p>':''}${Q.defiB?'<div class="fb ok">🌳 Défi réussi ! +5 ⭐ de bonus</div>':Q.lv===2?'<p class="small">🌳 Au Défi, 8 bonnes réponses sur 10 du premier coup donnent +5 ⭐ de bonus.</p>':''}${Q.fixed&&Q.fixed.length?`<div class="fb ok">🩹 Tu as rattrapé ${Q.fixed.map(f=>'« '+esc(f)+' »').join(', ')} ! +${5*Q.fixed.length} ⭐</div>`:''}
+   <div class="stars-big">+${Q.total} ⭐</div>${Q.perfect?'<p class="small">Dont 3 ⭐ de bonus « sans faute »</p>':''}${Q.goalB?'<div class="fb ok">🎯 Programme du jour terminé ! +5 ⭐ de bonus</div>':''}${Q.defiB?'<div class="fb ok">🌳 Défi réussi ! +5 ⭐ de bonus</div>':Q.lv===2?'<p class="small">🌳 Au Défi, 8 bonnes réponses sur 10 du premier coup donnent +5 ⭐ de bonus.</p>':''}${Q.fixed&&Q.fixed.length?`<div class="fb ok">🩹 Tu as rattrapé ${Q.fixed.map(f=>'« '+esc(f)+' »').join(', ')} ! +${5*Q.fixed.length} ⭐</div>`:''}
    <p style="font-size:20px">${ok} réponse${ok>1?'s':''} trouvée${ok>1?'s':''} du premier coup sur ${Q.qs.length}.</p>
    ${S.sanctuary.length?`<p style="font-size:19px">+${Q.total} 🪙 pépites${Q.play?` · <b>⏳ +${Q.play} min de sanctuaire !</b>`:Q.ratio>=0.8?' · ⏳ Tu as déjà gagné tout ton temps de sanctuaire aujourd’hui.':' · ⏳ Plus de 80 % = 5 min de sanctuaire !'}</p>`:''}
    <div class="actions">${Q.rattr?`<button class="btn light" onclick="startRattr('${Q.k}.${Q.id}')">🔁 Rejouer</button>`:Q.lv==null?`<button class="btn light" onclick="startQuiz('${Q.k}','${Q.id}')">🔁 Rejouer</button>`:doneToday(Q.k+'.'+Q.id)<3?`<button class="btn light" onclick="startQuiz('${Q.k}','${Q.id}')">${LVS[doneToday(Q.k+'.'+Q.id)].ic} Niveau suivant : ${LVS[doneToday(Q.k+'.'+Q.id)].n}</button>`:`<button class="btn light" onclick="go('subject','${Q.k}')">🌙 Thème fini pour aujourd’hui</button>`}<button class="btn pink" onclick="go('home')">🏠 Accueil</button></div></div>`;
@@ -1241,12 +1280,12 @@ function rFlash(){const c=F.q[F.i];
 function flashAns(ok){const c=F.q[F.i],t=today(),st=S.cards[c.id]||{box:0};S.cardsReviewed++;
   if(ok){st.box=Math.min(5,st.box+1);st.due=addDays(t,INTERVALS[st.box]);
     /* une même carte ne rapporte une étoile qu'une fois par jour */
-    if(!F.again.has(c.id)){if(!S.cardDay||S.cardDay.d!==t)S.cardDay={d:t,ids:[]};if(!S.cardDay.ids.includes(c.id)){S.cardDay.ids.push(c.id);F.known++}}}
+    if(!F.again.has(c.id)){if(!S.cardDay||S.cardDay.d!==t)S.cardDay={d:t,ids:[]};if(!S.cardDay.ids.includes(c.id)){S.cardDay.ids.push(c.id);F.known++;dlog(d=>d.c++)}}}
   else{st.box=1;st.due=addDays(t,1);if(!F.again.has(c.id)){F.again.add(c.id);F.q.push(c)}}
   S.cards[c.id]=st;F.i++;F.shown=false;
-  if(F.i>=F.q.length){const evo=addStars(F.known);touchStreak();save();checkBadges();
+  if(F.i>=F.q.length){let evo=addStars(F.known);touchStreak();const gb=goalBonus();if(gb){F.known+=gb;evo=addStars(gb)||evo}save();checkBadges();
     $app.innerHTML=`<div class="card center"><h1>Paquet terminé ! 🎉</h1><div class="mascot happy" style="max-width:280px;margin:0 auto">${myMascot('joie')}</div><div class="stars-big">+${F.known} ⭐</div>
-     <p style="font-size:20px">${F.known?'':'Tu as déjà gagné les étoiles de ces cartes aujourd’hui. Reviens demain pour en gagner d’autres ! 🌙<br>'}Les cartes difficiles reviendront bientôt pour t’entraîner.</p><div class="actions"><button class="btn pink" onclick="go('home')">🏠 Accueil</button></div></div>`;
+     ${gb?'<div class="fb ok">🎯 Programme du jour terminé ! +5 ⭐ de bonus</div>':''}<p style="font-size:20px">${F.known?'':'Tu as déjà gagné les étoiles de ces cartes aujourd’hui. Reviens demain pour en gagner d’autres ! 🌙<br>'}Les cartes difficiles reviendront bientôt pour t’entraîner.</p><div class="actions"><button class="btn pink" onclick="go('home')">🏠 Accueil</button></div></div>`;
     say(F.known?`Bravo ! Tu gagnes ${F.known} étoiles !`:'Bravo, tu as fini le paquet !');if(evo)setTimeout(()=>showEvolution(evo),900);return}
   save();rFlash();if(S.autoRead)say(plain(F.q[F.i].front))}
 
@@ -1728,12 +1767,65 @@ function readFiche(){const l=S.lessons.find(x=>x.id===VIEW.arg);if(l)say(l.titre
 function zoomPhoto(src){const m=document.createElement('div');m.className='modal';m.innerHTML=`<img src="${src}" style="max-width:100%;max-height:100%;border-radius:16px;background:#fff">`;m.onclick=()=>m.remove();document.body.appendChild(m)}
 
 /* ---------- Espace parents ---------- */
-let P={unlocked:false,tab:'prog',buf:'',mode:null,first:''};
+let P={unlocked:false,tab:'week',buf:'',mode:null,first:''};
 function rParent(){if(!P.unlocked)return rPin();
-  const tabs=[['kids','👨‍👩‍👧 Enfants'],['prog','📈 Progrès'],['weak','🩹 Rattrapage'],['help','🙋 À revoir'],['cards','📸 Leçons'],['prgm','🔓 Programme'],['set','⚙️ Réglages']];
+  const tabs=[['kids','👨‍👩‍👧 Enfants'],['week','📋 Semaine'],['goal','🎯 Programme du jour'],['exam','📅 Évaluations'],['prog','📈 Progrès'],['weak','🩹 Rattrapage'],['help','🙋 À revoir'],['cards','📸 Leçons'],['prgm','🔓 Programme'],['set','⚙️ Réglages']];
   $app.innerHTML=`<div class="top"><button class="pill" onclick="P.unlocked=false;go('who')">⬅ Quitter</button><h1 style="margin:0">Espace parents</h1>${REG.list.length>1?`<div class="grow"></div><select class="field" style="font-size:17px;padding:8px 10px;width:auto" onchange="switchKid(this.value,'parent')">${REG.list.map((k,i)=>`<option value="${k.id}" ${k.id===REG.cur?'selected':''}>👤 ${esc(k.kid||('Enfant '+(i+1)))} (${k.level||'CE2'})</option>`).join('')}</select>`:''}</div>
   <div class="tabs">${tabs.map(t=>`<button class="tab ${P.tab===t[0]?'on':''}" onclick="P.tab='${t[0]}';rParent()">${t[1]}${t[0]==='help'&&S.help.length?' ('+S.help.length+')':''}</button>`).join('')}</div>
-  <div class="card">${({prog:pProg,weak:pWeak,help:pHelp,cards:pCards,prgm:pPrgm,set:pSet,kids:pKids})[P.tab]()}</div>`}
+  ${backupWarn()}<div class="card">${({week:pWeek,goal:pGoal,exam:pExam,prog:pProg,weak:pWeak,help:pHelp,cards:pCards,prgm:pPrgm,set:pSet,kids:pKids})[P.tab]()}</div>`}
+function backupWarn(){if(!S.sessions)return '';const L=[];
+  if(isIOS()&&!isInstalled())L.push('📲 <b>Étoilia n’est pas installée sur l’écran d’accueil de cet appareil.</b> Safari peut alors effacer les progrès après 7 jours sans ouvrir l’appli. Pour l’installer : ouvrez-la dans Safari, touchez le bouton Partager ⬆️ puis « Sur l’écran d’accueil ». <i>Attention : l’appli installée repart de zéro, faites d’abord une sauvegarde ici, puis « Restaurer » dans l’appli installée.</i>');
+  const n=S.lastBackup?daysBetween(S.lastBackup,today()):null;
+  if(n===null||n>=14)L.push(`💾 Dernière sauvegarde : <b>${n===null?'jamais':'il y a '+n+' jours'}</b>. Une sauvegarde de temps en temps évite de tout perdre si la tablette est changée ou réinitialisée. <button class="btn" style="padding:6px 14px;font-size:16px" onclick="exportData()">💾 Sauvegarder maintenant</button>`);
+  return L.map(x=>`<div class="warnb">${x}</div>`).join('')}
+/* ----- Bilan de la semaine ----- */
+const pctOf=(ok,n)=>n?Math.round(100*ok/n):null;
+const fmtMin=s=>{const m=Math.round(s/60);return m<60?m+' min':Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')}
+function weekStats(end){const start=addDays(end,-6),H=S.history.filter(h=>h.date>=start&&h.date<=end);let sec=0,cards=0;
+  for(let i=0;i<7;i++){const d=(S.dlog||{})[addDays(start,i)];if(d){sec+=d.s;cards+=d.c}}return {start,H,sec,cards}}
+function pWeek(){const t=today(),W=weekStats(t),P7=weekStats(addDays(t,-7)),H=W.H;
+  const days=[...Array(7)].map((_,i)=>{const d=addDays(W.start,i),l=(S.dlog||{})[d],n=H.filter(h=>h.date===d).length;return {d,n,s:l?l.s:0}});
+  const act=days.filter(d=>d.n).length;
+  const bySubj=Object.entries(SUBJECTS).map(([k,s])=>{const L=H.filter(h=>h.subj===k),n=L.reduce((a,h)=>a+h.n,0),ok=L.reduce((a,h)=>a+h.ok,0);return {s,c:L.length,p:pctOf(ok,n)}}).filter(x=>x.c);
+  const byT={};H.forEach(h=>{const id=h.key||h.topic;const o=byT[id]||(byT[id]={label:h.topic.replace(/^Rattrapage — /,''),ic:(SUBJECTS[h.subj]||{}).ic||'',n:0,ok:0,c:0});o.n+=h.n;o.ok+=h.ok;o.c++});
+  const T=Object.values(byT).map(o=>Object.assign(o,{p:pctOf(o.ok,o.n)}));
+  const hard=T.filter(o=>o.p<80).sort((a,b)=>a.p-b.p).slice(0,3),strong=T.filter(o=>o.p>=90).sort((a,b)=>b.p-a.p||b.c-a.c).slice(0,3);
+  const ad=Object.keys(S.adapt||{}).map(k=>({k,a:adaptOf(k),o:topicOf(k)})).filter(x=>x.a&&x.o);
+  const li=o=>`<li>${o.ic} <b>${esc(o.label)}</b> ${pctTag(o.p)} <span class="small">(${o.c} session${o.c>1?'s':''})</span></li>`;
+  const cmp=P7.H.length?(H.length>P7.H.length?`📈 Plus que la semaine d’avant (${P7.H.length} sessions).`:H.length<P7.H.length?`📉 Moins que la semaine d’avant (${P7.H.length} sessions).`:`Autant que la semaine d’avant.`):'';
+  return `<h2>Bilan des 7 derniers jours <span class="small">(du ${frDate(W.start)} au ${frDate(t)})</span></h2>
+  <div class="row" style="flex-wrap:wrap;margin-bottom:6px"><div class="pill">📚 ${H.length} session${H.length>1?'s':''}</div><div class="pill">⏱️ ${W.sec?fmtMin(W.sec):'—'}</div><div class="pill">📆 ${act}/7 jours</div><div class="pill">🃏 ${W.cards} cartes réussies</div></div>
+  ${cmp?`<p class="small">${cmp}</p>`:''}
+  <div class="days7">${days.map(d=>`<div class="${d.n?'on':''}">${JOURS[new Date(d.d+'T12:00:00').getDay()].slice(0,3)}<b>${d.n?(d.s?Math.max(1,Math.round(d.s/60))+' min':'✓'):'·'}</b></div>`).join('')}</div>
+  <p class="small">Le temps n’est compté que depuis cette mise à jour (sessions d’exercices uniquement).</p>
+  ${bySubj.length?`<div class="sect"><h2>Par matière</h2><table><tr><th>Matière</th><th>Sessions</th><th>Du 1er coup</th></tr>${bySubj.map(x=>`<tr><td>${x.s.ic} ${x.s.label}</td><td>${x.c}</td><td>${x.p===null?'—':pctTag(x.p)}</td></tr>`).join('')}</table></div>`:'<p class="small">Aucune session cette semaine.</p>'}
+  ${hard.length?`<div class="sect"><h2>🧗 À travailler</h2><ul>${hard.map(li).join('')}</ul><p class="small">Ces thèmes ont été les plus difficiles cette semaine. Vous pouvez les mettre dans le programme du jour, ou regarder les questions ratées dans « 🩹 Rattrapage ».</p></div>`:''}
+  ${strong.length?`<div class="sect"><h2>🌟 Points forts</h2><ul>${strong.map(li).join('')}</ul></div>`:''}
+  ${ad.length?`<div class="sect"><h2>🎚️ Difficulté adaptée automatiquement</h2><ul>${ad.map(x=>`<li>${x.o.s.ic} <b>${esc(x.o.t.label)}</b> : ${x.a>0?'🚀 renforcée (très bien réussi 3 fois de suite)':'🤝 allégée (moins de 50 % deux fois de suite)'}</li>`).join('')}</ul><p class="small">Renforcée : nombres plus grands en maths, plus de réponses à écrire. Allégée : nombres plus petits, un choix de moins dans les QCM, tous les indices. Tout revient à la normale tout seul.</p></div>`:''}`}
+/* ----- Programme du jour (réglages) ----- */
+function setGoal(f){S.goal=S.goal||{on:false,subj:{},cards:5};f(S.goal);save();rParent()}
+function pGoal(){const g=S.goal||{on:false,subj:{},cards:5},st=goalState();
+  const step=(v,f)=>`<span class="row" style="gap:6px">${[0,1,2,3].map(n=>`<button class="btn ${+v===n?'':'light'}" style="padding:6px 14px;font-size:16px" onclick="setGoal(g=>{${f}=${n}})">${n}</button>`).join('')}</span>`;
+  return `<h2>🎯 Programme du jour</h2><p class="small">Choisissez ce que votre enfant doit faire chaque jour. La liste s’affiche sur son écran d’accueil, à cocher au fur et à mesure. Quand tout est fait : <b>+5 ⭐ de bonus</b> (une fois par jour).</p>
+  <div class="toggle">Programme du jour<button class="btn ${g.on?'green':'light'}" style="padding:8px 16px;font-size:17px" onclick="setGoal(g=>{g.on=!g.on})">${g.on?'Activé':'Désactivé'}</button></div>
+  ${g.on?`${GOAL_SUBJ().map(k=>`<div class="toggle">${SUBJECTS[k].ic} ${SUBJECTS[k].label} <span class="small">(nombre de thèmes)</span>${step(g.subj[k]||0,`g.subj['${k}']`)}</div>`).join('')}
+  <div class="toggle">🃏 Cartes mémoire réussies<span class="row" style="gap:6px">${[0,5,10,20].map(n=>`<button class="btn ${+g.cards===n?'':'light'}" style="padding:6px 14px;font-size:16px" onclick="setGoal(g=>{g.cards=${n}})">${n}</button>`).join('')}</span></div>
+  <div class="sect"><h2>Aujourd’hui</h2>${st?`<ul>${st.items.map(i=>`<li>${i.ic} ${i.label} : ${i.none?'rien à revoir':i.n+'/'+i.want} ${i.ok?'✅':''}</li>`).join('')}</ul>${S.goalDone===today()?'<p>🎉 Terminé et récompensé aujourd’hui.</p>':''}`:'<p class="small">Choisissez au moins une matière ou des cartes.</p>'}</div>`:''}
+  <p class="small">Conseil : 1 thème de maths + 1 de français + 5 cartes, c’est environ 15 à 20 minutes.</p>`}
+/* ----- Évaluations à venir ----- */
+function addExam(){const k=document.getElementById('exk').value,d=document.getElementById('exd').value,n=document.getElementById('exn').value.trim();
+  if(!d){toast('Choisissez la date');return}if(d<today()){toast('Cette date est déjà passée');return}if(!k&&!n){toast('Choisissez un thème ou écrivez une note');return}
+  const o=k&&topicOf(k),wasL=o&&isLocked(o.k,o.t);if(wasL)setOpen(o.k,o.t,true);
+  S.exams=(S.exams||[]).concat({key:k||null,date:d,note:n});save();toast(wasL?'📅 Évaluation notée (thème ouvert 🔓)':'📅 Évaluation notée');rParent()}
+function delExam(i){const e=upcomingExams(365)[i];if(e){S.exams=S.exams.filter(x=>x!==e);save();rParent()}}
+function pExam(){const L=upcomingExams(365);
+  const opts=Object.keys(SUBJECTS).flatMap(k=>progTopics(k).map(t=>`<option value="${k}.${t.id}">${SUBJECTS[k].ic} ${esc(t.label)}${isLocked(k,t)?' (sera ouvert)':''}</option>`)).join('');
+  return `<h2>📅 Évaluations et devoirs à venir</h2><p class="small">Notez une évaluation : pendant les 7 jours d’avant, elle s’affiche sur l’écran d’accueil de votre enfant avec un bouton « Je m’entraîne », et le thème est mis en valeur. Si le thème était fermé, il est ouvert automatiquement.</p>
+  <label class="lbl">Thème</label><select id="exk" class="field" style="font-size:18px"><option value="">— Autre (pas d’exercice dans l’appli) —</option>${opts}</select>
+  <label class="lbl">Date</label><input id="exd" type="date" class="field" style="font-size:18px" min="${today()}" value="${addDays(today(),3)}">
+  <label class="lbl">Note <span class="small">(facultatif, ex. : « réciter la poésie », « les tables de 6 et 7 »)</span></label><input id="exn" class="field" style="font-size:18px" maxlength="60">
+  <div style="margin-top:12px"><button class="btn green" onclick="addExam()">➕ Ajouter</button></div>
+  <div class="sect"><h2>À venir (${L.length})</h2>${L.length?`<table>${L.map(e=>`<tr><td>${frDate(e.date)} <span class="small">(${whenTxt(e.date)})</span></td><td><b>${esc(examLabel(e))}</b>${e.key&&e.note?`<br><span class="small">${esc(e.note)}</span>`:''}</td><td><button class="btn light" style="padding:6px 12px;font-size:16px" onclick="delExam(${L.indexOf(e)})">🗑️</button></td></tr>`).join('')}</table>`:'<p class="small">Rien de prévu pour l’instant. Les évaluations passées disparaissent toutes seules.</p>'}</div>`}
 function pPrgm(){const L=[];const bt=(l,f,cl='light')=>`<button class="btn ${cl}" style="padding:6px 12px;font-size:15px" onclick="${f}">${l}</button>`;
   for(const [k,s] of Object.entries(SUBJECTS)){const ts=progTopics(k);if(!ts.length)continue;const nOpen=ts.filter(t=>!isLocked(k,t)).length;
     L.push(`<div class="sect"><div class="row" style="flex-wrap:wrap;gap:8px;align-items:center"><h2 style="margin:0">${s.ic} ${s.label}</h2><span class="small">${nOpen}/${ts.length} ouverts</span><div class="grow"></div>${bt('🔓 Tout ouvrir',`openAll('${k}',true)`)}${bt('🔒 Tout fermer',`openAll('${k}',false)`)}</div>
@@ -1827,14 +1919,17 @@ function pSet(){pickVoice();return `<h2>Réglages</h2>${pTest()}${pVideos()}${pS
   ${hasImages()?'':`<div class="toggle">Couleurs de l’alicorne<span class="row">${PALETTES.map((p,i)=>`<button class="btn ${S.palette===i?'':'light'}" style="padding:8px 12px;font-size:15px" onclick="S.palette=${i};save();rParent()">${p.name}</button>`).join('')}</span></div>`}
   <div class="toggle">Code parent<button class="btn light" style="padding:8px 14px;font-size:16px" onclick="P.unlocked=false;P.mode='create';go('parent')">Changer le code</button></div>
   <div class="sect"><h2>Sauvegarde</h2><p class="small">Les données restent uniquement sur cette tablette. Faites une sauvegarde de temps en temps (dans l’app Fichiers ou par e-mail) pour ne rien perdre.</p>
+  <ul class="small" style="font-size:16px"><li>Dernière sauvegarde : <b>${S.lastBackup?frDate(S.lastBackup)+' ('+(daysBetween(S.lastBackup,today())?'il y a '+daysBetween(S.lastBackup,today())+' j':'aujourd’hui')+')':'jamais'}</b></li>
+  <li>Appli installée sur l’écran d’accueil : <b>${isInstalled()?'oui ✅':'non'}</b>${isInstalled()?'':' (conseillé sur iPad : Safari peut effacer les données d’un site non ouvert pendant 7 jours)'}</li>
+  <li>Stockage protégé par l’appareil : <b>${PERSISTED===true?'oui ✅':PERSISTED===false?'non':'inconnu'}</b></li></ul>
   <div class="row"><button class="btn" onclick="exportData()">💾 Sauvegarder</button><label class="btn light">📂 Restaurer<input type="file" accept=".json,application/json" style="display:none" onchange="importData(this)"></label>
   <button class="btn red" onclick="resetAll()">Tout effacer</button></div></div>`}
 async function exportData(){const name='etoilia-sauvegarde-'+(kidLabel()?kidLabel().replace(/[^\p{L}0-9-]/gu,'')+'-':'')+today()+'.json',ph={};for(const l of S.lessons)if(l.photos){const v=await DB.get(l.id).catch(()=>null);if(v)ph[l.id]=v}const data=JSON.stringify(Object.assign({},S,{_photos:ph}));
-  try{const file=new File([data],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Sauvegarde Étoilia'});return}}catch(e){if(e.name==='AbortError')return}
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+  try{const file=new File([data],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Sauvegarde Étoilia'});S.lastBackup=today();save();if(VIEW.name==='parent')rParent();return}}catch(e){if(e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();S.lastBackup=today();save();if(VIEW.name==='parent')setTimeout(rParent,300);setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 function importData(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(typeof d.stars!=='number')throw 0;
   if(!confirm('Remplacer toutes les données actuelles par cette sauvegarde ?'))return;const ph=d._photos;delete d._photos;S=Object.assign(clone(DEFAULT),d);migrateMult();save();if(ph)for(const k in ph)DB.put(k,ph[k]).catch(()=>{});toast('Sauvegarde restaurée ✅');rParent()}catch(e){toast('Ce fichier n’est pas une sauvegarde Étoilia')}};r.readAsText(f)}
-function resetAll(){const nm=kidLabel()||'cet enfant';if(confirm(`Effacer toutes les données de ${nm} (étoiles, créature, progrès, cartes) ? C’est définitif. Les autres enfants ne sont pas touchés.`)&&confirm('Vraiment sûr ? Pensez à sauvegarder avant.')){for(const l of S.lessons)if(l.photos&&!l.bundled)DB.del(l.id).catch(()=>{});localStorage.removeItem(KEY);S=load();S.multV=MULT_V;save();syncBundled();P={unlocked:false,tab:'prog',buf:'',mode:null,first:''};SETUP={pal:0,name:''};go('setup')}}
+function resetAll(){const nm=kidLabel()||'cet enfant';if(confirm(`Effacer toutes les données de ${nm} (étoiles, créature, progrès, cartes) ? C’est définitif. Les autres enfants ne sont pas touchés.`)&&confirm('Vraiment sûr ? Pensez à sauvegarder avant.')){for(const l of S.lessons)if(l.photos&&!l.bundled)DB.del(l.id).catch(()=>{});localStorage.removeItem(KEY);S=load();S.multV=MULT_V;save();syncBundled();P={unlocked:false,tab:'week',buf:'',mode:null,first:''};SETUP={pal:0,name:''};go('setup')}}
 
 syncBundled();
 preloadImages().then(render);
