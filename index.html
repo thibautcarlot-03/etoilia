@@ -45,6 +45,9 @@ h1{font-size:34px;margin:0 0 12px}h2{font-size:26px;margin:0 0 12px}
 .mascot{position:relative}
 /* Animations propres à chaque animal (respiration + mouvement) */
 .mascot img.cr{transform-origin:50% 100%}
+.lvdots{display:block;margin-top:4px;font-size:15px;letter-spacing:2px}.lvdots i{font-style:normal;opacity:.25;filter:grayscale(1)}.lvdots i.on{opacity:1;filter:none}
+.topic.tdone{opacity:.6}
+.lvpill{font-size:15px}
 .tlock{opacity:.4;filter:grayscale(.6);pointer-events:none;transition:opacity .3s}
 .mascot img.cr-alicorne{animation:aliIdle 3.4s ease-in-out infinite}
 .mascot img.cr-dragon{animation:draIdle 4.2s ease-in-out infinite}
@@ -309,11 +312,11 @@ label.lbl{display:block;font-weight:800;margin:12px 0 6px}
 <body>
 <div id="app"></div>
 <div id="toast"></div>
-<script src="lecons/lecons.js?v=2026-12-15m"></script>
-<script src="exercices.js?v=2026-12-15m"></script>
-<script src="programme.js?v=2026-12-15m"></script>
-<script src="illus.js?v=2026-12-15m"></script>
-<script src="histgeo.js?v=2026-12-15m"></script>
+<script src="lecons/lecons.js?v=2026-12-15n"></script>
+<script src="exercices.js?v=2026-12-15n"></script>
+<script src="programme.js?v=2026-12-15n"></script>
+<script src="illus.js?v=2026-12-15n"></script>
+<script src="histgeo.js?v=2026-12-15n"></script>
 <script>
 'use strict';
 /* =============== Utilitaires =============== */
@@ -356,7 +359,7 @@ const KID=()=>REG.list.find(k=>k.id===REG.cur)||REG.list[0];
 const LV=()=>KID().level||'CE2';
 let KEY=KID().key;
 /* Mise à jour automatique : si une nouvelle version est en ligne, on recharge (sauf en plein exercice) */
-const APP_V='2026-12-15m';
+const APP_V='2026-12-15n';
 function checkUpdate(){if(location.protocol==='file:')return;fetch('index.html?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const APP_V='([^']+)'/.exec(t);
   if(m&&m[1]!==APP_V&&!['quiz','flash'].includes(VIEW.name)&&sessionStorage.getItem('etoilia-upd')!==m[1]){sessionStorage.setItem('etoilia-upd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setTimeout(checkUpdate,4000);
@@ -583,7 +586,8 @@ function genAdd(){const a=rand(15,480),b=rand(12,450);return{title:'Calcule',htm
   hints:['Commence par les unités, puis les dizaines, puis les centaines. N’oublie pas les retenues !',`Décompose : ${a} = ${dec(a)} et ${b} = ${dec(b)}. Additionne les centaines ensemble, puis les dizaines, puis les unités.`]}}
 function genSub(){const a=rand(100,900),b=rand(11,a-10);return{title:'Calcule',html:`${a} − ${b} = ?`,speak:`Combien font ${a} moins ${b} ?`,kind:'number',answer:a-b,
   hints:['Commence par les unités. Si le chiffre du haut est plus petit, pense à la retenue !',`Astuce : compte combien il faut ajouter à ${b} pour arriver à ${a}.`]}}
-function genMult(){const t=rand(2,9),n=rand(1,10);return{title:'Table de '+t,html:`${t} × ${n} = ?`,speak:`Combien font ${t} fois ${n} ?`,kind:'number',answer:t*n,
+function genMult(){if(QLV===2&&Math.random()<0.5){const t=rand(6,9),n=rand(2,10);return{title:'Table de '+t,html:`${t} × ? = ${t*n}`,speak:`${t} fois combien font ${t*n} ?`,kind:'number',answer:n,hints:[`Récite la table de ${t} jusqu’à trouver ${t*n}.`,`Compte de ${t} en ${t} : combien de bonds pour arriver à ${t*n} ?`]}}
+  const t=QLV===2?rand(6,9):rand(2,9),n=rand(1,10);return{title:'Table de '+t,html:`${t} × ${n} = ?`,speak:`Combien font ${t} fois ${n} ?`,kind:'number',answer:t*n,
   hints:[`${t} × ${n}, c’est ${n} fois le nombre ${t} : ${Array(Math.min(n,10)).fill(t).join(' + ')}.`,n>1?`Tu sais que ${t} × ${n-1} = ${t*(n-1)}. Il ne reste plus qu’à ajouter ${t}.`:'Multiplier par 1 ne change pas le nombre !']}}
 function genNum(){{const r=Math.random();if(r<0.25)return genBlocs();if(r<0.45)return genLine()}
   const v=rand(0,3);
@@ -618,12 +622,12 @@ const COLN=['u','d','c','m','dm'];
 const dAt=(x,i)=>{x=String(x);const k=x.length-1-i;return k>=0?x[k]:''};
 function addCarry(a,b){let c=0,any=false;for(let i=0;i<5;i++){const t=(+dAt(a,i)||0)+(+dAt(b,i)||0)+c;c=t>=10?1:0;if(c)any=true}return any}
 function subBorrow(a,b){let c=0,any=false;for(let i=0;i<5;i++){const t=+dAt(a,i)||0,u=(+dAt(b,i)||0)+c;c=t<u?1:0;if(c)any=true}return any}
-function genPoseeAdd(){const want=Math.random()<0.8;let a,b,g=0;
-  do{const da=pick([3,3,4]),db=pick([2,3,3]);a=rand(10**(da-1),10**da-1);b=rand(10**(db-1),10**db-1)}while((a+b>9999||addCarry(a,b)!==want)&&++g<80);
+function genPoseeAdd(){const D=QLV===2,want=D||Math.random()<0.8;let a,b,g=0;
+  do{const da=D?4:pick([3,3,4]),db=D?pick([3,4]):pick([2,3,3]);a=rand(10**(da-1),10**da-1);b=rand(10**(db-1),10**db-1)}while((a+b>9999||addCarry(a,b)!==want)&&++g<80);
   return{title:'Pose et calcule l’addition',html:`${fmtN(a)} + ${fmtN(b)}`,speak:`Pose l’addition : ${a} plus ${b}.`,kind:'posee',op:'+',a,b,answer:a+b,
   hints:['Commence par la colonne des unités, tout à droite, puis avance vers la gauche.','Si une colonne fait 10 ou plus, écris le chiffre des unités en bas, et la retenue dans la petite case orange en haut de la colonne suivante. N’oublie pas de l’ajouter !']}}
-function genPoseeSub(){const want=Math.random()<0.8;let a,b,g=0;
-  do{const da=pick([3,3,4]),db=Math.max(2,pick([da-1,da]));a=rand(2*10**(da-1),10**da-1);b=rand(10**(db-1),Math.min(10**db-1,a-1))}while((b>=a||subBorrow(a,b)!==want)&&++g<80);
+function genPoseeSub(){const D=QLV===2,want=D||Math.random()<0.8;let a,b,g=0;
+  do{const da=D?4:pick([3,3,4]),db=D?pick([3,4]):Math.max(2,pick([da-1,da]));a=rand(2*10**(da-1),10**da-1);b=rand(10**(db-1),Math.min(10**db-1,a-1))}while((b>=a||subBorrow(a,b)!==want)&&++g<80);
   return{title:'Pose et calcule la soustraction',html:`${fmtN(a)} − ${fmtN(b)}`,speak:`Pose la soustraction : ${a} moins ${b}.`,kind:'posee',op:'-',a,b,answer:a-b,
   hints:['Commence par les unités. Si le chiffre du haut est plus petit que celui du bas, il faut faire une retenue.','La retenue : écris 1 dans la petite case à gauche du chiffre du haut (il gagne 10), puis écris 1 dans la petite case sous le chiffre du bas de la colonne suivante (il faudra l’ajouter).']}}
 function pzCols(q){return q.op==='+'?Math.max(String(q.a).length,String(q.b).length)+1:String(q.a).length}
@@ -650,13 +654,22 @@ function pzCheck(){const q=curQ(),n=Q.pz.n,v=Q.pz.v;let top=-1;for(let i=0;i<n;i
   const E=String(q.answer);if(+r===q.answer){check(E);return}
   Q.pz.bad=[];for(let i=0;i<n;i++){const e=dAt(E,i),g=v['r'+i]||'';if(e!==g&&!(e===''&&g==='0'))Q.pz.bad.push('r'+i)}
   check('faux');Q.msg='Les cases en orange ne sont pas justes : vérifie ces colonnes et tes retenues ! 🔍'+(Q.tries>=3?' Tu peux aussi demander à un adulte 🙋':'');rQuiz()}
-function genMental(){const v=rand(0,4);
+function genMental(){if(QLV===2)return genMentalDefi();const v=rand(0,4);
   if(v===3){const a=rand(1,9)*10;return{title:'Calcul mental',html:`${a} + ? = 100`,speak:`Combien faut-il ajouter à ${a} pour faire 100 ?`,kind:'number',answer:100-a,hints:['Compte de 10 en 10 jusqu’à 100.',`${a}, c’est ${a/10} dizaines. Combien de dizaines manque-t-il pour en avoir 10 ?`]}}
   if(v===4){const a=rand(1,8)*100,b=rand(1,9-a/100)*100;return{title:'Calcul mental',html:`${a} + ${b} = ?`,speak:`Combien font ${a} plus ${b} ?`,kind:'number',answer:a+b,hints:['Compte les centaines : c’est comme 1 + 1, mais avec des centaines !',`${a} c’est ${a/100} centaines, ${b} c’est ${b/100} centaines.`]}}
   let a,b,op;if(v===0){a=rand(12,89);b=rand(2,9);op='+'}else if(v===1){a=rand(23,98);b=rand(2,9);op='−'}else{a=rand(21,89);b=rand(1,4)*10;op=Math.random()<.5&&b<a?'−':'+'}
   const ans=op==='+'?a+b:a-b;
   return{title:'Calcul mental',html:`${a} ${op} ${b} = ?`,speak:`Combien font ${a} ${op==='+'?'plus':'moins'} ${b} ?`,kind:'number',answer:ans,
    hints:[v===2?'Ajoute ou enlève seulement les dizaines : les unités ne bougent pas !':'Tu peux passer par la dizaine ronde la plus proche.',v===2?`${a} = ${dec(a)}. Change seulement les dizaines.`:`Exemple : pour ${a} ${op} ${b}, va d’abord jusqu’à ${op==='+'?Math.ceil(a/10)*10:Math.floor(a/10)*10}, puis continue.`]}}
+
+/* Calcul mental, niveau Défi : les mêmes stratégies avec des nombres à 3 chiffres */
+function genMentalDefi(){const v=rand(0,4);
+  if(v===3){const a=rand(1,19)*50;return{title:'Calcul mental',html:`${a} + ? = 1 000`,speak:`Combien faut-il ajouter à ${a} pour faire 1000 ?`,kind:'number',answer:1000-a,hints:['Compte de 100 en 100 jusqu’à 1 000.','Complète d’abord jusqu’à la centaine ronde, puis jusqu’à 1 000.']}}
+  if(v===4){const a=rand(1,8)*1000,b=rand(1,9-a/1000)*1000;return{title:'Calcul mental',html:`${fmtN(a)} + ${fmtN(b)} = ?`,speak:`Combien font ${a} plus ${b} ?`,kind:'number',answer:a+b,hints:['Compte les milliers : c’est comme 1 + 1, mais avec des milliers !',`${a} c’est ${a/1000} milliers, ${b} c’est ${b/1000} milliers.`]}}
+  let a,b,op;if(v===0){a=rand(112,989);b=rand(2,9);op='+'}else if(v===1){a=rand(121,998);b=rand(2,9);op='−'}else{a=rand(110,890);b=rand(1,9)*10;op=Math.random()<.5&&b<a?'−':'+'}
+  const ans=op==='+'?a+b:a-b;
+  return{title:'Calcul mental',html:`${a} ${op} ${b} = ?`,speak:`Combien font ${a} ${op==='+'?'plus':'moins'} ${b} ?`,kind:'number',answer:ans,
+   hints:[v===2?'Ajoute ou enlève seulement les dizaines : les centaines et les unités bougent peu !':'Tu peux passer par la dizaine ronde la plus proche.',v===2?`${a} = ${dec(a)}. Change d’abord les dizaines.`:`Exemple : pour ${a} ${op} ${b}, va d’abord jusqu’à ${op==='+'?Math.ceil(a/10)*10:Math.floor(a/10)*10}, puis continue.`]}}
 
 /* =============== Exercices : français =============== */
 const HOMO={
@@ -883,10 +896,10 @@ function genMonnaie(){if(Math.random()<0.4)return genPay();if(Math.random()<0.4)
   const vals=shuffle([20,10,5,2,1]).slice(0,rand(2,3)).sort((a,b)=>b-a);let tot=0;const parts=vals.map(v=>{const n=rand(1,v>=10?2:4);tot+=n*v;return `${CNT[n]} ${v>=5?'billet':'pièce'}${n>1?'s':''} de ${v} €`});
   return{title:'La monnaie',html:`Dans ta tirelire, tu as : ${parts.slice(0,-1).join(', ')} et ${parts[parts.length-1]}. Combien d’euros as-tu en tout ?`,kind:'number',answer:tot,
    hints:['Calcule d’abord la valeur de chaque sorte de billet ou de pièce.','Puis additionne le tout. Par exemple : deux billets de 10 €, c’est 20 €.']}}
-function genDouble(){const v=rand(0,3);
-  if(v===0){const n=rand(6,49);return{title:'Les doubles',html:`Quel est le double de ${n} ?`,kind:'number',answer:2*n,hints:['Le double, c’est le nombre ajouté à lui-même.',`Calcule ${n} + ${n}. Tu peux doubler les dizaines puis les unités.`]}}
+function genDouble(){const v=rand(0,3),D=QLV===2;
+  if(v===0){const n=D?rand(51,249):rand(6,49);return{title:'Les doubles',html:`Quel est le double de ${n} ?`,kind:'number',answer:2*n,hints:['Le double, c’est le nombre ajouté à lui-même.',`Calcule ${n} + ${n}. Tu peux doubler les dizaines puis les unités.`]}}
   if(v===1){const n=rand(1,9)*pick([10,100]);return{title:'Les doubles',html:`Quel est le double de ${n} ?`,kind:'number',answer:2*n,hints:['Le double, c’est le nombre ajouté à lui-même.','Pense au double du chiffre, puis ajoute les zéros.']}}
-  if(v===2){const n=rand(3,49)*2;return{title:'Les moitiés',html:`Quelle est la moitié de ${n} ?`,kind:'number',answer:n/2,hints:['La moitié, c’est partager en 2 parts égales.',`Quel nombre ajouté à lui-même donne ${n} ?`]}}
+  if(v===2){const n=(D?rand(26,249):rand(3,49))*2;return{title:'Les moitiés',html:`Quelle est la moitié de ${n} ?`,kind:'number',answer:n/2,hints:['La moitié, c’est partager en 2 parts égales.',`Quel nombre ajouté à lui-même donne ${n} ?`]}}
   const n=rand(1,9)*2*pick([10,100]);return{title:'Les moitiés',html:`Quelle est la moitié de ${n} ?`,kind:'number',answer:n/2,hints:['La moitié, c’est partager en 2 parts égales.','Pense à la moitié du nombre sans les zéros, puis remets les zéros.']}}
 function genMesure(){if(Math.random()<0.3)return genBal();const v=rand(0,6);
   if(v===0){const k=rand(1,9);return{title:'Les mesures',html:`${k} m = ? cm`,speak:`${k} mètres, ça fait combien de centimètres ?`,kind:'number',answer:k*100,hints:['1 mètre = 100 centimètres.',`Il y a ${k} fois 100 centimètres.`]}}
@@ -929,7 +942,14 @@ const qKey=x=>(typeof x==='string'?x:Array.isArray(x)?x.slice(0,2).join('|'):(x.
 function pickFresh(key,bank,N){const seen=new Set(S.seen[key]||[]);let fresh=shuffle(bank.filter(x=>!seen.has(qKey(x))));
   if(fresh.length<N){const rest=shuffle(bank.filter(x=>seen.has(qKey(x))));S.seen[key]=fresh.map(qKey);fresh=fresh.concat(rest)}
   const out=fresh.slice(0,N);S.seen[key]=(S.seen[key]||[]).concat(out.map(qKey));return out}
-function makeQuestions(tp,key){const N=tp.n||N_Q;let out;if(tp.bank)out=(key?pickFresh(key,tp.bank,N):shuffle(tp.bank).slice(0,N)).flatMap(x=>tp.build(x));
+/* =============== 3 passages par thème et par jour : 🌱 Découverte, 🌿 Entraînement, 🌳 Défi ===============
+   Le compteur repart à zéro chaque jour. « Mes leçons » (photos) et le rattrapage ne sont pas concernés. */
+const LVS=[{ic:'🌱',n:'Découverte'},{ic:'🌿',n:'Entraînement'},{ic:'🌳',n:'Défi'}];
+let QLV=0; /* niveau de la session en cours, lu par certains exercices de maths (nombres plus grands au Défi) */
+function tday(){if(!S.tday||S.tday.d!==today())S.tday={d:today(),n:{}};return S.tday}
+const doneToday=key=>tday().n[key]||0;
+const maxHints=q=>Q.lv===2?0:Q.lv===1?Math.min(1,q.hints.length):q.hints.length;
+function makeQuestions(tp,key,nOver){const N=nOver||tp.n||N_Q;let out;if(tp.bank)out=(key?pickFresh(key,tp.bank,N):shuffle(tp.bank).slice(0,N)).flatMap(x=>tp.build(x));
   else{out=[];const seen=new Set();let guard=0;while(out.length<N&&guard++<200){const q=tp.gen();if(!seen.has(q.html+q.speak)){seen.add(q.html+q.speak);out.push(q)}}}
   return tp.ecrit?mixWrite(out,tp):out}
 /* Réponses écrites : environ 1 question sur 2 (parmi celles qui s'y prêtent) passe au clavier */
@@ -1126,12 +1146,16 @@ function rHome(){const STAGES=STG(),st=stageOf(S.stars),nx=STAGES[st+1],pct=Math
 function rSubject(){const k=VIEW.arg,s=SUBJECTS[k];
   $app.innerHTML=`<div class="top">${backBtn()}<h1 style="margin:0">${s.ic} ${s.label}</h1></div><div class="topics">
   ${s.topics.filter(t=>inLv(t)&&!isLocked(k,t)).map(t=>{const st=S.stats[k+'.'+t.id];const pct=st&&st.ok+st.ko?Math.round(100*st.ok/(st.ok+st.ko)):null;
-    return `<button class="topic" onclick="startQuiz('${k}','${t.id}')"><span class="ic">${t.ic}</span><span>${t.label}<span class="small">${pct===null?'Nouveau !':'Réussite : '+pct+' %'}</span></span></button>`}).join('')}
+    const dn=doneToday(k+'.'+t.id),lvd=`<span class="lvdots">${LVS.map((L,j)=>`<i class="${j<dn?'on':''}">${L.ic}</i>`).join('')}</span>`;
+    return `<button class="topic ${dn>=3?'tdone':''}" onclick="startQuiz('${k}','${t.id}')"><span class="ic">${dn>=3?'🌙':t.ic}</span><span>${t.label}<span class="small">${dn>=3?'Fini pour aujourd’hui !':pct===null?'Nouveau !':'Réussite : '+pct+' %'}</span>${lvd}</span></button>`}).join('')}
   ${s.topics.filter(t=>inLv(t)&&isLocked(k,t)).map(t=>`<button class="topic locked" onclick="toast('🔒 Ce thème s’ouvrira quand tu l’auras vu en classe !')"><span class="ic">🔒</span><span>${t.label}<span class="small">Bientôt !</span></span></button>`).join('')}</div>`}
 
 /* ---------- Quiz ---------- */
 let Q=null;
-function startQuiz(k,id){const tp=SUBJECTS[k].topics.find(t=>t.id===id);if(!tp||isLocked(k,tp)||(k!=='lecons'&&!inLv(tp)))return;Q={k,id,label:tp.label,qs:makeQuestions(tp,k+'.'+id),i:0,stars:0,res:[],wb:weakTopics()};resetQ();VIEW={name:'quiz'};render();autoSpeak()}
+function startQuiz(k,id){const tp=SUBJECTS[k].topics.find(t=>t.id===id);if(!tp||isLocked(k,tp)||(k!=='lecons'&&!inLv(tp)))return;
+  const key=k+'.'+id,lv=k==='lecons'?0:doneToday(key);if(lv>=3){toast('🌙 Tu as fini ce thème pour aujourd’hui ! Choisis-en un autre, ou reviens demain.');return}
+  const N=tp.n||N_Q,nq=lv?N+(N<8?1:2):N;QLV=lv;let qs;try{qs=makeQuestions(tp,key,nq)}finally{QLV=0}
+  Q={k,id,label:tp.label,qs,i:0,stars:0,res:[],wb:weakTopics(),lv:k==='lecons'?null:lv};resetQ();VIEW={name:'quiz'};render();autoSpeak()}
 function resetQ(){Object.assign(Q,{tries:0,hints:0,wrong:[],input:'',state:'ask',msg:'',mt:'',tA:Date.now(),lock:0});const q=Q.qs[Q.i];Q.pz=q&&q.kind==='posee'?{v:{},sel:'r0',bad:[],n:pzCols(q)}:null;Q.w=q&&q.kind==='widget'?clone(q.w0):null}
 const curQ=()=>Q.qs[Q.i];
 function autoSpeak(){if(S.autoRead){const q=curQ();say(q.speak||plain(q.html))}}
@@ -1155,21 +1179,22 @@ const PRAISE=['Bravo ! 🎉','Super ! ⭐','Génial ! ✨','Excellent ! 💜','T
    - « pause tortue » : 2 mauvaises réponses de suite données en moins de 2 s chacune → réponses bloquées 5 s et question relue. */
 const FAST_MS=2000,TORTUE_MS=5000;
 function check(val){if(Q.state!=='ask')return;const q=curQ(),now=Date.now();if(Q.lock&&now<Q.lock){toast('🐢 Attends un peu, relis bien la question…');return null}const tm=q.kind==='text'?textMatch(val,q):(norm(val)===norm(q.answer)?1:0);
-  if(tm){Q.fastW=0;const g=Q.tries>=2?0:(Q.tries===0&&Q.hints===0&&tm<3)?2:1;Q.stars+=g;Q.res[Q.i]=g===2?'ok':'mid';stat(true);Q.state='ok';const p=g===0?'Tu as trouvé ! La prochaine fois, prends le temps de réfléchir 🐢':tm===3?'Presque parfait ! 👍':pick(PRAISE);Q.msg=g?`${p} +${g} ⭐`:p+(tm>1&&q.kind==='text'?`<br><span class="small">On écrit : « <b>${esc(q.answer)}</b> »</span>`:'');Q.mt='ok';say(p.replace(/[^\p{L}\s!]/gu,''));rQuiz();
+  if(tm){Q.fastW=0;const g=Q.lv===2?(Q.tries===0&&Q.hints===0?2:0):Q.tries>=2?0:(Q.tries===0&&Q.hints===0&&tm<3)?2:1;Q.stars+=g;Q.res[Q.i]=g===2?'ok':'mid';stat(true);Q.state='ok';const p=g===0?(Q.lv===2&&Q.tries<2?'Tu as trouvé ! Au Défi, seules les réponses du premier coup rapportent des étoiles 🌳':'Tu as trouvé ! La prochaine fois, prends le temps de réfléchir 🐢'):tm===3?'Presque parfait ! 👍':pick(PRAISE);Q.msg=g?`${p} +${g} ⭐`:p+(tm>1&&q.kind==='text'?`<br><span class="small">On écrit : « <b>${esc(q.answer)}</b> »</span>`:'');Q.mt='ok';say(p.replace(/[^\p{L}\s!]/gu,''));rQuiz();
     const m=document.querySelector('.qmini');if(m){m.classList.add('happy')}return true}
   Q.tries++;stat(false);Q.fastW=now-(Q.tA||0)<FAST_MS?(Q.fastW||0)+1:0;Q.tA=now;
   if(Q.fastW>=2){Q.fastW=0;Q.lock=now+TORTUE_MS;Q.msg='🐢 Doucement ! Relis bien la question…';Q.mt='ko';rQuiz();say('Doucement ! Relis bien la question. '+(q.speak||plain(q.html)));
     setTimeout(()=>{Q.lock=0;Q.tA=Date.now();if(VIEW.name==='quiz'&&Q.state==='ask'&&curQ()===q){Q.msg='À toi ! Prends ton temps 💜';Q.mt='';rQuiz()}},TORTUE_MS);return false}
-  if(Q.hints<q.hints.length){Q.hints++;Q.msg='Pas tout à fait… Lis l’indice et réessaie ! 💪'}else Q.msg=Q.tries>=3?'Ce n’est pas grave ! Tu peux demander à un adulte de t’aider 🙋':'Pas tout à fait… Réessaie ! 💪';
+  if(Q.hints<maxHints(q)){Q.hints++;Q.msg='Pas tout à fait… Lis l’indice et réessaie ! 💪'}else Q.msg=Q.tries>=3?'Ce n’est pas grave ! Tu peux demander à un adulte de t’aider 🙋':'Pas tout à fait… Réessaie ! 💪';
   Q.mt='ko';rQuiz();return false}
 function pickChoice(i){const q=curQ();if(check(q.choices[i])===false){if(!Q.wrong.includes(i))Q.wrong.push(i);rQuiz()}}
 function kp(k){if(Q.state!=='ask')return;if(k==='del')Q.input=Q.input.slice(0,-1);else if(k==='ok'){if(Q.input){if(check(Q.input)===false){Q.input='';rQuiz()}}return}else if(Q.input.length<6)Q.input+=k;rQuiz()}
 function tcheck(){if(Q.state!=='ask')return;const el=document.getElementById('tin');if(el)Q.input=el.value;if(!Q.input.trim()){toast('Écris ta réponse ✏️');return}check(Q.input)}
-function showHint(){const q=curQ();if(Q.hints<q.hints.length){Q.hints++;rQuiz();say(q.hints[Q.hints-1])}}
+function showHint(){const q=curQ();if(Q.hints<maxHints(q)){Q.hints++;rQuiz();say(q.hints[Q.hints-1])}}
 function askHelp(){const q=curQ();S.help.push({date:today(),topic:SUBJECTS[Q.k].label+' — '+Q.label,q:plain(q.html)});Q.res[Q.i]='help';Q.state='help';
   Q.msg='Pas de souci 💜 Demande à papa ou maman de t’expliquer. Je garde cette question pour plus tard.';Q.mt='help';save();rQuiz();say('Pas de souci. Demande à papa ou maman de t’expliquer.')}
 function nextQ(){recordQ();Q.i++;if(Q.i>=Q.qs.length)return finishQuiz();resetQ();rQuiz();autoSpeak()}
-function finishQuiz(){const ok=Q.res.filter(r=>r==='ok').length,perfect=ok===Q.qs.length;const bonus=perfect?3:0;const W=weakTopics();Q.fixed=(Q.wb||[]).filter(k=>!W.includes(k)).map(k=>topicOf(k).t.label);Q.total=Q.stars+bonus+5*Q.fixed.length;Q.perfect=perfect;
+function finishQuiz(){const ok=Q.res.filter(r=>r==='ok').length,perfect=ok===Q.qs.length;Q.defiB=Q.lv===2&&ok>=Q.qs.length*0.8?5:0;const bonus=(perfect?3:0)+Q.defiB;
+  if(Q.lv!=null&&!Q.rattr){const T=tday(),key=Q.k+'.'+Q.id;T.n[key]=(T.n[key]||0)+1}const W=weakTopics();Q.fixed=(Q.wb||[]).filter(k=>!W.includes(k)).map(k=>topicOf(k).t.label);Q.total=Q.stars+bonus+5*Q.fixed.length;Q.perfect=perfect;
   const evo=addStars(Q.total);S.sessions++;Q.ratio=ok/Q.qs.length;Q.play=S.sanctuary.length&&Q.ratio>=0.8?gainPlay():0;touchStreak();if(!S.tried.includes(Q.k))S.tried.push(Q.k);
   S.history.push({date:today(),subj:Q.k,topic:Q.label,n:Q.qs.length,ok,mid:Q.res.filter(r=>r==='mid').length,help:Q.res.filter(r=>r==='help').length});if(S.history.length>200)S.history.shift();
   save();checkBadges({perfect});VIEW={name:'result'};render();if(perfect)confetti();if(evo)setTimeout(()=>showEvolution(evo),900)}
@@ -1182,9 +1207,9 @@ function rQuiz(){const q=curQ();
     :`<div class="numwrap"><div class="numbox ${Q.state==='ok'?'good':''}" style="font-size:32px">${esc(Q.state==='ok'?q.answer:Q.input)}</div></div>`;
   else ans=`<div class="numwrap"><div class="numbox ${Q.state==='ok'?'good':''}">${Q.state==='ok'?fmtN(q.answer):(Q.input?esc(Q.input):'<span class="ph">?</span>')}</div>${Q.state==='ask'?keypad():''}</div>`;
   const hints=q.hints.slice(0,Q.hints).map(h=>`<div class="hint">💡 ${esc(h)}</div>`).join('');
-  const acts=Q.state==='ask'?`<button class="btn light" onclick="showHint()" ${Q.hints>=q.hints.length?'disabled':''}>💡 Un indice</button><button class="btn light" onclick="askHelp()">🙋 Je demande à un adulte</button>`
+  const acts=Q.state==='ask'?`${maxHints(q)?`<button class="btn light" onclick="showHint()" ${Q.hints>=maxHints(q)?'disabled':''}>💡 Un indice</button>`:''}<button class="btn light" onclick="askHelp()">🙋 Je demande à un adulte</button>`
     :`<button class="btn pink" onclick="nextQ()">${Q.i===Q.qs.length-1?'Voir mes étoiles ⭐':'Suivant ➜'}</button>`;
-  $app.innerHTML=`<div class="qhead"><button class="pill" onclick="if(confirm('Arrêter la session ? Les étoiles de cette session seront perdues.'))go('home')">✕</button><div class="dots">${dots}</div><div class="pill">⭐ ${Q.stars}</div></div>
+  $app.innerHTML=`<div class="qhead"><button class="pill" onclick="if(confirm('Arrêter la session ? Les étoiles de cette session seront perdues.'))go('home')">✕</button><div class="dots">${dots}</div>${Q.lv!=null?`<div class="pill lvpill">${LVS[Q.lv].ic} ${LVS[Q.lv].n}</div>`:''}<div class="pill">⭐ ${Q.stars}</div></div>
   <div class="card qcard"><div class="qtitle">${esc(q.title)} <button class="speak" onclick="sayQ()" aria-label="Écouter">🔊</button></div><div class="qtext">${q.html}</div>
    <div class="qmini mascot">${myMascot(Q.state==='ok'?'joie':'')}</div></div>
   ${Q.lock>Date.now()?`<div class="tlock">${ans}</div>`:ans}${Q.msg?`<div class="fb ${Q.mt}">${Q.msg}</div>`:''}${hints}<div class="actions">${acts}</div>`;if(q.kind==='widget')wBind(q)}
@@ -1193,10 +1218,10 @@ function rQuiz(){const q=curQ();
 function rResult(){const ok=Q.res.filter(r=>r==='ok').length;
   const msg=Q.perfect?'Sans aucune faute ! Incroyable ! 🏆':ok>=Q.qs.length*0.6?'Très beau travail ! 💪':'Tu as bien travaillé, continue comme ça ! 🌱';
   $app.innerHTML=`<div class="card center"><h1>${msg}</h1><div class="mascot happy" style="max-width:300px;margin:0 auto">${myMascot('joie')}</div>
-   <div class="stars-big">+${Q.total} ⭐</div>${Q.perfect?'<p class="small">Dont 3 ⭐ de bonus « sans faute »</p>':''}${Q.fixed&&Q.fixed.length?`<div class="fb ok">🩹 Tu as rattrapé ${Q.fixed.map(f=>'« '+esc(f)+' »').join(', ')} ! +${5*Q.fixed.length} ⭐</div>`:''}
+   <div class="stars-big">+${Q.total} ⭐</div>${Q.perfect?'<p class="small">Dont 3 ⭐ de bonus « sans faute »</p>':''}${Q.defiB?'<div class="fb ok">🌳 Défi réussi ! +5 ⭐ de bonus</div>':Q.lv===2?'<p class="small">🌳 Au Défi, 8 bonnes réponses sur 10 du premier coup donnent +5 ⭐ de bonus.</p>':''}${Q.fixed&&Q.fixed.length?`<div class="fb ok">🩹 Tu as rattrapé ${Q.fixed.map(f=>'« '+esc(f)+' »').join(', ')} ! +${5*Q.fixed.length} ⭐</div>`:''}
    <p style="font-size:20px">${ok} réponse${ok>1?'s':''} trouvée${ok>1?'s':''} du premier coup sur ${Q.qs.length}.</p>
    ${S.sanctuary.length?`<p style="font-size:19px">+${Q.total} 🪙 pépites${Q.play?` · <b>⏳ +${Q.play} min de sanctuaire !</b>`:Q.ratio>=0.8?' · ⏳ Tu as déjà gagné tout ton temps de sanctuaire aujourd’hui.':' · ⏳ Plus de 80 % = 5 min de sanctuaire !'}</p>`:''}
-   <div class="actions"><button class="btn light" onclick="${Q.rattr?`startRattr('${Q.k}.${Q.id}')`:`startQuiz('${Q.k}','${Q.id}')`}">🔁 Rejouer</button><button class="btn pink" onclick="go('home')">🏠 Accueil</button></div></div>`;
+   <div class="actions">${Q.rattr?`<button class="btn light" onclick="startRattr('${Q.k}.${Q.id}')">🔁 Rejouer</button>`:Q.lv==null?`<button class="btn light" onclick="startQuiz('${Q.k}','${Q.id}')">🔁 Rejouer</button>`:doneToday(Q.k+'.'+Q.id)<3?`<button class="btn light" onclick="startQuiz('${Q.k}','${Q.id}')">${LVS[doneToday(Q.k+'.'+Q.id)].ic} Niveau suivant : ${LVS[doneToday(Q.k+'.'+Q.id)].n}</button>`:`<button class="btn light" onclick="go('subject','${Q.k}')">🌙 Thème fini pour aujourd’hui</button>`}<button class="btn pink" onclick="go('home')">🏠 Accueil</button></div></div>`;
   say(`${msg.replace(/[^\p{L}\s!,']/gu,'')} Tu gagnes ${Q.total} étoiles !`)}
 
 /* ---------- Cartes mémoire ---------- */
