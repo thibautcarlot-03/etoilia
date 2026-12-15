@@ -320,11 +320,11 @@ label.lbl{display:block;font-weight:800;margin:12px 0 6px}
 <body>
 <div id="app"></div>
 <div id="toast"></div>
-<script src="lecons/lecons.js?v=2026-12-15w"></script>
-<script src="exercices.js?v=2026-12-15w"></script>
-<script src="programme.js?v=2026-12-15w"></script>
-<script src="illus.js?v=2026-12-15w"></script>
-<script src="histgeo.js?v=2026-12-15w"></script>
+<script src="lecons/lecons.js?v=2026-12-15x"></script>
+<script src="exercices.js?v=2026-12-15x"></script>
+<script src="programme.js?v=2026-12-15x"></script>
+<script src="illus.js?v=2026-12-15x"></script>
+<script src="histgeo.js?v=2026-12-15x"></script>
 <script>
 'use strict';
 /* =============== Utilitaires =============== */
@@ -367,7 +367,7 @@ const KID=()=>REG.list.find(k=>k.id===REG.cur)||REG.list[0];
 const LV=()=>KID().level||'CE2';
 let KEY=KID().key;
 /* Mise à jour automatique : si une nouvelle version est en ligne, on recharge (sauf en plein exercice) */
-const APP_V='2026-12-15w';
+const APP_V='2026-12-15x';
 function checkUpdate(){if(location.protocol==='file:')return;fetch('index.html?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const APP_V='([^']+)'/.exec(t);
   if(m&&m[1]!==APP_V&&!['quiz','flash'].includes(VIEW.name)&&sessionStorage.getItem('etoilia-upd')!==m[1]){sessionStorage.setItem('etoilia-upd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setTimeout(checkUpdate,4000);
@@ -1089,13 +1089,21 @@ function confetti(n=30){const em=['⭐','✨','💜','🌸','🌈','💫'];for(l
 function touchStreak(){const t=today();if(S.streak.last===t)return;S.streak.count=S.streak.last===addDays(t,-1)?S.streak.count+1:1;S.streak.last=t}
 function addStars(n){const before=stageOf(S.stars);S.stars+=n;S.play.peps+=n;const after=stageOf(S.stars);return after>before?after:null}
 /* Vidéo plein écran (éclosion…) : si le fichier manque ou ne se lance pas, on passe simplement */
+/* Souvenirs d'un animal du Sanctuaire : revoir sa naissance et sa légende */
+function memVids(c){const C=CREATURES[c];if(!C)return [];const L=[];if(!C.noVid)L.push(['🥚','Ma naissance','img/video/eclosion-'+C.id+'.mp4']);if(LEG_VID.includes(C.id))L.push(['👑','Ma légende','img/video/legende-'+C.id+'.mp4']);return L}
+function souvenirs(i){const x=S.sanctuary[i];if(!x)return;const L=memVids(x.c);hush();
+  const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="card center"><h1>🎬 Les souvenirs de ${esc(x.name)}</h1><div class="actions">${L.map((v,k)=>`<button class="btn ${k?'pink':''}" data-k="${k}">${v[0]} ${v[1]}</button>`).join('')}</div><button class="btn light" data-x="1">Fermer</button></div>`;
+  document.body.appendChild(m);m.onclick=async e=>{const b=e.target.closest('button');if(!b)return;m.remove();if(b.dataset.k!=null){const ok=await playVideo(L[+b.dataset.k][2]);if(!ok)toast('🎬 Cette vidéo n’est pas encore là');render()}}}
 function playVideo(src){return new Promise(res=>{const m=document.createElement('div');m.className='vmodal';
   m.innerHTML=`<video playsinline muted autoplay preload="auto" src="${src}"></video><button class="btn light vskip">Passer ⏭</button>`;
   const v=m.querySelector('video');let done=false,ok=false;v.onplaying=()=>{ok=true};const end=()=>{if(done)return;done=true;clearTimeout(t);m.classList.add('out');setTimeout(()=>m.remove(),400);res(ok)};
   const t=setTimeout(()=>{if(v.readyState<2)end()},6000);v.onended=end;v.onerror=end;m.querySelector('.vskip').onclick=end;document.body.appendChild(m);
   const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{})})}
+/* Vidéos « légende » (passage au dernier palier) : ajouter l'id de l'animal quand img/video/legende-<id>.mp4 existe */
+const LEG_VID=['tortue'];
 async function showEvolution(st){const STAGES=STG();const hk=S.cycle+':'+S.cycleBase;S.hv=S.hv||{};
-  if(!CUR().noVid&&st>=HATCH()&&st<=HATCH()+1&&!S.hv[hk]){S.hv[hk]=1;save();hush();await playVideo('img/video/eclosion-'+CUR().id+'.mp4')}await loadStage(st);loadStage(Math.min(LST(),st+1));const m=document.createElement('div');m.className='modal';
+  if(!CUR().noVid&&st>=HATCH()&&st<=HATCH()+1&&!S.hv[hk]){S.hv[hk]=1;save();hush();await playVideo('img/video/eclosion-'+CUR().id+'.mp4')}
+  if(st===LST()&&LEG_VID.includes(CUR().id)&&!S.hv['L'+hk]){S.hv['L'+hk]=1;save();hush();await playVideo('img/video/legende-'+CUR().id+'.mp4')}await loadStage(st);loadStage(Math.min(LST(),st+1));const m=document.createElement('div');m.className='modal';
   m.innerHTML=`<div class="card"><h1>Waouh ! ✨</h1><div class="mascot happy">${mascotSVG(st,S.palette,'joie')}</div><h2>${esc(STAGES[st].m.replace('{name}',S.name))}</h2><p class="small" style="font-size:19px">Nouveau stade : « ${STAGES[st].n} »</p>${st===LST()&&NEXT_C()?'<p style="font-size:19px">🎁 Des surprises magiques t’attendent sur l’écran d’accueil… À toi de choisir !</p>':''}<button class="btn pink" id="evok">Trop bien !</button></div>`;
   document.body.appendChild(m);confetti(40);say('Waouh ! '+STAGES[st].m.replace('{name}',S.name));m.querySelector('#evok').onclick=()=>{m.remove();render()}}
 
@@ -1534,7 +1542,7 @@ function rHab(){const i=+VIEW.arg,x=S.sanctuary[i];if(!x||S.play.sec<=0)return g
   $app.innerHTML=hud(backBtn('sanct'))+`<div ${sceneAttr(bg)}>${fallback(bg)}<div class="hname">${esc(x.name)} <span id="hearts">${hearts(i)}</span></div>
     <div class="mascot bigpet ${HAB.mode==='brush'?'brushing':''}" id="pet">${mascotSVG(LST(x.c),S.palette,HAB.mode==='sleep'?'dodo':'',x.c)}</div>${HAB.mode==='sleep'?'<div class="zz">🌙 💤</div>':''}</div>
    <div class="center hint2">${esc(habHint(x.name))}</div><div id="tray">${habTray(i)}</div>
-   <div class="actbar">${modes.map(([m,ic,l])=>`<button class="actbtn ${HAB.mode===m?'on':''}" onclick="habMode('${m}')">${ic}<span>${l}</span></button>`).join('')}${mySancts().length>1?`<button class="actbtn" onclick="moveAnimal(${i})">🏠<span>Déménager</span></button>`:''}</div>`;
+   <div class="actbar">${modes.map(([m,ic,l])=>`<button class="actbtn ${HAB.mode===m?'on':''}" onclick="habMode('${m}')">${ic}<span>${l}</span></button>`).join('')}${mySancts().length>1?`<button class="actbtn" onclick="moveAnimal(${i})">🏠<span>Déménager</span></button>`:''}${memVids(x.c).length?`<button class="actbtn" onclick="souvenirs(${i})">🎬<span>Souvenirs</span></button>`:''}</div>`;
   bindPet(i)}
 function habMode(m){const i=HAB.i,x=S.sanctuary[i];if(m==='walk'){WALK=null;go('walk',i);return}
   HAB.mode=HAB.mode===m?null:m;if(HAB.mode==='sleep'){lovingAct(i,'sleep',1);say(`Bonne nuit ${x.name}, fais de beaux rêves.`)}rHab()}
