@@ -52,6 +52,8 @@ h1{font-size:34px;margin:0 0 12px}h2{font-size:26px;margin:0 0 12px}
 .mascot img.cr-sirene{animation:sirIdle 4.6s ease-in-out infinite}
 @keyframes hipIdle{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-10px) rotate(-2deg)}55%{transform:translateY(-4px) rotate(1deg)}80%{transform:translateY(-12px) rotate(2deg)}}
 .mascot img.cr-hippogriffe{animation:hipIdle 4s ease-in-out infinite}
+@keyframes lapIdle{0%,100%{transform:translateY(0) scale(1,1) rotate(0)}20%{transform:translateY(-14px) scale(.98,1.03) rotate(-2deg)}35%{transform:translateY(0) scale(1.03,.97) rotate(0)}60%{transform:translateY(-6px) scale(1,1.02) rotate(1.5deg)}}
+.mascot img.cr-lapin{animation:lapIdle 3.8s ease-in-out infinite}
 @keyframes sirIdle{0%,100%{transform:translate(0,0) rotate(0)}25%{transform:translate(-5px,-9px) rotate(-3deg)}50%{transform:translate(0,-14px) rotate(0)}75%{transform:translate(5px,-8px) rotate(3deg)}}
 .ptc.bubble{border-radius:50%;width:var(--s,14px);height:var(--s,14px);border:2px solid rgba(255,255,255,.95);background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.95) 0 18%,rgba(190,235,255,.35) 40%,rgba(160,200,255,.15));box-shadow:0 0 6px rgba(140,200,255,.8)}
 .mascot img.cr.zzz{animation:sleepy 5s ease-in-out infinite}
@@ -302,11 +304,11 @@ label.lbl{display:block;font-weight:800;margin:12px 0 6px}
 <body>
 <div id="app"></div>
 <div id="toast"></div>
-<script src="lecons/lecons.js?v=2026-12-15e"></script>
-<script src="exercices.js?v=2026-12-15e"></script>
-<script src="programme.js?v=2026-12-15e"></script>
-<script src="illus.js?v=2026-12-15e"></script>
-<script src="histgeo.js?v=2026-12-15e"></script>
+<script src="lecons/lecons.js?v=2026-12-15f"></script>
+<script src="exercices.js?v=2026-12-15f"></script>
+<script src="programme.js?v=2026-12-15f"></script>
+<script src="illus.js?v=2026-12-15f"></script>
+<script src="histgeo.js?v=2026-12-15f"></script>
 <script>
 'use strict';
 /* =============== Utilitaires =============== */
@@ -349,7 +351,7 @@ const KID=()=>REG.list.find(k=>k.id===REG.cur)||REG.list[0];
 const LV=()=>KID().level||'CE2';
 let KEY=KID().key;
 /* Mise à jour automatique : si une nouvelle version est en ligne, on recharge (sauf en plein exercice) */
-const APP_V='2026-12-15e';
+const APP_V='2026-12-15f';
 function checkUpdate(){if(location.protocol==='file:')return;fetch('index.html?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const APP_V='([^']+)'/.exec(t);
   if(m&&m[1]!==APP_V&&!['quiz','flash'].includes(VIEW.name)&&sessionStorage.getItem('etoilia-upd')!==m[1]){sessionStorage.setItem('etoilia-upd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setTimeout(checkUpdate,4000);
@@ -444,6 +446,13 @@ const HIP_STAGES=[
  {n:'Hippogriffe des hauts cols',min:340,m:'{name} veille maintenant sur les hauts cols d’opale !'},
  {n:'Hippogriffe royal',min:470,m:'{name} reçoit sa couronne : c’est un hippogriffe royal !'},
  {n:'Gardien des pics d’opale',min:650,m:'Incroyable ! {name} est maintenant le gardien des pics d’opale !'}];
+/* Animal à 5 paliers : chaque palier demande plus d'étoiles, mais la légende arrive au même total que les autres */
+const LAP_STAGES=[
+ {n:'Lueur d’astre',min:0,m:''},
+ {n:'Lapereau des étoiles',min:25,m:'Le nuage d’étoiles s’ouvre… Surprise : c’est un lapereau céleste ! Voici {name} !'},
+ {n:'Lapin comète',min:195,m:'{name} bondit d’étoile en étoile avec sa queue de comète !'},
+ {n:'Héraut de l’éclipse',min:405,m:'{name} flotte dans le ciel, enveloppé de voiles d’étoiles !'},
+ {n:'Gardien du trône lunaire',min:650,m:'Incroyable ! {name} est devenu le gardien légendaire du trône lunaire !'}];
 /* Les créatures, dans l'ordre. mult : combien d'étoiles en plus il faut par rapport à l'alicorne */
 const CREATURES=[
  {id:'alicorne',nom:'Alicorne',dir:'img/alicorne/',mult:1.7,stages:ALI_STAGES,legend:'Ton alicorne est devenue une légende ! 💫'},
@@ -451,10 +460,13 @@ const CREATURES=[
  {id:'fee',nom:'Fée des rêves',dir:'img/fee/',mult:1.7,stages:FEE_STAGES,legend:'Ta fée est devenue une légende ! 🌙'},
  {id:'phenix',nom:'Phénix',dir:'img/phenix/',mult:1.7,stages:PHE_STAGES,legend:'Ton phénix est devenu une légende ! ☀️'},
  {id:'sirene',nom:'Sirène',dir:'img/sirene/',mult:1.7,stages:SIR_STAGES,legend:'Ta sirène est devenue une légende ! 🐚'},
- {id:'hippogriffe',nom:'Hippogriffe',dir:'img/hippogriffe/',mult:1.7,stages:HIP_STAGES,legend:'Ton hippogriffe est devenu une légende ! 🏔️'}];
+ {id:'hippogriffe',nom:'Hippogriffe',dir:'img/hippogriffe/',mult:1.7,stages:HIP_STAGES,legend:'Ton hippogriffe est devenu une légende ! 🏔️'},
+ {id:'lapin',nom:'Lapin céleste',dir:'img/lapin/',mult:1.7,stages:LAP_STAGES,hatch:1,noVid:1,legend:'Ton lapin céleste est devenu une légende ! 🌙'}];
 const CUR=()=>CREATURES[S.cycle]||CREATURES[0];
 const STG=()=>CUR().stages;
-const LAST=9;
+/* dernier palier et palier d'éclosion de chaque animal (10 paliers en général, 5 pour certains) */
+const LST=(c=S.cycle)=>(CREATURES[c]||CREATURES[0]).stages.length-1;
+const HATCH=(c=S.cycle)=>(CREATURES[c]||CREATURES[0]).hatch||2;
 /* nombre total d'étoiles qu'il faut pour atteindre le stade i de la créature actuelle */
 const th=i=>S.cycleBase+Math.round(STG()[i].min*CUR().mult);
 /* Choix de l'œuf : les créatures pas encore élevées ; quand toutes l'ont été, toutes redeviennent possibles */
@@ -467,7 +479,7 @@ const hatched=(c,n)=>raised(c)||(S.cycle===c&&stageOf(S.stars)>=n);
 const IMG={};
 const VARIANTS=['','-joie','-dodo'];
 function loadStage(i,c=S.cycle){const C=CREATURES[c]||CREATURES[0];return Promise.all(VARIANTS.map(v=>{const k=c+':'+i+v;if(k in IMG)return null;return new Promise(res=>{const im=new Image();im.onload=()=>{IMG[k]=im.src;res()};im.onerror=()=>{IMG[k]=null;res()};im.src=`${C.dir}stade${i+1}${v}.png`})}))}
-function preloadImages(){const st=stageOf(S.stars),l=[0,st,Math.min(LAST,st+1)];const L=l.map(i=>loadStage(i));if(!S.setup)L.push(loadStage(5,0));S.sanctuary.forEach(x=>L.push(loadStage(LAST,x.c)));return Promise.race([Promise.all(L),new Promise(r=>setTimeout(r,4000))])}
+function preloadImages(){const st=stageOf(S.stars),l=[0,st,Math.min(LST(),st+1)];const L=l.map(i=>loadStage(i));if(!S.setup)L.push(loadStage(5,0));S.sanctuary.forEach(x=>L.push(loadStage(LST(x.c),x.c)));return Promise.race([Promise.all(L),new Promise(r=>setTimeout(r,4000))])}
 const hasImages=(c=S.cycle)=>!!IMG[c+':0'];
 const PEND={};
 let UID=0;
@@ -499,7 +511,7 @@ const LOOK=[null,null,
 
 function mascotSVG(stage,pal,mood,c=S.cycle){const k=c+':'+stage;
   if(hasImages(c)&&!(k in IMG)){if(!PEND[k]){PEND[k]=1;loadStage(stage,c).then(()=>render())}return '<div class="mph"></div>'}
-  const src=(mood&&IMG[k+'-'+mood])||IMG[k];if(src){const egg=stage<=1,cr=(CREATURES[c]||CREATURES[0]).id;
+  const src=(mood&&IMG[k+'-'+mood])||IMG[k];if(src){const egg=stage<HATCH(c),cr=(CREATURES[c]||CREATURES[0]).id;
     return `<img src="${src}" alt="" draggable="false" class="${egg?'egg-img':'cr cr-'+cr}${mood==='dodo'?' zzz':''}${mood==='joie'?' isjoy':''}" data-cr="${egg?'':cr}" data-k="${k}">`}
   const p=PALETTES[pal]||PALETTES[0];
   if(stage<=1||c>0)return eggSVG(p,stage>=1);
@@ -541,7 +553,7 @@ function mascotSVG(stage,pal,mood,c=S.cycle){const k=c+':'+stage;
    <g fill="${p.out}" stroke="${p.out}" stroke-width="5" stroke-linejoin="round">${shapes}</g><g fill="${p.body}">${shapes}</g>
    ${hooves}${necklace}${mane}${crown}${horn}${face}${wing}</g></svg>`;
 }
-function stageProgress(){const s=stageOf(S.stars);return s<LAST?(S.stars-th(s))/(th(s+1)-th(s)):1}
+function stageProgress(){const s=stageOf(S.stars);return s<LST()?(S.stars-th(s))/(th(s+1)-th(s)):1}
 const myMascot=mood=>mascotSVG(stageOf(S.stars),S.palette,mood);
 const asleep=()=>S.streak.last!==today()&&!!IMG[S.cycle+':'+stageOf(S.stars)+'-dodo'];
 let petT;function petMascot(el){el.classList.remove('happy');void el.offsetWidth;el.classList.add('happy');if(IMG[S.cycle+':'+stageOf(S.stars)+'-joie']){el.innerHTML=myMascot('joie');clearTimeout(petT);petT=setTimeout(()=>{if(document.body.contains(el))el.innerHTML=myMascot(asleep()?'dodo':'')},5000)}}
@@ -993,6 +1005,8 @@ const BADGES=[
  {id:'shatch',ic:'🧜‍♀️',n:'Une sirène !',d:'Faire éclore la perle de lune',t:()=>hatched(4,2)},
  {id:'hhatch',ic:'🪽',n:'Un hippogriffe !',d:'Faire éclore l’œuf d’opale',t:()=>hatched(5,2)},
  {id:'hlegend',ic:'🏔️',n:'Gardien des sommets',d:'Atteindre le dernier stade : « Gardien des pics d’opale »',t:()=>hatched(5,9)},
+ {id:'lhatch',ic:'🐰',n:'Un lapin céleste !',d:'Faire éclore la lueur d’astre',t:()=>hatched(6,1)},
+ {id:'llegend',ic:'🌕',n:'Gardien de la lune',d:'Atteindre le dernier stade : « Gardien du trône lunaire »',t:()=>hatched(6,4)},
  {id:'slegend',ic:'🐚',n:'Reine des marées',d:'Atteindre le dernier stade : « Gardienne éternelle » des marées',t:()=>hatched(4,9)},
 ];
 function checkBadges(ctx){const got=BADGES.filter(b=>!S.badges.includes(b.id)&&b.t(ctx));got.forEach(b=>S.badges.push(b.id));if(got.length){save();got.forEach((b,i)=>setTimeout(()=>toast(`${b.ic} Nouveau badge : ${b.n} !`),800+i*2600))}}
@@ -1009,8 +1023,8 @@ function playVideo(src){return new Promise(res=>{const m=document.createElement(
   const t=setTimeout(()=>{if(v.readyState<2)end()},6000);v.onended=end;v.onerror=end;m.querySelector('.vskip').onclick=end;document.body.appendChild(m);
   const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{})})}
 async function showEvolution(st){const STAGES=STG();const hk=S.cycle+':'+S.cycleBase;S.hv=S.hv||{};
-  if(st>=2&&st<=3&&!S.hv[hk]){S.hv[hk]=1;save();hush();await playVideo('img/video/eclosion-'+CUR().id+'.mp4')}await loadStage(st);loadStage(Math.min(LAST,st+1));const m=document.createElement('div');m.className='modal';
-  m.innerHTML=`<div class="card"><h1>Waouh ! ✨</h1><div class="mascot happy">${mascotSVG(st,S.palette,'joie')}</div><h2>${esc(STAGES[st].m.replace('{name}',S.name))}</h2><p class="small" style="font-size:19px">Nouveau stade : « ${STAGES[st].n} »</p>${st===LAST&&NEXT_C()?'<p style="font-size:19px">🥚 Des œufs mystère t’attendent sur l’écran d’accueil… À toi de choisir !</p>':''}<button class="btn pink" id="evok">Trop bien !</button></div>`;
+  if(!CUR().noVid&&st>=HATCH()&&st<=HATCH()+1&&!S.hv[hk]){S.hv[hk]=1;save();hush();await playVideo('img/video/eclosion-'+CUR().id+'.mp4')}await loadStage(st);loadStage(Math.min(LST(),st+1));const m=document.createElement('div');m.className='modal';
+  m.innerHTML=`<div class="card"><h1>Waouh ! ✨</h1><div class="mascot happy">${mascotSVG(st,S.palette,'joie')}</div><h2>${esc(STAGES[st].m.replace('{name}',S.name))}</h2><p class="small" style="font-size:19px">Nouveau stade : « ${STAGES[st].n} »</p>${st===LST()&&NEXT_C()?'<p style="font-size:19px">🥚 Des œufs mystère t’attendent sur l’écran d’accueil… À toi de choisir !</p>':''}<button class="btn pink" id="evok">Trop bien !</button></div>`;
   document.body.appendChild(m);confetti(40);say('Waouh ! '+STAGES[st].m.replace('{name}',S.name));m.querySelector('#evok').onclick=()=>{m.remove();render()}}
 
 /* =============== Navigation =============== */
@@ -1063,16 +1077,16 @@ function finishSetup(){const n=SETUP.name.trim();if(!SETUP.ic&&!KID().ic){toast(
   S.name=n;S.palette=SETUP.pal;S.setup=true;save();go('home');setTimeout(()=>say(`Voici ton œuf magique ! Gagne des étoiles pour faire éclore ${n}.`),300)}
 
 /* ---------- Accueil ---------- */
-function rHome(){const STAGES=STG(),st=stageOf(S.stars),nx=STAGES[st+1],pct=Math.round(stageProgress()*100);if(st===LAST&&NEXT_C())preloadEggs();
+function rHome(){const STAGES=STG(),st=stageOf(S.stars),nx=STAGES[st+1],pct=Math.round(stageProgress()*100);if(st===LST()&&NEXT_C())preloadEggs();
   const msgs=asleep()?[`Zzz… ${esc(S.name)} fait la sieste. Termine une session pour réveiller ${esc(S.name)} ! 😴`,`Zzz… Zzz… (${esc(S.name)} rêve d’étoiles ✨)`]:st<=1?[`Ton œuf frémit… Gagne des étoiles pour faire éclore ${esc(S.name)} !`,'Il se passe quelque chose dans cet œuf… 🥚✨']
-   :[`Coucou ! C’est ${esc(S.name)} ! On révise ensemble ?`,'Chaque étoile me fait grandir ! ⭐','Tu es vraiment douée, tu sais ? 💜','J’ai hâte de voir mes ailes grandir ! 🪽','Une petite session et je brille encore plus ✨'];
+   :[`Coucou ! C’est ${esc(S.name)} ! On révise ensemble ?`,'Chaque étoile me fait grandir ! ⭐','Tu es vraiment douée, tu sais ? 💜',(CUR().id==='lapin'?'J’ai hâte de bondir jusqu’à la lune ! 🌙':'J’ai hâte de voir mes ailes grandir ! 🪽'),'Une petite session et je brille encore plus ✨'];
   const doneToday=S.streak.last===today();const due=DECKS.reduce((a,d)=>a+deckQueue(d.id).length,0);
   $app.innerHTML=`<div class="top"><div class="pill">⭐ ${S.stars}</div><div class="pill">🔥 ${S.streak.count} jour${S.streak.count>1?'s':''}</div>${isTest()?'<div class="pill" style="background:#ffd27a">🧪 Test</div>':''}${S.sanctuary.length?`<div class="pill">⏳ ${fmtT(S.play.sec)}</div><div class="pill">🪙 ${S.play.peps}</div>`:''}<div class="grow"></div><button class="pill" onclick="go('who')">🏠 Accueil</button><button class="pill" onclick="go('parent')">🔒 Parents</button></div>
   <div class="home"><div class="card mascot-card"><div class="bubble">${pick(msgs)}</div>
    <div class="mascot" onclick="petMascot(this)">${myMascot(asleep()?'dodo':'')}</div>
    <div class="mname">${esc(S.name)}</div><div class="mstage">${STAGES[st].n}</div><div class="bar"><div style="width:${pct}%"></div></div>
    <div class="small">${nx?`Encore ${th(st+1)-S.stars} ⭐ pour devenir « ${nx.n} »`:CUR().legend}</div>
-   ${st===LAST&&NEXT_C()?`<button class="btn pink" style="margin-top:12px" onclick="newEgg()">🥚 Des œufs mystère sont apparus !</button>`:''}</div>
+   ${st===LST()&&NEXT_C()?`<button class="btn pink" style="margin-top:12px" onclick="newEgg()">🥚 Des œufs mystère sont apparus !</button>`:''}</div>
   <div class="menu">
    <div class="defi">${doneToday?'✅ Défi du jour réussi ! Bravo !':'🎯 Défi du jour : termine une session pour garder ta série 🔥'}</div>
    ${Object.keys(SUBJECTS).some(k=>k!=='lecons'&&hasLv(k))?'':`<div class="defi">🚧 Les exercices de ${LV()} arrivent bientôt ! En attendant, tu peux réviser tes leçons 📒 et tes cartes mémoire 🃏.</div>`}
@@ -1180,7 +1194,7 @@ function flashAns(ok){const c=F.q[F.i],t=today(),st=S.cards[c.id]||{box:0};S.car
   save();rFlash();if(S.autoRead)say(plain(F.q[F.i].front))}
 
 /* ---------- Nouvel œuf et sanctuaire ---------- */
-function newEgg(){if(stageOf(S.stars)!==LAST||!NEXT_C())return;const ch=eggChoices();Promise.all(ch.map(c=>loadStage(0,c))).then(()=>{if(VIEW.name==='egg')rEgg()});
+function newEgg(){if(stageOf(S.stars)!==LST()||!NEXT_C())return;const ch=eggChoices();Promise.all(ch.map(c=>loadStage(0,c))).then(()=>{if(VIEW.name==='egg')rEgg()});
   EGG={name:'',c:ch.length===1?ch[0]:null};go('egg');
   say(`${S.name} est devenue une légende. Elle part vivre au Sanctuaire, mais elle t’a laissé un cadeau : ${ch.length>1?'des œufs mystère ! Choisis celui que tu veux.':'un œuf mystère !'} Quelle créature va en sortir ?`)}
 let EGG={name:'',c:null};
@@ -1188,7 +1202,7 @@ function pickEgg(c){EGG.c=c;document.querySelectorAll('.eggpick').forEach(b=>b.c
 function rEgg(){const ch=eggChoices(),many=ch.length>1;
   $app.innerHTML=`<div class="card center"><h1>${many?'Choisis ton œuf mystère ! 🥚✨':'Un œuf mystère ! 🥚✨'}</h1>
    <div style="display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap">
-    <div style="width:170px"><div class="mascot">${mascotSVG(LAST,S.palette,'joie')}</div><div class="small">${esc(S.name)} part au Sanctuaire 🏰</div></div></div>
+    <div style="width:170px"><div class="mascot">${mascotSVG(LST(),S.palette,'joie')}</div><div class="small">${esc(S.name)} part au Sanctuaire 🏰</div></div></div>
    <p style="font-size:20px">${esc(S.name)} est devenue une légende ! Elle part vivre au Sanctuaire, où tu pourras lui rendre visite quand tu veux.<br>${many?'Elle t’a laissé plusieurs œufs mystère. Lequel veux-tu faire éclore ? Personne ne sait ce qui se cache dedans…':'Elle t’a laissé un œuf mystère.'} Pour le faire éclore, il faudra encore plus d’étoiles !</p>
    <div class="eggrow">${ch.map((c,k)=>`<button class="eggpick ${EGG.c===c?'on':''}" data-c="${c}" onclick="pickEgg(${c})"><div class="mascot">${mascotSVG(0,S.palette,'',c)}</div><b>${many?'Œuf n°'+(k+1):'Ton œuf'}</b></button>`).join('')}</div>
    <h2>Donne un prénom à ta future créature</h2>
@@ -1196,7 +1210,7 @@ function rEgg(){const ch=eggChoices(),many=ch.length>1;
    <div class="actions"><button class="btn" onclick="go('home')">Plus tard</button><button class="btn pink" onclick="hatchCycle()">C’est parti ! ✨</button></div></div>`}
 function hatchCycle(){const n=EGG.name.trim();if(EGG.c==null||!eggChoices().includes(EGG.c)){toast('Touche l’œuf que tu veux choisir 🥚');return}
   if(!n){toast('Choisis un prénom pour ta future créature ✨');return}
-  if(stageOf(S.stars)!==LAST||!NEXT_C())return go('home');
+  if(stageOf(S.stars)!==LST()||!NEXT_C())return go('home');
   S.sanctuary.push({c:S.cycle,name:S.name,date:today(),home:sanctBg()});S.cycle=EGG.c;S.cycleBase=S.stars;S.name=n;save();checkBadges();
   go('home');confetti(30);setTimeout(()=>say(`Voici ton œuf mystère ! Gagne des étoiles pour faire éclore ${n}.`),300)}
 /* =============== Animaux vivants : particules et expressions spontanées =============== */
@@ -1207,6 +1221,8 @@ const PTC={alicorne:()=>({c:'spark',t:pick(['✦','✧','⭐']),col:pick(['#ff9f
    :{c:'dot',col:pick(['#ffb347','#ff7a2e','#ffd36e','#ff5a3c']),glow:'#ff6a00',s:rand(9,14),dy:-rand(70,130),dx:rand(-25,25),d:2.2},
  hippogriffe:()=>Math.random()<0.5?{c:'spark',t:pick(['✦','✧','⭐']),col:pick(['#c9b3ff','#9fd8ff','#ffd6f5','#ffffff']),s:rand(16,26),dy:-rand(50,90),dx:rand(-30,30)}
    :{c:'dot',col:pick(['#e9dcff','#d6f0ff','#ffffff']),glow:'#b79cff',s:rand(8,13),dy:rand(-70,-20),dx:rand(-40,40),d:3},
+ lapin:()=>Math.random()<0.5?{c:'spark',t:pick(['✦','✧','⭐']),col:pick(['#ffd36e','#f5c24a','#ffffff','#8fb3ff']),s:rand(16,26),dy:-rand(50,90),dx:rand(-30,30)}
+   :{c:'dot',col:pick(['#ffe6a0','#cfd9ff','#ffffff']),glow:'#4a5bd1',s:rand(8,13),dy:rand(-70,-20),dx:rand(-40,40),d:3},
  sirene:()=>({c:'bubble',s:rand(10,22),dy:-rand(70,120),dx:rand(-20,20),d:3,top:[30,85]}),
  dragon:()=>Math.random()<0.6?{c:'smoke',s:rand(34,54),dy:-rand(40,70),dx:rand(-15,15),d:3.2,top:[8,30]}
    :{c:'dot',col:pick(['#9be37a','#5ccf9c','#ffd36e']),glow:'#2f9e5e',s:rand(8,12),dy:-rand(50,80),dx:rand(-20,20)}};
@@ -1230,6 +1246,7 @@ const PLAYV=['hab','walk','game','repas','panier','cache'];
 const FOODS={alicorne:[['🥕','carotte','fav'],['🍎','pomme','like'],['🍭','barbe à papa','like'],['🥦','brocoli','bof']],
  dragon:[['🌶️','piment','fav'],['🫑','poivron grillé','like'],['🍖','viande grillée','like'],['🥬','salade','bof']],
  hippogriffe:[['🍎','pomme dorée','fav'],['🥕','carotte','like'],['🍯','miel','like'],['🧅','oignon','bof']],
+ lapin:[['🥕','carotte étoilée','fav'],['🍀','trèfle','like'],['🫐','myrtilles','like'],['🌶️','piment','bof']],
  sirene:[['🌿','algues sucrées','fav'],['🍉','pastèque','like'],['🫐','myrtilles','like'],['🌶️','piment','bof']],
  phenix:[['🔥','braises','fav'],['🌻','graines de tournesol','like'],['🍒','cerises','like'],['🧊','glaçon','bof']],
  fee:[['🍯','nectar de fleur','fav'],['🫐','myrtilles','like'],['🌸','pétales de fleur','like'],['🧀','fromage','bof']]};
@@ -1250,13 +1267,13 @@ const PLACES=[{id:'prairie',ic:'🌼',n:'La prairie fleurie',free:1},{id:'foret'
 /* Décors : img/sanctuaire/<nom>.png si l'image existe, sinon un fond dessiné */
 const SC_BG={'s-ile-celeste':'linear-gradient(#2b2f78,#5a5fb8 55%,#3f7fc4 55%,#2d5f9e)','s-automne':'linear-gradient(#f2a46b,#ffd8a8 55%,#d99a4a 55%,#b9772f)','s-tropical':'linear-gradient(#7fd3ff,#d9f4ff 55%,#9fe07a 55%,#6cc25a)','s-foret':'linear-gradient(#3d8f6a,#9fd8a8 55%,#6cbf5a 55%,#4f9a44)','s-quartz':'linear-gradient(#e9a3c9,#ffd9c2 55%,#f4c08a 55%,#e3a468)',sanctuaire:'linear-gradient(#bfe3ff 0%,#eef8ff 58%,#b9eaa8 58%,#86cf7f 100%)','sanctuaire-noel':'linear-gradient(#c9d8ff,#f1f5ff 58%,#ffffff 58%,#dfe9f6)',
  'habitat-alicorne':'linear-gradient(#ffd6f0,#efe2ff 58%,#c9f1bd 58%,#97d68b)','habitat-dragon':'linear-gradient(#ff9f7a,#ffd7a0 58%,#c79a74 58%,#94694c)',
- 'habitat-hippogriffe':'linear-gradient(#cdbdf2,#efe8ff 58%,#e2efb8 58%,#c3d996)','habitat-sirene':'linear-gradient(#b9a6e8,#e3dcff 50%,#7fd6e0 50%,#4fb5c9)','habitat-phenix':'linear-gradient(#ffcf7a,#ffe9b8 58%,#e6b77a 58%,#c98d52)','habitat-fee':'linear-gradient(#2f2c63,#7d68b8 58%,#86b394 58%,#527f66)',
+ 'habitat-lapin':'linear-gradient(#1c2154,#3d4a8f 58%,#5d7d5a 58%,#3f5f42)','habitat-hippogriffe':'linear-gradient(#cdbdf2,#efe8ff 58%,#e2efb8 58%,#c3d996)','habitat-sirene':'linear-gradient(#b9a6e8,#e3dcff 50%,#7fd6e0 50%,#4fb5c9)','habitat-phenix':'linear-gradient(#ffcf7a,#ffe9b8 58%,#e6b77a 58%,#c98d52)','habitat-fee':'linear-gradient(#2f2c63,#7d68b8 58%,#86b394 58%,#527f66)',
  'balade-prairie':'linear-gradient(#cfeaff,#f2fbff 58%,#bff0a6 58%,#7fcf6c)','balade-foret':'linear-gradient(#bfe8c9,#e3f6e6 58%,#7cbf7a 58%,#4e9a57)',
  'balade-plage':'linear-gradient(#a8dcff,#e6f6ff 50%,#7cc7f0 50%,#7cc7f0 62%,#ffe7b0 62%,#f5d08a)','balade-montagne':'linear-gradient(#bcd6ff,#eef4ff 58%,#c9d3c4 58%,#97a88f)',
  'balade-ciel':'linear-gradient(#8fc8ff,#d8ecff 62%,#ffffff 62%,#eef4ff)','balade-lac':'linear-gradient(#1f2156,#4b4a92 58%,#3d5fa0 58%,#2a3f78)'};
 const SC_DECO={'sanctuaire-noel':[['🎄',42,14,100],['⛄',10,58,60],['❄️',80,10,40],['❄️',20,8,30]],sanctuaire:[['🏰',40,18,90],['☁️',10,8,60],['☁️',78,12,50],['🌷',30,70,34],['🌼',70,74,34]],
  'habitat-alicorne':[['🌈',8,6,90],['☁️',70,8,60],['🌸',12,72,36],['🌼',84,76,36]],'habitat-dragon':[['🌋',70,14,90],['💰',10,70,44],['🔥',84,72,36],['🪨',20,52,40]],
- 'habitat-hippogriffe':[['🏔️',60,8,110],['☁️',14,10,60],['🌸',10,74,36],['🪶',84,72,36]],'habitat-sirene':[['🌙',76,6,60],['🐚',12,74,40],['🪸',84,70,48],['🫧',40,60,30]],'habitat-phenix':[['☀️',76,4,80],['🌋',6,20,80],['🔥',84,72,36],['🌵',14,66,44]],'habitat-fee':[['🌙',76,6,70],['⭐',20,10,30],['✨',50,16,28],['🍄',10,70,44],['🌸',86,72,36]],
+ 'habitat-lapin':[['🌕',78,6,60],['⭐',20,8,26],['✨',50,14,26],['🌷',84,74,34]],'habitat-hippogriffe':[['🏔️',60,8,110],['☁️',14,10,60],['🌸',10,74,36],['🪶',84,72,36]],'habitat-sirene':[['🌙',76,6,60],['🐚',12,74,40],['🪸',84,70,48],['🫧',40,60,30]],'habitat-phenix':[['☀️',76,4,80],['🌋',6,20,80],['🔥',84,72,36],['🌵',14,66,44]],'habitat-fee':[['🌙',76,6,70],['⭐',20,10,30],['✨',50,16,28],['🍄',10,70,44],['🌸',86,72,36]],
  'balade-prairie':[['🌼',8,72,36],['🌷',40,80,30],['🌻',86,70,40],['☁️',20,8,50]],'balade-foret':[['🌲',2,24,110],['🌳',80,22,110],['🍄',40,80,34]],
  'balade-plage':[['🌴',4,26,100],['🐚',60,82,32],['⛱️',84,58,60],['☀️',80,4,60]],'balade-montagne':[['🏔️',8,10,130],['⛰️',62,16,110],['🌲',88,56,50]],
  'balade-ciel':[['☁️',10,40,90],['☁️',60,52,110],['🌈',30,6,90],['☀️',84,4,56]],'balade-lac':[['🌙',78,6,60],['⭐',20,8,26],['⭐',50,14,22],['🌲',4,40,80],['🪷',60,74,36]]};
@@ -1367,8 +1384,8 @@ function petCenter(){const sc=document.getElementById('scene'),p=document.getEle
 function fxBurst(e,n){const[cx,cy]=petCenter();for(let k=0;k<n;k++)setTimeout(()=>fx(e,cx+rand(-90,90),cy+rand(-40,60)),k*90)}
 
 /* ---- Vue d'ensemble ---- */
-function rSanct(){if(!S.sanctuary.length)return go('home');const miss=S.sanctuary.filter(x=>!((x.c+':'+LAST) in IMG));if(miss.length)Promise.all(miss.map(x=>loadStage(LAST,x.c))).then(()=>{if(VIEW.name==='sanct')rSanct()});fixHomes();const sb=sanctBg(),here=S.sanctuary.map((x,i)=>[x,i]).filter(([x])=>homeOf(x)===sb);const w=wishOf(),on=S.play.sec>0,n=Math.max(1,here.length),wd=Math.min(30,88/n);
-  const animals=here.map(([x,i],j)=>`<div class="anim" style="left:${(100-n*wd)/(n+1)*(j+1)+j*wd}%;width:${wd}%" onclick="openHab(${i})"><div class="mascot">${mascotSVG(LAST,S.palette,on?'':'dodo',x.c)}</div>
+function rSanct(){if(!S.sanctuary.length)return go('home');const miss=S.sanctuary.filter(x=>!((x.c+':'+LST(x.c)) in IMG));if(miss.length)Promise.all(miss.map(x=>loadStage(LST(x.c),x.c))).then(()=>{if(VIEW.name==='sanct')rSanct()});fixHomes();const sb=sanctBg(),here=S.sanctuary.map((x,i)=>[x,i]).filter(([x])=>homeOf(x)===sb);const w=wishOf(),on=S.play.sec>0,n=Math.max(1,here.length),wd=Math.min(30,88/n);
+  const animals=here.map(([x,i],j)=>`<div class="anim" style="left:${(100-n*wd)/(n+1)*(j+1)+j*wd}%;width:${wd}%" onclick="openHab(${i})"><div class="mascot">${mascotSVG(LST(x.c),S.palette,on?'':'dodo',x.c)}</div>
     <div class="aname">${esc(x.name)}${w&&w.i===i&&!w.done?' 💭':''}</div></div>`).join('');
   const many=mySancts().length>1;$app.innerHTML=hud(backBtn())+`${many?`<div class="row" style="justify-content:center;gap:12px;margin:4px 0 8px"><button class="pill" style="font-size:26px;padding:6px 18px" onclick="sanctNav(-1)" aria-label="Sanctuaire précédent">◀</button><b style="font-size:21px">🏞️ ${esc(sanctName(sb))} <span class="small">(${mySancts().findIndex(s=>s.id===sb)+1}/${mySancts().length})</span></b><button class="pill" style="font-size:26px;padding:6px 18px" onclick="sanctNav(1)" aria-label="Sanctuaire suivant">▶</button></div>`:''}<div ${sceneAttr(sb)}>${fallback(sb)}${animals}${here.length?'':`<div class="fb help center" style="position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);max-width:80%">🍃 Personne n’habite ici… Touche un animal dans un autre sanctuaire, puis « 🏠 Déménager » !</div>`}</div>
    ${isXmas()?`<p class="center small" id="xhint" style="font-size:17px;margin:6px 0 0">${xmasHint()}</p>`:''}
@@ -1381,11 +1398,11 @@ function openHab(i){if(S.play.sec<=0){toast('😴 Chut… ils dorment. Gagne du 
 let HAB={i:0,mode:null};
 function habHint(n){return({pet:`Frotte doucement ${n} avec ton doigt 🤲`,brush:`Frotte avec la brosse pour faire briller ${n} ✨`,feed:`Fais glisser une friandise jusqu’à ${n} 😋`,
   play:'Choisis un jeu !',sleep:`Chut… ${n} fait dodo. Touche-le doucement pour finir la sieste.`})[HAB.mode]||`Que veux-tu faire avec ${n} ?`}
-function needImg(x,f){if((x.c+':'+LAST) in IMG)return false;const v=VIEW.name;loadStage(LAST,x.c).then(()=>{if(VIEW.name===v)f()});return true}
+function needImg(x,f){if((x.c+':'+LST(x.c)) in IMG)return false;const v=VIEW.name;loadStage(LST(x.c),x.c).then(()=>{if(VIEW.name===v)f()});return true}
 function rHab(){const i=+VIEW.arg,x=S.sanctuary[i];if(!x||S.play.sec<=0)return go('sanct');if(needImg(x,rHab))return;if(HAB.i!==i)HAB={i,mode:null};const C=CREATURES[x.c]||CREATURES[0],bg='habitat-'+C.id;
   const modes=[['pet','🤲','Caresser'],['feed','🍎','Nourrir'],['brush','🪮','Brosser'],['play','⚽','Jouer'],['walk','🌳','Balade'],['sleep','😴','Coucher']];
   $app.innerHTML=hud(backBtn('sanct'))+`<div ${sceneAttr(bg)}>${fallback(bg)}<div class="hname">${esc(x.name)} <span id="hearts">${hearts(i)}</span></div>
-    <div class="mascot bigpet ${HAB.mode==='brush'?'brushing':''}" id="pet">${mascotSVG(LAST,S.palette,HAB.mode==='sleep'?'dodo':'',x.c)}</div>${HAB.mode==='sleep'?'<div class="zz">🌙 💤</div>':''}</div>
+    <div class="mascot bigpet ${HAB.mode==='brush'?'brushing':''}" id="pet">${mascotSVG(LST(x.c),S.palette,HAB.mode==='sleep'?'dodo':'',x.c)}</div>${HAB.mode==='sleep'?'<div class="zz">🌙 💤</div>':''}</div>
    <div class="center hint2">${esc(habHint(x.name))}</div><div id="tray">${habTray(i)}</div>
    <div class="actbar">${modes.map(([m,ic,l])=>`<button class="actbtn ${HAB.mode===m?'on':''}" onclick="habMode('${m}')">${ic}<span>${l}</span></button>`).join('')}${mySancts().length>1?`<button class="actbtn" onclick="moveAnimal(${i})">🏠<span>Déménager</span></button>`:''}</div>`;
   bindPet(i)}
@@ -1401,8 +1418,8 @@ function habTray(i){const C=CREATURES[S.sanctuary[i].c]||CREATURES[0];
      ${toys.length?'':'<span class="small" style="align-self:center">D’autres jouets t’attendent à la boutique 🛍️</span>'}</div>`}
   return ''}
 function bindTray(i){document.querySelectorAll('.food').forEach(f=>f.onpointerdown=e=>startDrag(e,f,i))}
-function joy(i){const p=document.getElementById('pet'),x=S.sanctuary[i];if(!p)return;p.innerHTML=mascotSVG(LAST,S.palette,'joie',x.c);p.classList.remove('happy');void p.offsetWidth;p.classList.add('happy');
-  clearTimeout(joy.t);joy.t=setTimeout(()=>{const q=document.getElementById('pet');if(q&&HAB.mode!=='sleep')q.innerHTML=mascotSVG(LAST,S.palette,'',x.c)},5000)}
+function joy(i){const p=document.getElementById('pet'),x=S.sanctuary[i];if(!p)return;p.innerHTML=mascotSVG(LST(x.c),S.palette,'joie',x.c);p.classList.remove('happy');void p.offsetWidth;p.classList.add('happy');
+  clearTimeout(joy.t);joy.t=setTimeout(()=>{const q=document.getElementById('pet');if(q&&HAB.mode!=='sleep')q.innerHTML=mascotSVG(LST(x.c),S.palette,'',x.c)},5000)}
 function bindPet(i){const pet=document.getElementById('pet'),sc=document.getElementById('scene');if(!pet)return;bindTray(i);let down=false,dist=0,last=null,done=false;
   pet.onpointerdown=e=>{e.preventDefault();if(HAB.mode==='sleep'){HAB.mode=null;rHab();joy(i);return}if(HAB.mode!=='pet'&&HAB.mode!=='brush'){joy(i);return}
     down=true;last=[e.clientX,e.clientY];try{pet.setPointerCapture(e.pointerId)}catch(_){}};
@@ -1434,7 +1451,7 @@ function rWalk(){const i=+VIEW.arg,x=S.sanctuary[i];if(!x||S.play.sec<=0)return 
       return `<button class="topic" ${own?`onclick="startWalk(${i},'${p.id}')"`:'disabled style="opacity:.55"'}><span class="ic">${p.ic}</span><span>${p.n}<span class="small">${own?'':'🔒 À débloquer à la boutique'}</span></span></button>`}).join('');
     $app.innerHTML=hud(backBtn('hab',i))+`<h1 style="margin:4px 0 14px">🌳 Où emmener ${esc(x.name)} ?</h1><div class="topics">${pl}</div>`;return}
   const p=PLACES.find(p=>p.id===WALK.place),bg='balade-'+p.id;
-  $app.innerHTML=hud(`<button class="pill" onclick="go('hab',${i})">⬅ Rentrer</button>`)+`<div ${sceneAttr(bg)}>${fallback(bg)}<div class="walker"><div class="mascot">${mascotSVG(LAST,S.palette,'joie',x.c)}</div></div><div id="trs"></div></div>
+  $app.innerHTML=hud(`<button class="pill" onclick="go('hab',${i})">⬅ Rentrer</button>`)+`<div ${sceneAttr(bg)}>${fallback(bg)}<div class="walker"><div class="mascot">${mascotSVG(LST(x.c),S.palette,'joie',x.c)}</div></div><div id="trs"></div></div>
    <p class="center" style="font-size:19px" id="trsmsg">${trsMsg(p,i)}</p>`;
   clearTimeout(WALK.t);if(trsOf(i)<3)WALK.t=setTimeout(showTreasure,rand(6,14)*1000)}
 function trsMsg(p,i){const x=S.sanctuary[i],n=trsOf(i);return n<3?`${p.ic} ${esc(x.name)} se promène. Ouvre l’œil : il y a peut-être un trésor caché… 👀<br><span class="small">🔎 Trésors trouvés aujourd’hui : ${n} / 3</span>`
@@ -1448,7 +1465,7 @@ function takeTreasure(b){b.remove();if(!WALK)return;const wi=WALK.i;trsOf(wi);S.
 /* ---- Mini-jeu : attrape les étoiles ---- */
 let GAME=null;
 function rGame(){const i=+VIEW.arg,x=S.sanctuary[i];if(!x||S.play.sec<=0)return go('sanct');if(needImg(x,rGame))return;const C=CREATURES[x.c]||CREATURES[0],bg='habitat-'+C.id;stopGame();
-  $app.innerHTML=hud(`<button class="pill" onclick="go('hab',${i})">⬅ Arrêter</button>`)+`<div ${sceneAttr(bg)}>${fallback(bg)}<div class="mascot gpet">${mascotSVG(LAST,S.palette,'joie',x.c)}</div><div class="gscore" id="gs">⭐ 0 · ⏱ 30</div></div>
+  $app.innerHTML=hud(`<button class="pill" onclick="go('hab',${i})">⬅ Arrêter</button>`)+`<div ${sceneAttr(bg)}>${fallback(bg)}<div class="mascot gpet">${mascotSVG(LST(x.c),S.palette,'joie',x.c)}</div><div class="gscore" id="gs">⭐ 0 · ⏱ 30</div></div>
    <p class="center" style="font-size:19px">Touche vite les étoiles qui tombent ! 🌟 = 3 points</p>`;
   GAME={i,score:0,left:30};GAME.iv=setInterval(()=>{GAME.left--;updGame();if(GAME.left<=0)endGame()},1000);GAME.sp=setInterval(spawnStar,750);GAME.raf=requestAnimationFrame(gameLoop)}
 function updGame(){const e=document.getElementById('gs');if(e&&GAME)e.textContent=`⭐ ${GAME.score} · ⏱ ${GAME.left}`}
@@ -1461,7 +1478,7 @@ function gameLoop(ts){if(!GAME)return;const sc=document.getElementById('scene');
 function stopGame(){if(!GAME)return;if(GAME.onrs)removeEventListener('resize',GAME.onrs);clearInterval(GAME.iv);clearInterval(GAME.sp);cancelAnimationFrame(GAME.raf);GAME=null}
 function endGame(){const g=GAME;stopGame();if(!g)return;const x=S.sanctuary[g.i],k=g.kind||'game',bk=k==='game'?'best':'best_'+k;lovingAct(g.i,k,Math.min(6,2+Math.floor(g.score/(k==='repas'?4:k==='cache'?3:8))));doneAct(g.i,k);
   if(g.score>(S.play[bk]||0)){S.play[bk]=g.score;save()}
-  const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="card center"><h1>Bravo ! 🌟</h1><div class="mascot happy" style="max-width:220px;margin:0 auto">${mascotSVG(LAST,S.palette,'joie',x.c)}</div>
+  const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="card center"><h1>Bravo ! 🌟</h1><div class="mascot happy" style="max-width:220px;margin:0 auto">${mascotSVG(LST(x.c),S.palette,'joie',x.c)}</div>
    <h2>Tu as ${(k==='repas'||k==='cache')?'gagné':'attrapé'} ${g.score} point${g.score>1?'s':''} !</h2><p class="small">Ton record : ${S.play[bk]||g.score}</p><div class="actions"><button class="btn light" id="g1">🔁 Rejouer</button><button class="btn pink" id="g2">Retour</button></div></div>`;
   document.body.appendChild(m);say(`Bravo ! Tu as ${(k==='repas'||k==='cache')?'gagné':'attrapé'} ${g.score} points ! ${x.name} adore jouer avec toi.`);
   m.querySelector('#g1').onclick=()=>{m.remove();if(S.play.sec>0)go(k,g.i);else go('sanct')};m.querySelector('#g2').onclick=()=>{m.remove();go('hab',g.i)}}
@@ -1470,7 +1487,7 @@ function endGame(){const g=GAME;stopGame();if(!g)return;const x=S.sanctuary[g.i]
 function foodPool(cid){const seen={},out=[];const add=(e,n,cat)=>{if(seen[e])return;seen[e]=1;out.push({e,n,cat})};
   (FOODS[cid]||FOODS.alicorne).forEach(([e,n,r])=>add(e,n,r));Object.keys(FOODS).forEach(c=>FOODS[c].forEach(([e,n])=>add(e,n,'other')));
   SHOP.filter(s=>s.cat==='treat').forEach(s=>add(s.ic,s.n.toLowerCase(),'treat'));return out}
-function gameShell(i,bg,x,help){return hud(`<button class="pill" onclick="go('hab',${i})">⬅ Arrêter</button>`)+`<div ${sceneAttr(bg)}>${fallback(bg)}<div class="mascot gpet" id="gpet">${mascotSVG(LAST,S.palette,'joie',x.c)}</div><div class="gscore" id="gs">⭐ 0 · ⏱ 30</div>`}
+function gameShell(i,bg,x,help){return hud(`<button class="pill" onclick="go('hab',${i})">⬅ Arrêter</button>`)+`<div ${sceneAttr(bg)}>${fallback(bg)}<div class="mascot gpet" id="gpet">${mascotSVG(LST(x.c),S.palette,'joie',x.c)}</div><div class="gscore" id="gs">⭐ 0 · ⏱ 30</div>`}
 function gameTimer(){GAME.iv=setInterval(()=>{GAME.left--;updGame();if(GAME.left<=0)endGame()},1000)}
 function rRepas(){const i=+VIEW.arg,x=S.sanctuary[i];if(!x||S.play.sec<=0)return go('sanct');if(needImg(x,rRepas))return;const C=CREATURES[x.c]||CREATURES[0],bg='habitat-'+C.id;stopGame();
   $app.innerHTML=gameShell(i,bg,x)+`<div class="gbub" id="gbub"></div></div><div class="tray" id="rch"></div>
@@ -1519,7 +1536,7 @@ function panierLoop(ts){const g=GAME;if(!g||g.kind!=='panier')return;const p=doc
 const CACHE_N=5;
 const CACHE_OP=[.28,.22,.18,.15,.12],CACHE_W=[17,15,14,13,12];
 function rCache(){const i=+VIEW.arg,x=S.sanctuary[i];if(!x||S.play.sec<=0)return go('sanct');if(needImg(x,rCache))return;const C=CREATURES[x.c]||CREATURES[0],bg='habitat-'+C.id;stopGame();
-  $app.innerHTML=hud(`<button class="pill" onclick="go('hab',${i})">⬅ Arrêter</button>`)+`<div ${sceneAttr(bg)}>${fallback(bg)}<div class="mascot hider" id="gpet">${mascotSVG(LAST,S.palette,'',x.c)}</div><div class="gscore" id="gs"></div></div>
+  $app.innerHTML=hud(`<button class="pill" onclick="go('hab',${i})">⬅ Arrêter</button>`)+`<div ${sceneAttr(bg)}>${fallback(bg)}<div class="mascot hider" id="gpet">${mascotSVG(LST(x.c),S.palette,'',x.c)}</div><div class="gscore" id="gs"></div></div>
    <p class="center hint2" id="chint" style="font-size:21px">${esc(x.name)} est devenu presque invisible… Touche le décor pour le retrouver ! 🔍</p>`;
   GAME={kind:'cache',i,score:0,round:0,taps:0,lock:false,name:x.name};const sc=document.getElementById('scene');sc.classList.add('cachec');
   sc.onpointerdown=ev=>{ev.preventDefault();cacheTap(ev)};cacheRound()}
@@ -1530,9 +1547,9 @@ function cacheRound(){const g=GAME;if(!g||g.kind!=='cache')return;g.round++;g.ta
 function cacheTap(ev){const g=GAME;if(!g||g.kind!=='cache'||g.lock)return;const sc=document.getElementById('scene'),p=document.getElementById('gpet'),r=sc.getBoundingClientRect(),q=p.getBoundingClientRect(),h=document.getElementById('chint');
   const x=ev.clientX-r.left,y=ev.clientY-r.top;g.taps++;
   if(ev.clientX>q.left+q.width*.1&&ev.clientX<q.right-q.width*.1&&ev.clientY>q.top+q.height*.05&&ev.clientY<q.bottom-q.height*.05){g.lock=true;const pts=g.taps<=4?3:g.taps<=8?2:1;g.score+=pts;
-    p.classList.add('found');p.style.opacity=1;p.innerHTML=mascotSVG(LAST,S.palette,'joie',S.sanctuary[g.i].c);fxBurst2(p,sc);cacheUpd();
+    p.classList.add('found');p.style.opacity=1;p.innerHTML=mascotSVG(LST(S.sanctuary[g.i].c),S.palette,'joie',S.sanctuary[g.i].c);fxBurst2(p,sc);cacheUpd();
     if(h)h.textContent=`Trouvé ! 🎉 +${pts} point${pts>1?'s':''}`;say(pick(['Tu m’as trouvé !','Bravo, je ne pensais pas que tu me trouverais !','Oh non, tu m’as vu !']));
-    setTimeout(()=>{if(GAME!==g)return;if(g.round>=CACHE_N)return endGame();p.style.opacity=0;setTimeout(()=>{if(GAME!==g)return;p.innerHTML=mascotSVG(LAST,S.palette,'',S.sanctuary[g.i].c);cacheRound()},700)},1800);return}
+    setTimeout(()=>{if(GAME!==g)return;if(g.round>=CACHE_N)return endGame();p.style.opacity=0;setTimeout(()=>{if(GAME!==g)return;p.innerHTML=mascotSVG(LST(S.sanctuary[g.i].c),S.palette,'',S.sanctuary[g.i].c);cacheRound()},700)},1800);return}
   const d=Math.hypot(x-(q.left-r.left+q.width/2),y-(q.top-r.top+q.height/2))/Math.hypot(r.width,r.height);
   const [e,t]=d<.13?['🔥','Tu brûles !']:d<.26?['☀️','Chaud !']:d<.42?['🌤️','Tiède…']:['❄️','Froid !'];fx(e,x,y);if(h)h.textContent=`${e} ${t}`}
 function fxBurst2(p,sc){const r=sc.getBoundingClientRect(),q=p.getBoundingClientRect(),cx=q.left-r.left+q.width/2,cy=q.top-r.top+q.height/3;for(let k=0;k<6;k++)setTimeout(()=>fx(pick(['💖','✨','🎉']),cx+rand(-60,60),cy+rand(-30,40)),k*90)}
@@ -1723,14 +1740,14 @@ const TESTK='etoilia-test',isTest=()=>localStorage.getItem(TESTK)==='1';
 function setTest(on){if(on&&!confirm('Activer le mode test sur cet appareil ?\n\nÀ utiliser seulement sur un appareil de test (votre PC), pas sur la tablette de Justine : les boutons modifient la progression.'))return;
   on?localStorage.setItem(TESTK,'1'):localStorage.removeItem(TESTK);rParent()}
 function tAct(f){f();save();checkBadges();rParent();toast('🧪 C’est fait')}
-const tStage=d=>{const st=Math.min(LAST,Math.max(0,stageOf(S.stars)+d));S.stars=Math.max(S.stars,th(st))};
-function tAllSanct(){CREATURES.forEach((C,c)=>{if(c!==S.cycle&&!raised(c))S.sanctuary.push({c,name:['Ali','Drago','Lunette','Flamme','Perle','Plume'][c]||C.nom,date:today()})})}
+const tStage=d=>{const st=Math.min(LST(),Math.max(0,stageOf(S.stars)+d));S.stars=Math.max(S.stars,th(st))};
+function tAllSanct(){CREATURES.forEach((C,c)=>{if(c!==S.cycle&&!raised(c))S.sanctuary.push({c,name:['Ali','Drago','Lunette','Flamme','Perle','Plume','Comète'][c]||C.nom,date:today()})})}
 function pTest(){const b=(l,f,cl='light')=>`<button class="btn ${cl}" style="padding:8px 14px;font-size:16px" onclick="tAct(()=>{${f}})">${l}</button>`;
   if(!isTest())return `<div class="sect"><h2>🧪 Mode test</h2><p class="small">Pour essayer l’appli sur un autre appareil (votre PC) sans toucher à la progression de Justine. Les données sont propres à chaque appareil.</p>
    <button class="btn light" onclick="setTest(true)">Activer le mode test sur cet appareil</button></div>`;
   return `<div class="sect" style="background:#fff3d6;border-radius:18px;padding:12px 16px"><h2>🧪 Mode test (actif sur cet appareil)</h2>
-   <p class="small">Animal actuel : <b>${esc(S.name)}</b> (${CUR().nom}) · stade ${stageOf(S.stars)+1}/10 « ${STG()[stageOf(S.stars)].n} » · ⭐ ${S.stars} · 🪙 ${S.play.peps} · ⏳ ${fmtT(S.play.sec)}</p>
-   <div class="row" style="flex-wrap:wrap;gap:8px">${b('⭐ +50 étoiles','addStars(50)')}${b('⭐ +200 étoiles','addStars(200)')}${b('⏭ Stade suivant','tStage(1)')}${b('🏁 Dernier stade (œufs)','S.stars=Math.max(S.stars,th(LAST))')}</div>
+   <p class="small">Animal actuel : <b>${esc(S.name)}</b> (${CUR().nom}) · stade ${stageOf(S.stars)+1}/${LST()+1} « ${STG()[stageOf(S.stars)].n} » · ⭐ ${S.stars} · 🪙 ${S.play.peps} · ⏳ ${fmtT(S.play.sec)}</p>
+   <div class="row" style="flex-wrap:wrap;gap:8px">${b('⭐ +50 étoiles','addStars(50)')}${b('⭐ +200 étoiles','addStars(200)')}${b('⏭ Stade suivant','tStage(1)')}${b('🏁 Dernier stade (œufs)','S.stars=Math.max(S.stars,th(LST()))')}</div>
    <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:8px">${b('🪙 +100 pépites','S.play.peps+=100')}${b('⏳ Sablier plein (30 min)','S.play.sec=S.playCfg.stock*60')}${b('🏰 Remplir le sanctuaire','tAllSanct()')}${b('🔄 Nouvelle journée','S.play.day=null;S.play.wish=null')}${b('🎁 Recacher le cadeau de Noël','xm().day=null')}${XMAS_SANCT?`<button class="btn light" style="padding:8px 14px;font-size:16px" onclick="S.play.own=S.play.own.filter(x=>x!=='s_noel');xmasGift25(true)">🎄 Voir le cadeau du 25</button>`:''}</div>
    <p class="small" style="margin-top:8px">« Tout effacer » (en bas) permet de repartir de zéro.</p>
    <button class="btn light" onclick="setTest(false)">Désactiver le mode test</button></div>`}
