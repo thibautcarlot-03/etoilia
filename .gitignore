@@ -1,7 +1,7 @@
 # Ne pas mettre en ligne :
 # - les images originales (lourdes)
 img/originaux/
-# - les photos du cahier (prénom de Justine, pages du manuel)
+# - les photos du cahier (prénom de l'enfant, pages du manuel)
 lecons/*.webp
 lecons/*.jpg
 lecons/*.png

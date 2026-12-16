@@ -320,11 +320,11 @@ label.lbl{display:block;font-weight:800;margin:12px 0 6px}
 <body>
 <div id="app"></div>
 <div id="toast"></div>
-<script src="lecons/lecons.js?v=2026-12-16b"></script>
-<script src="exercices.js?v=2026-12-16b"></script>
-<script src="programme.js?v=2026-12-16b"></script>
-<script src="illus.js?v=2026-12-16b"></script>
-<script src="histgeo.js?v=2026-12-16b"></script>
+<script src="lecons/lecons.js?v=2026-12-16c"></script>
+<script src="exercices.js?v=2026-12-16c"></script>
+<script src="programme.js?v=2026-12-16c"></script>
+<script src="illus.js?v=2026-12-16c"></script>
+<script src="histgeo.js?v=2026-12-16c"></script>
 <script>
 'use strict';
 /* =============== Utilitaires =============== */
@@ -367,7 +367,7 @@ const KID=()=>REG.list.find(k=>k.id===REG.cur)||REG.list[0];
 const LV=()=>KID().level||'CE2';
 let KEY=KID().key;
 /* Mise à jour automatique : si une nouvelle version est en ligne, on recharge (sauf en plein exercice) */
-const APP_V='2026-12-16b';
+const APP_V='2026-12-16c';
 function checkUpdate(){if(location.protocol==='file:')return;fetch('index.html?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const APP_V='([^']+)'/.exec(t);
   if(m&&m[1]!==APP_V&&!['quiz','flash'].includes(VIEW.name)&&sessionStorage.getItem('etoilia-upd')!==m[1]){sessionStorage.setItem('etoilia-upd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setTimeout(checkUpdate,4000);
@@ -1933,15 +1933,15 @@ function pSanct(){return S.sanctuary.length?`<div class="sect"><h2>🏰 Sanctuai
   <p class="small">Temps disponible : <b>${fmtT(S.play.sec)}</b> · gagné aujourd’hui : ${S.play.day===today()?S.play.today:0} min · pépites : ${S.play.peps} 🪙</p>
   ${[['per','Minutes gagnées par session réussie (plus de 80 %)'],['max','Maximum de minutes gagnées par jour'],['stock','Réserve maximum (minutes non utilisées gardées)']].map(([k,l])=>`<div class="toggle">${l}<input class="field" type="number" min="0" max="120" style="width:90px;font-size:18px;padding:6px 10px" value="${S.playCfg[k]}" onchange="setCfg('${k}',this.value)"></div>`).join('')}
   <div class="actions" style="justify-content:flex-start"><button class="btn light" onclick="S.play.sec+=300;save();toast('🎁 5 minutes offertes');rParent()">🎁 Offrir 5 minutes</button><button class="btn light" onclick="S.play.sec=0;save();rParent()">⏹ Vider le sablier</button></div></div>`:''}
-/* Mode test : activé appareil par appareil (hors sauvegarde), pour essayer l'appli sans toucher à la progression de Justine */
+/* Mode test : activé appareil par appareil (hors sauvegarde), pour essayer l'appli sans toucher à la progression de l'enfant */
 const TESTK='etoilia-test',isTest=()=>localStorage.getItem(TESTK)==='1';
-function setTest(on){if(on&&!confirm('Activer le mode test sur cet appareil ?\n\nÀ utiliser seulement sur un appareil de test (votre PC), pas sur la tablette de Justine : les boutons modifient la progression.'))return;
+function setTest(on){if(on&&!confirm('Activer le mode test sur cet appareil ?\n\nÀ utiliser seulement sur un appareil de test (votre PC), pas sur la tablette de votre enfant : les boutons modifient la progression.'))return;
   on?localStorage.setItem(TESTK,'1'):localStorage.removeItem(TESTK);rParent()}
 function tAct(f){f();save();checkBadges();rParent();toast('🧪 C’est fait')}
 const tStage=d=>{const st=Math.min(LST(),Math.max(0,stageOf(S.stars)+d));S.stars=Math.max(S.stars,th(st))};
 function tAllSanct(){CREATURES.forEach((C,c)=>{if(c!==S.cycle&&!raised(c))S.sanctuary.push({c,name:['Ali','Drago','Lunette','Flamme','Perle','Plume','Comète','Opale','Ambre','Jade'][c]||C.nom,date:today()})})}
 function pTest(){const b=(l,f,cl='light')=>`<button class="btn ${cl}" style="padding:8px 14px;font-size:16px" onclick="tAct(()=>{${f}})">${l}</button>`;
-  if(!isTest())return `<div class="sect"><h2>🧪 Mode test</h2><p class="small">Pour essayer l’appli sur un autre appareil (votre PC) sans toucher à la progression de Justine. Les données sont propres à chaque appareil.</p>
+  if(!isTest())return `<div class="sect"><h2>🧪 Mode test</h2><p class="small">Pour essayer l’appli sur un autre appareil (votre PC) sans toucher à la progression de votre enfant. Les données sont propres à chaque appareil.</p>
    <button class="btn light" onclick="setTest(true)">Activer le mode test sur cet appareil</button></div>`;
   return `<div class="sect" style="background:#fff3d6;border-radius:18px;padding:12px 16px"><h2>🧪 Mode test (actif sur cet appareil)</h2>
    <p class="small">Animal actuel : <b>${esc(S.name)}</b> (${CUR().nom}) · stade ${stageOf(S.stars)+1}/${LST()+1} « ${STG()[stageOf(S.stars)].n} » · ⭐ ${S.stars} · 🪙 ${S.play.peps} · ⏳ ${fmtT(S.play.sec)}</p>

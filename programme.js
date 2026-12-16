@@ -1,6 +1,6 @@
 /* Exercices du programme de CE2 ajoutés en décembre 2026.
    Chaque thème est VERROUILLÉ au départ : on le débloque dans Espace parents → 🔓 Programme,
-   quand Justine a vu la leçon en classe.
+   quand l'enfant a vu la leçon en classe.
    Ce fichier est chargé avant l'application : les fonctions rand, pick, shuffle, fmtN… de l'application
    sont utilisées seulement au moment où une question est créée. */
 (function(){
