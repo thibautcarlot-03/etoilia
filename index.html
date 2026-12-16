@@ -320,11 +320,11 @@ label.lbl{display:block;font-weight:800;margin:12px 0 6px}
 <body>
 <div id="app"></div>
 <div id="toast"></div>
-<script src="lecons/lecons.js?v=2026-12-16c"></script>
-<script src="exercices.js?v=2026-12-16c"></script>
-<script src="programme.js?v=2026-12-16c"></script>
-<script src="illus.js?v=2026-12-16c"></script>
-<script src="histgeo.js?v=2026-12-16c"></script>
+<script src="lecons/lecons.js?v=2026-12-16d"></script>
+<script src="exercices.js?v=2026-12-16d"></script>
+<script src="programme.js?v=2026-12-16d"></script>
+<script src="illus.js?v=2026-12-16d"></script>
+<script src="histgeo.js?v=2026-12-16d"></script>
 <script>
 'use strict';
 /* =============== Utilitaires =============== */
@@ -367,7 +367,7 @@ const KID=()=>REG.list.find(k=>k.id===REG.cur)||REG.list[0];
 const LV=()=>KID().level||'CE2';
 let KEY=KID().key;
 /* Mise à jour automatique : si une nouvelle version est en ligne, on recharge (sauf en plein exercice) */
-const APP_V='2026-12-16c';
+const APP_V='2026-12-16d';
 function checkUpdate(){if(location.protocol==='file:')return;fetch('index.html?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const APP_V='([^']+)'/.exec(t);
   if(m&&m[1]!==APP_V&&!['quiz','flash'].includes(VIEW.name)&&sessionStorage.getItem('etoilia-upd')!==m[1]){sessionStorage.setItem('etoilia-upd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setTimeout(checkUpdate,4000);
@@ -1976,6 +1976,8 @@ function resetAll(){const nm=kidLabel()||'cet enfant';if(confirm(`Effacer toutes
 
 syncBundled();
 preloadImages().then(render);
+/* Mémoire hors connexion : l'appli reste utilisable sans Internet après une première ouverture */
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
