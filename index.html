@@ -320,11 +320,12 @@ label.lbl{display:block;font-weight:800;margin:12px 0 6px}
 <body>
 <div id="app"></div>
 <div id="toast"></div>
-<script src="lecons/lecons.js?v=2026-12-16d"></script>
-<script src="exercices.js?v=2026-12-16d"></script>
-<script src="programme.js?v=2026-12-16d"></script>
-<script src="illus.js?v=2026-12-16d"></script>
-<script src="histgeo.js?v=2026-12-16d"></script>
+<script src="lecons/lecons.js?v=2026-12-17a"></script>
+<script src="exercices.js?v=2026-12-17a"></script>
+<script src="programme.js?v=2026-12-17a"></script>
+<script src="cp.js?v=2026-12-17a"></script>
+<script src="illus.js?v=2026-12-17a"></script>
+<script src="histgeo.js?v=2026-12-17a"></script>
 <script>
 'use strict';
 /* =============== Utilitaires =============== */
@@ -367,7 +368,7 @@ const KID=()=>REG.list.find(k=>k.id===REG.cur)||REG.list[0];
 const LV=()=>KID().level||'CE2';
 let KEY=KID().key;
 /* Mise à jour automatique : si une nouvelle version est en ligne, on recharge (sauf en plein exercice) */
-const APP_V='2026-12-16d';
+const APP_V='2026-12-17a';
 function checkUpdate(){if(location.protocol==='file:')return;fetch('index.html?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const APP_V='([^']+)'/.exec(t);
   if(m&&m[1]!==APP_V&&!['quiz','flash'].includes(VIEW.name)&&sessionStorage.getItem('etoilia-upd')!==m[1]){sessionStorage.setItem('etoilia-upd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setTimeout(checkUpdate,4000);
@@ -954,6 +955,8 @@ const SUBJECTS={
 };
 /* Thèmes du programme de CE2 ajoutés en 12/2026 (fichier programme.js) : verrouillés tant qu'un parent ne les a pas débloqués */
 for(const k in (window.CE2||{}))if(SUBJECTS[k])SUBJECTS[k].topics.push(...window.CE2[k]);
+/* Thèmes du CP (fichier cp.js) : lv:['CP'], visibles seulement pour un enfant inscrit en CP */
+for(const k in (window.CP||{}))if(SUBJECTS[k])SUBJECTS[k].topics.push(...window.CP[k]);
 /* Niveau scolaire : tous les thèmes actuels sont du CE2 ; un thème d'un autre niveau aura lv:['CE1'] etc. */
 for(const k in SUBJECTS)SUBJECTS[k].topics.forEach(t=>{t.lv=t.lv||['CE2']});
 const inLv=t=>!t.lv||t.lv.includes(LV()),hasLv=k=>SUBJECTS[k].topics.some(inLv);

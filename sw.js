@@ -5,7 +5,7 @@
    Changer CACHE seulement pour tout vider (les mises à jour normales n'en ont pas besoin). */
 const CACHE = 'etoilia-v1';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'apple-touch-icon.png', 'icon-512.png',
-  'lecons/lecons.js', 'exercices.js', 'programme.js', 'illus.js', 'histgeo.js'];
+  'lecons/lecons.js', 'exercices.js', 'programme.js', 'cp.js', 'illus.js', 'histgeo.js'];
 const HOME = new URL('index.html', self.registration.scope).href;
 
 self.addEventListener('install', e => {
