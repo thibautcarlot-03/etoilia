@@ -7,7 +7,7 @@
 (function(){
 const R=(a,b)=>rand(a,b),P=a=>pick(a),MIX=a=>shuffle(a);
 const uniq=a=>[...new Set(a)];
-const T=(id,label,ic,gen,d)=>({id:'cp-'+id,label,ic,gen,lock:1,lv:['CP'],d});
+const T=(id,label,ic,gen,d)=>({id:'cp-'+id,label,ic,gen,n:5,lock:1,lv:['CP'],d}); /* n:5 = sessions de 5 questions au CP */
 const big=e=>`<div style="font-size:84px;line-height:1.1;margin:10px 0">${e}</div>`;
 const sayMap=ws=>Object.fromEntries(ws.map(w=>[w[1],w[0]]));
 

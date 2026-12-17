@@ -184,7 +184,7 @@ function genLongueur(){const v=R(0,2);
    hints:['Imagine que tu portes chaque objet dans tes bras.','Lourd = difficile à porter ; léger = facile à porter.']}}
 
 /* Ordre : à peu près celui de l'année (périodes 1 à 5) */
-const T=(id,label,ic,gen,d)=>({id:'cp-'+id,label,ic,gen,lock:1,lv:['CP'],d});
+const T=(id,label,ic,gen,d)=>({id:'cp-'+id,label,ic,gen,n:5,lock:1,lv:['CP'],d}); /* n:5 = sessions de 5 questions au CP */
 window.CP={maths:[
  T('compter','Compter','🍎',genCompter,'Compter une collection (jusqu’à 20, puis 30)'),
  T('tables','Tables d’addition','➕',genTablesAdd,'Tables d’addition et compléments à 10, « égalités à trou »'),
