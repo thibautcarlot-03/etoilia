@@ -321,13 +321,13 @@ label.lbl{display:block;font-weight:800;margin:12px 0 6px}
 <body>
 <div id="app"></div>
 <div id="toast"></div>
-<script src="lecons/lecons.js?v=2026-12-17d"></script>
-<script src="exercices.js?v=2026-12-17d"></script>
-<script src="programme.js?v=2026-12-17d"></script>
-<script src="cp.js?v=2026-12-17d"></script>
-<script src="cp-francais.js?v=2026-12-17d"></script>
-<script src="illus.js?v=2026-12-17d"></script>
-<script src="histgeo.js?v=2026-12-17d"></script>
+<script src="lecons/lecons.js?v=2026-12-17e"></script>
+<script src="exercices.js?v=2026-12-17e"></script>
+<script src="programme.js?v=2026-12-17e"></script>
+<script src="cp.js?v=2026-12-17e"></script>
+<script src="cp-francais.js?v=2026-12-17e"></script>
+<script src="illus.js?v=2026-12-17e"></script>
+<script src="histgeo.js?v=2026-12-17e"></script>
 <script>
 'use strict';
 /* =============== Utilitaires =============== */
@@ -370,7 +370,7 @@ const KID=()=>REG.list.find(k=>k.id===REG.cur)||REG.list[0];
 const LV=()=>KID().level||'CE2';
 let KEY=KID().key;
 /* Mise à jour automatique : si une nouvelle version est en ligne, on recharge (sauf en plein exercice) */
-const APP_V='2026-12-17d';
+const APP_V='2026-12-17e';
 function checkUpdate(){if(location.protocol==='file:')return;fetch('index.html?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const APP_V='([^']+)'/.exec(t);
   if(m&&m[1]!==APP_V&&!['quiz','flash'].includes(VIEW.name)&&sessionStorage.getItem('etoilia-upd')!==m[1]){sessionStorage.setItem('etoilia-upd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setTimeout(checkUpdate,4000);
@@ -530,7 +530,7 @@ const hatched=(c,n)=>raised(c)||(S.cycle===c&&stageOf(S.stars)>=n);
 const IMG={};
 const VARIANTS=['','-joie','-dodo'];
 function loadStage(i,c=S.cycle){const C=CREATURES[c]||CREATURES[0];return Promise.all(VARIANTS.map(v=>{const k=c+':'+i+v;if(k in IMG)return null;return new Promise(res=>{const im=new Image();im.onload=()=>{IMG[k]=im.src;res()};im.onerror=()=>{IMG[k]=null;res()};im.src=`${C.dir}stade${i+1}${v}.png`})}))}
-function preloadImages(){const st=stageOf(S.stars),l=[0,st,Math.min(LST(),st+1)];const L=l.map(i=>loadStage(i));if(!S.setup)L.push(loadStage(5,0));S.sanctuary.forEach(x=>L.push(loadStage(LST(x.c),x.c)));return Promise.race([Promise.all(L),new Promise(r=>setTimeout(r,4000))])}
+function preloadImages(){const st=stageOf(S.stars),l=[0,st,Math.min(LST(),st+1)];const L=l.map(i=>loadStage(i));if(!S.setup)CREATURES.forEach((_,c)=>L.push(loadStage(0,c)));S.sanctuary.forEach(x=>L.push(loadStage(LST(x.c),x.c)));return Promise.race([Promise.all(L),new Promise(r=>setTimeout(r,4000))])}
 const hasImages=(c=S.cycle)=>!!IMG[c+':0'];
 const PEND={};
 let UID=0;
@@ -1134,7 +1134,7 @@ const KCOL=['#ff7fbf','#4dabf7','#2fb36b','#f59f00','#9b6cff','#ff6b6b'];
 function rWho(){hush();$app.innerHTML=`<div class="card center"><h1 style="font-size:40px;margin-bottom:4px">✨ Étoilia ✨</h1><h2 style="margin-top:0">Qui joue ? 👋</h2><div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:center;max-width:760px;margin:0 auto">${REG.list.map((k,i)=>{const d=kidInfo(k);
   return `<button class="big" style="background:${KCOL[i%KCOL.length]};width:300px;max-width:100%;padding:26px 12px" onclick="switchKid('${k.id}')"><span class="ic" style="font-size:54px">${kidIc(k,i)}</span>${esc(k.kid||('Enfant '+(i+1)))}<span class="small" style="color:#fff;opacity:.95">${k.level||'CE2'}${d.setup?` · ${esc(d.name)} · ⭐ ${d.stars}`:''}</span></button>`}).join('')}</div>
   <p style="margin-top:26px"><button class="btn light" style="font-size:20px" onclick="P.unlocked=false;go('parent')">🔒 Espace parent</button></p></div>`}
-function switchKid(id,to){hush();REG.cur=id;saveReg();KEY=KID().key;S=load();migrateMult();syncBundled();save();sessionStorage.setItem('etoilia-who','1');SETUP={pal:0,name:''};
+function switchKid(id,to){hush();REG.cur=id;saveReg();KEY=KID().key;S=load();migrateMult();syncBundled();save();sessionStorage.setItem('etoilia-who','1');SETUP={pal:0,name:'',c:null};SETUP_ORDER=null;
   preloadImages().then(()=>go(to||(S.setup?'home':'setup')))}
 function addKid(){const n=(document.getElementById('nk').value||'').trim(),lv=document.getElementById('nl').value;if(!n){toast('Écrivez le prénom de l’enfant');return}
   const id='k'+Date.now().toString(36);REG.list.push({id,kid:n,level:lv,key:'etoilia-v1-'+id});saveReg();try{localStorage.setItem('etoilia-v1-'+id,JSON.stringify({lockT:Object.keys(SUBJECTS).flatMap(k=>k==='lecons'?[]:SUBJECTS[k].topics.filter(t=>!t.lock).map(t=>k+'.'+t.id))}))}catch(e){}toast('👤 Compte créé pour '+n);switchKid(id,'parent')}
@@ -1154,17 +1154,20 @@ function pKids(){return `<h2>Les enfants</h2><p class="small" style="font-size:1
   <p class="small">Pour l’instant, seuls les exercices de CE2 sont prêts. Les autres classes ont « Mes leçons » et les cartes mémoire, en attendant leur programme.</p></div>`}
 
 /* ---------- Mise en route ---------- */
-let SETUP={pal:0,name:'',ic:''};
+let SETUP={pal:0,name:'',ic:'',c:null};
+/* Premier œuf : l'enfant choisit parmi toutes les créatures (des « surprises », dans un ordre mélangé) */
+let SETUP_ORDER=null;const setupOrder=()=>SETUP_ORDER||(SETUP_ORDER=shuffle(CREATURES.map((_,c)=>c)));
+function setupEgg(c){SETUP.c=c;document.querySelectorAll('.eggpick').forEach(b=>b.classList.toggle('on',+b.dataset.c===c));const e=document.querySelector(`.eggpick[data-c="${c}"] .mascot`);if(e){e.classList.remove('happy');void e.offsetWidth;e.classList.add('happy')}}
 function setupIc(e){SETUP.ic=e;rSetup()}
 function rSetup(){
   $app.innerHTML=`<div class="card center"><h1>Bienvenue dans Étoilia ! 🌟</h1>
    <h2>Choisis ton animal 🐾</h2><p class="small" style="font-size:17px">Il sera sur ton bouton, au début de l’appli.</p>${icPick(SETUP.ic,e=>`setupIc('${e}')`)}
-   <p style="font-size:21px;margin-top:22px">Une alicorne magique va grandir avec toi.<br>Chaque fois que tu révises, tu gagnes des étoiles ⭐ pour la faire évoluer.</p>
-   ${hasImages()?`<div class="mascot" style="max-width:300px;margin:0 auto">${mascotSVG(5,0,'joie')}</div><h2>Donne-lui un prénom</h2>`:`<h2>1. Choisis ses couleurs</h2><div class="palettes">${PALETTES.map((p,i)=>`<button class="pal ${SETUP.pal===i?'sel':''}" onclick="SETUP.pal=${i};rSetup()">${mascotSVG(5,i)}${p.name}</button>`).join('')}</div>
+   <p style="font-size:21px;margin-top:22px">Une créature magique va grandir avec toi.<br>Chaque fois que tu révises, tu gagnes des étoiles ⭐ pour la faire évoluer.</p>
+   ${hasImages()?`<h2>Choisis ton œuf magique 🥚</h2><p class="small" style="font-size:17px">Personne ne sait quelle créature se cache dedans…</p><div class="eggrow">${setupOrder().map((c,k)=>`<button class="eggpick ${SETUP.c===c?'on':''}" data-c="${c}" onclick="setupEgg(${c})"><div class="mascot">${mascotSVG(0,0,'',c)}</div><b>Surprise n°${k+1}</b></button>`).join('')}</div><h2>Donne-lui un prénom</h2>`:`<h2>1. Choisis ses couleurs</h2><div class="palettes">${PALETTES.map((p,i)=>`<button class="pal ${SETUP.pal===i?'sel':''}" onclick="SETUP.pal=${i};rSetup()">${mascotSVG(5,i)}${p.name}</button>`).join('')}</div>
    <h2>2. Donne-lui un prénom</h2>`}<input id="nm" class="field center" maxlength="16" placeholder="Son prénom…" value="${esc(SETUP.name)}" oninput="SETUP.name=this.value">
    <div style="margin-top:20px"><button class="btn pink" onclick="finishSetup()">C’est parti ! ✨</button></div></div>`}
-function finishSetup(){const n=SETUP.name.trim();if(!SETUP.ic&&!KID().ic){toast('Choisis d’abord ton animal 🐾');window.scrollTo(0,0);return}if(SETUP.ic){KID().ic=SETUP.ic;saveReg()}if(!n){toast('Choisis un prénom pour ton alicorne 🦄');return}
-  S.name=n;S.palette=SETUP.pal;S.setup=true;save();go('home');setTimeout(()=>say(`Voici ton œuf magique ! Gagne des étoiles pour faire éclore ${n}.`),300)}
+function finishSetup(){const n=SETUP.name.trim();if(!SETUP.ic&&!KID().ic){toast('Choisis d’abord ton animal 🐾');window.scrollTo(0,0);return}if(SETUP.ic){KID().ic=SETUP.ic;saveReg()}if(hasImages()&&SETUP.c==null){toast('Choisis d’abord ton œuf magique 🥚');return}if(!n){toast('Choisis un prénom pour ta créature ✨');return}
+  if(hasImages()){S.cycle=SETUP.c;S.cycleBase=0;delete S.cmult}S.name=n;S.palette=SETUP.pal;S.setup=true;save();go('home');setTimeout(()=>say(`Voici ton œuf magique ! Gagne des étoiles pour faire éclore ${n}.`),300)}
 
 /* ---------- Accueil ---------- */
 /* =============== Programme du jour (choisi par les parents) =============== */
@@ -1967,7 +1970,7 @@ function pSet(){pickVoice();return `<h2>Réglages</h2>${pTest()}${pVideos()}${pS
   <p class="small"><b>Voix utilisée : ${VOICE?esc(VOICE.name):'voix par défaut de l’iPad'}</b> (${frVoices().length} voix françaises disponibles pour l’appli)</p>
   <p class="small">Les voix « premium » ou « améliorées » sont les plus naturelles. Si la liste est vide ou courte, téléchargez-en une dans les Réglages de l’iPad (cherchez « Voix » avec la loupe des Réglages), puis relancez l’appli.</p>
   <div class="toggle">Vitesse de la voix<span class="row">${[[0.75,'Lente'],[0.9,'Normale'],[1,'Rapide']].map(r=>`<button class="btn ${S.rate===r[0]?'':'light'}" style="padding:8px 14px;font-size:16px" onclick="S.rate=${r[0]};save();rParent();say('Bonjour, je lis à cette vitesse.')">${r[1]}</button>`).join('')}</span></div>
-  <div class="toggle">Prénom de l’alicorne<span class="row"><input id="rn" class="field" style="font-size:18px;width:200px;padding:8px 12px" value="${esc(S.name)}"><button class="btn light" style="padding:8px 14px;font-size:16px" onclick="const v=document.getElementById('rn').value.trim();if(v){S.name=v;save();toast('Prénom changé ✅')}">OK</button></span></div>
+  <div class="toggle">Prénom de la créature<span class="row"><input id="rn" class="field" style="font-size:18px;width:200px;padding:8px 12px" value="${esc(S.name)}"><button class="btn light" style="padding:8px 14px;font-size:16px" onclick="const v=document.getElementById('rn').value.trim();if(v){S.name=v;save();toast('Prénom changé ✅')}">OK</button></span></div>
   ${hasImages()?'':`<div class="toggle">Couleurs de l’alicorne<span class="row">${PALETTES.map((p,i)=>`<button class="btn ${S.palette===i?'':'light'}" style="padding:8px 12px;font-size:15px" onclick="S.palette=${i};save();rParent()">${p.name}</button>`).join('')}</span></div>`}
   <div class="toggle">Code parent<button class="btn light" style="padding:8px 14px;font-size:16px" onclick="P.unlocked=false;P.mode='create';go('parent')">Changer le code</button></div>
   <div class="sect"><h2>Sauvegarde</h2><p class="small">Les données restent uniquement sur cette tablette. Faites une sauvegarde de temps en temps (dans l’app Fichiers ou par e-mail) pour ne rien perdre.</p>
@@ -1981,7 +1984,7 @@ async function exportData(){const name='etoilia-sauvegarde-'+(kidLabel()?kidLabe
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();S.lastBackup=today();save();if(VIEW.name==='parent')setTimeout(rParent,300);setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 function importData(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(typeof d.stars!=='number')throw 0;
   if(!confirm('Remplacer toutes les données actuelles par cette sauvegarde ?'))return;const ph=d._photos;delete d._photos;S=Object.assign(clone(DEFAULT),d);migrateMult();save();if(ph)for(const k in ph)DB.put(k,ph[k]).catch(()=>{});toast('Sauvegarde restaurée ✅');rParent()}catch(e){toast('Ce fichier n’est pas une sauvegarde Étoilia')}};r.readAsText(f)}
-function resetAll(){const nm=kidLabel()||'cet enfant';if(confirm(`Effacer toutes les données de ${nm} (étoiles, créature, progrès, cartes) ? C’est définitif. Les autres enfants ne sont pas touchés.`)&&confirm('Vraiment sûr ? Pensez à sauvegarder avant.')){for(const l of S.lessons)if(l.photos&&!l.bundled)DB.del(l.id).catch(()=>{});localStorage.removeItem(KEY);S=load();S.multV=MULT_V;save();syncBundled();P={unlocked:false,tab:'week',buf:'',mode:null,first:''};SETUP={pal:0,name:''};go('setup')}}
+function resetAll(){const nm=kidLabel()||'cet enfant';if(confirm(`Effacer toutes les données de ${nm} (étoiles, créature, progrès, cartes) ? C’est définitif. Les autres enfants ne sont pas touchés.`)&&confirm('Vraiment sûr ? Pensez à sauvegarder avant.')){for(const l of S.lessons)if(l.photos&&!l.bundled)DB.del(l.id).catch(()=>{});localStorage.removeItem(KEY);S=load();S.multV=MULT_V;save();syncBundled();P={unlocked:false,tab:'week',buf:'',mode:null,first:''};SETUP={pal:0,name:'',c:null};SETUP_ORDER=null;go('setup')}}
 
 syncBundled();
 preloadImages().then(render);
