@@ -8,7 +8,8 @@ const R=(a,b)=>rand(a,b),P=a=>pick(a),MIX=a=>shuffle(a);
 const uniq=a=>[...new Set(a)];
 const four=(ans,pool)=>MIX([ans,...MIX(uniq(pool.map(String)).filter(x=>x!==String(ans))).slice(0,3)]);
 const NAMES=[['Léo','il'],['Inès','elle'],['Adam','il'],['Lina','elle'],['Noah','il'],['Zoé','elle'],['Tom','il'],['Mila','elle'],['Yanis','il'],['Nina','elle'],['Hugo','il'],['Rose','elle']];
-const EMO=['🍎','🐟','⭐','🎈','🌸','🐞','🍓','🚗','🦋','🧸','🍪','⚽'];
+const EMO=[['🍎','pommes'],['🐟','poissons'],['⭐','étoiles'],['🎈','ballons'],['🌸','fleurs'],['🐞','coccinelles'],['🍓','fraises'],['🚗','voitures'],['🦋','papillons'],['🧸','nounours'],['🍪','biscuits'],['🐣','poussins']];
+const de=w=>/^[aeéiou]/i.test(w)?'d’'+w:'de '+w;
 
 /* ---------- Nombres en lettres (orthographe rectifiée : tous les traits d'union) ---------- */
 const U=['zéro','un','deux','trois','quatre','cinq','six','sept','huit','neuf','dix','onze','douze','treize','quatorze','quinze','seize','dix-sept','dix-huit','dix-neuf'];
@@ -38,13 +39,13 @@ const FORMES={
  disque:'<circle cx="70" cy="60" r="45" fill="#ff8fc7" stroke="#c2386f" stroke-width="3"/>'};
 
 /* ================= 1. Compter ================= */
-function genCompter(){const max=QLV===0?10:QLV===2?30:20,n=R(3,max),e=P(EMO);
-  return{title:'Compter',html:`Combien y a-t-il de ${e} ?${collec(n,e)}`,speak:'Combien y en a-t-il ?',kind:'number',answer:n,
+function genCompter(){const max=QLV===0?10:QLV===2?30:20,n=R(3,max),[e,w]=P(EMO),t=`Combien y a-t-il ${de(w)} ?`;
+  return{title:'Compter',html:`${t}${collec(n,e)}`,speak:t,kind:'number',answer:n,
    hints:['Compte chaque ligne : il y en a 5 par ligne pleine.','Compte de 5 en 5 pour les lignes pleines, puis ajoute les autres un par un.']}}
 
 /* ================= 2. Dizaines et unités ================= */
 function genDizaines(){const max=QLV===0?5:9,v=R(0,4);let d=R(1,max),u=R(0,9);const n=d*10+u;
-  if(v===0)return{title:'Dizaines et unités',html:`Combien y a-t-il de cubes ?${cubes(d,u)}<span class="small">Une barre bleue = 10 cubes.</span>`,speak:'Combien y a-t-il de cubes ?',kind:'number',answer:n,
+  if(v===0)return{title:'Dizaines et unités',html:`Combien y a-t-il de cubes ?${cubes(d,u)}<span class="small">Une barre bleue = 10 cubes.</span>`,speak:'Combien y a-t-il de cubes ? Une barre bleue égale 10 cubes.',kind:'number',answer:n,
    hints:['Une barre bleue, c’est une dizaine : 10 cubes.',`Compte de 10 en 10 pour les barres, puis ajoute les cubes roses.`]};
   if(v===1)return{title:'Dizaines et unités',html:`${d} dizaine${d>1?'s':''} et ${u} unité${u>1?'s':''}, c’est quel nombre ?`,kind:'number',answer:n,
    hints:['Le chiffre des dizaines s’écrit à gauche, celui des unités à droite.',`${d} dizaine${d>1?'s':''}, c’est ${d*10}.`]};
@@ -63,7 +64,7 @@ function genSuite(){const max=QLV===0?30:QLV===2?100:60,v=R(0,4);
   const pas=v===2?2:v===3?10:1,rebours=v===4,len=5,start=rebours?R(len+2,max):R(0,Math.max(1,max-pas*len)),seq=[];
   for(let i=0;i<len;i++)seq.push(rebours?start-i:start+i*pas);const hole=R(1,len-1),ans=seq[hole];
   const txt=seq.map((x,i)=>i===hole?'<b>?</b>':x).join(' ; ');
-  return{title:'La suite des nombres',html:`Quel nombre manque ?<div style="font-size:30px;margin:12px 0">${txt}</div>`,speak:'Quel nombre manque dans la suite ?',kind:'number',answer:ans,
+  return{title:'La suite des nombres',html:`Quel nombre manque ?<div style="font-size:30px;margin:12px 0">${txt}</div>`,speak:`Quel nombre manque ? ${seq.map((x,i)=>i===hole?'…':x).join(', ')}`,kind:'number',answer:ans,
    hints:[rebours?'Ici on compte à rebours : chaque nombre a 1 de moins.':pas===1?'Chaque nombre a 1 de plus que le précédent.':`On avance de ${pas} en ${pas}.`,`Regarde le nombre juste avant le point d’interrogation.`]}}
 
 /* ================= 4. Les nombres en lettres (jusqu'à 50) ================= */
@@ -99,7 +100,7 @@ function genDoubleCP(){const v=R(0,3);
 
 /* ================= 8. Calcul mental (procédures du programme de CP) ================= */
 function genMentalCP(){const E=QLV===0,v=R(0,E?3:7);
-  const q=(h,a,hints)=>({title:'Calcul mental',html:h,speak:h.replace('+',' plus ').replace('−',' moins ').replace('= ?',''),kind:'number',answer:a,hints});
+  const q=(h,a,hints)=>({title:'Calcul mental',html:h,speak:/= \?$/.test(h)?'Combien font '+h.replace('= ?','').replace('+','plus').replace('−','moins').trim()+' ?':h,kind:'number',answer:a,hints});
   if(v===0){const n=R(3,E?30:97),k=R(1,2),s=Math.random()<0.5;return s?q(`${n} − ${k} = ?`,n-k,['Enlever 1, c’est dire le nombre juste avant.',k===2?'Enlève 1, puis encore 1.':'Quel nombre vient juste avant ?']):q(`${n} + ${k} = ?`,n+k,['Ajouter 1, c’est dire le nombre juste après.',k===2?'Ajoute 1, puis encore 1.':'Quel nombre vient juste après ?'])}
   if(v===1){const n=R(12,E?50:89),s=Math.random()<0.5;return s?q(`${n} − 10 = ?`,n-10,['Enlever 10, c’est enlever une dizaine.','Le chiffre des dizaines baisse de 1, les unités ne changent pas.']):q(`${n} + 10 = ?`,n+10,['Ajouter 10, c’est ajouter une dizaine.','Le chiffre des dizaines augmente de 1, les unités ne changent pas.'])}
   if(v===2){const n=R(1,8)*10+R(1,9),k=R(1,9-Math.floor(n/10))*10;return k>0?q(`${n} + ${k} = ?`,n+k,[`${k}, c’est ${k/10} dizaine${k>10?'s':''}.`,'Ajoute aux dizaines, les unités ne changent pas.']):q(`${n} + 10 = ?`,n+10,['Ajouter 10, c’est ajouter une dizaine.','Les unités ne changent pas.'])}
@@ -133,13 +134,13 @@ function genPbCP(){const r=P(QLV===0?PBS_E:PBS)();return{title:'Problème',html:
 const ORD=['','premier','deuxième','troisième','quatrième','cinquième','sixième','septième','huitième','neuvième','dixième','onzième','douzième','treizième','quatorzième','quinzième','seizième','dix-septième','dix-huitième','dix-neuvième','vingtième'];
 function genRangs(){const v=R(0,2);
   if(v===0){const F=MIX(['🚗','🚌','🚲','🚚','🚜','🛵','🚓','🚑']).slice(0,6),k=R(1,6);
-   return{title:'Les rangs',html:`Dans la file, en partant de la gauche, quel est le <b>${ORD[k]}</b> véhicule ?<div style="font-size:44px;margin:10px 0;letter-spacing:6px">${F.join(' ')}</div>`,speak:`En partant de la gauche, quel est le ${ORD[k]} véhicule ?`,kind:'choice',choices:four(F[k-1],F),answer:F[k-1],
+   return{title:'Les rangs',html:`Dans la file, en partant de la gauche, quel est le <b>${ORD[k]}</b> véhicule ?<div style="font-size:44px;margin:10px 0;letter-spacing:6px">${F.join(' ')}</div>`,speak:`Dans la file, en partant de la gauche, quel est le ${ORD[k]} véhicule ?`,kind:'choice',choices:four(F[k-1],F),answer:F[k-1],
     hints:['Commence à compter par celui qui est tout à gauche : c’est le premier.',`Compte : premier, deuxième, troisième… jusqu’au ${ORD[k]}.`]}}
   if(v===1){const n=R(4,9),k=R(2,n);return{title:'Les rangs',html:`${n} personnes font la queue. Je suis le <b>${ORD[k]}</b> dans la file. Combien de personnes y a-t-il <b>devant moi</b> ?`,kind:'number',answer:k-1,
    hints:['Si je suis le premier, il n’y a personne devant moi.',`Le ${ORD[k]}, c’est la place n° ${k} : combien de places avant ?`]}}
   const motif=P([['A','B'],['🔴','🔵'],['A','B','C'],['⭐','🌙','☀️'],['1','2','3','4']]),k=R(QLV===0?6:10,20),seq=[];for(let i=0;i<8;i++)seq.push(motif[i%motif.length]);
   const ans=motif[(k-1)%motif.length];
-  return{title:'Les rangs',html:`Voici une suite qui se répète :<div style="font-size:30px;margin:10px 0">${seq.join(' ')} …</div>Quel est le <b>${ORD[k]}</b> élément ?`,speak:`Quel est le ${ORD[k]} élément de la suite ?`,kind:'choice',choices:MIX(motif.slice()),answer:ans,
+  return{title:'Les rangs',html:`Voici une suite qui se répète :<div style="font-size:30px;margin:10px 0">${seq.join(' ')} …</div>Quel est le <b>${ORD[k]}</b> élément ?`,speak:`Voici une suite qui se répète. Quel est le ${ORD[k]} élément ?`,kind:'choice',choices:MIX(motif.slice()),answer:ans,
    hints:[`Le motif ${motif.join(' ')} revient tous les ${motif.length}.`,'Continue la suite sur ton ardoise en numérotant chaque élément.']}}
 
 /* ================= 11. La monnaie (euros entiers jusqu'à 100) ================= */
@@ -157,7 +158,7 @@ function genMonnaieCP(){const v=R(0,2),E=QLV===0;
 /* ================= 12. L'heure (heures entières) ================= */
 function genHeureCP(){const h=R(1,12),ans=h+' h';
   if(Math.random()<0.6){const opts=new Set([ans]);for(const c of MIX([h%12+1,h===1?12:h-1,P([1,2,3,4,5,6,7,8,9,10,11,12]),12]))if(opts.size<3)opts.add(c+' h');
-   return{title:'Lire l’heure',html:`Quelle heure est-il ? ${clockSVG(h,0)}<span class="small">La petite aiguille noire montre l’heure. La grande aiguille rose est sur le 12.</span>`,speak:'Quelle heure est-il ?',kind:'choice',choices:MIX([...opts]),answer:ans,
+   return{title:'Lire l’heure',html:`Quelle heure est-il ? ${clockSVG(h,0)}<span class="small">La petite aiguille noire montre l’heure. La grande aiguille rose est sur le 12.</span>`,speak:'Quelle heure est-il ? La petite aiguille noire montre l’heure. La grande aiguille rose est sur le 12.',kind:'choice',choices:MIX([...opts]),answer:ans,
     hints:['Quand la grande aiguille est sur le 12, c’est une heure pile.','Regarde le chiffre montré par la petite aiguille.']}}
   const m=P([['Je me lève le matin à',7],['Je déjeune à la cantine à',12],['Je goûte à',16],['Je me couche à',20]]);
   return{title:'Lire l’heure',html:`${m[0]} quelle heure ?`,kind:'choice',choices:MIX([m[1]+' h',...MIX([2,3,10,14,18,23].filter(x=>Math.abs(x-m[1])>2)).slice(0,2).map(x=>x+' h')]),answer:m[1]+' h',
@@ -175,7 +176,7 @@ function genFormes(){if(Math.random()<0.6){const k=P(Object.keys(FORMES)),nm=k==
 const EST=[['une trousse','20 cm',['2 cm','1 m']],['une gomme','3 cm',['30 cm','1 m']],['une porte','2 m',['20 cm','2 cm']],['un crayon','15 cm',['1 cm','1 m']],['une table de classe','1 m',['10 cm','1 cm']],['un doigt','5 cm',['50 cm','1 m']]];
 const LOURD=[['un éléphant','une souris'],['une valise pleine','une plume'],['un vélo','un crayon'],['une pastèque','une cerise'],['un dictionnaire','une feuille']];
 function genLongueur(){const v=R(0,2);
-  if(v===0){const n=R(2,QLV===0?8:12);return{title:'Mesurer',html:`Combien mesure le trait rose ?${regle(n)}`,speak:'Combien de centimètres mesure le trait rose ?',kind:'number',answer:n,
+  if(v===0){const n=R(2,QLV===0?8:12);return{title:'Mesurer',html:`Combien de centimètres mesure le trait rose ?${regle(n)}`,speak:'Combien de centimètres mesure le trait rose ?',kind:'number',answer:n,
    hints:['Le trait commence au 0 de la règle.','Lis le nombre écrit sous le bout du trait : ce sont des centimètres.']}}
   if(v===1){const e=P(EST);return{title:'Les longueurs',html:`Combien mesure plutôt <b>${e[0]}</b> ?`,kind:'choice',choices:MIX([e[1],...e[2]]),answer:e[1],
    hints:['1 cm, c’est à peu près la largeur d’un doigt. 1 m, c’est un grand pas.','Imagine l’objet à côté de ta règle de 20 cm.']}}
