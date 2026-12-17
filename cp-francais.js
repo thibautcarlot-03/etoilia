@@ -184,6 +184,23 @@ function genAlphabet(){const i=R(1,24),apres=Math.random()<0.5,l=ABC[i],ans=apre
   return{title:'L’alphabet',html:`Quelle lettre vient juste <b>${apres?'après':'avant'}</b> la lettre <b style="font-size:1.4em">${l}</b> ?`,speak:`Quelle lettre vient juste ${apres?'après':'avant'} la lettre ${l} ?`,
    kind:'choice',choices:MIX([ans,...ds.slice(0,2)]),answer:ans,hints:['Récite l’alphabet en chantant : a, b, c, d…',`Arrête-toi sur ${l}.`]}}
 
+/* ================= 13. Lire avec un adulte (l'enfant lit à voix haute, l'adulte valide) ================= */
+const lire=t=>`<div class="lire">${t}</div>`;
+const AD=(title,html,hints)=>({title,html,kind:'adult',answer:'ok',mute:1,hints});
+function genLSyll(){const C=['l','m','r','s','p','t'].concat(QLV>=1?['v','f','n','d','ch','b','j']:[],QLV>=2?['tr','pl','br','gr','cr','fl']:[]),
+  V=['a','i','o','u','é'].concat(QLV>=1?['e','ou','on']:[],QLV>=2?['an','in','oi','eu']:[]);
+  const sy=[];while(sy.length<4){const x=Math.random()<(QLV>=1?0.2:0)?P(['a','i','o','u'])+P(['l','r','s']):P(C)+P(V);if(!sy.includes(x))sy.push(x)}
+  return AD('Lire des syllabes',`Lis ces syllabes à voix haute :${lire(sy.join('&nbsp;&nbsp;&nbsp; '))}`,['Pour chaque syllabe : dis le son de la consonne, puis celui de la voyelle, et colle-les.','Montre chaque lettre avec ton doigt.'])}
+const MOUT=['le','la','les','un','une','et','il','elle','dans','sur','avec','pour','mais','qui','je','tu','nous','papa','maman','ami','moi','toi','lui','sous','chez'];
+function genLMots(){const pool=(QLV===0?W.filter(w=>w[0].length<=5):W).map(w=>w[0]).concat(MOUT),ws=MIX(uniq(pool)).slice(0,3);
+  return AD('Lire des mots',`Lis ces mots à voix haute :${lire(ws.join('&nbsp;&nbsp;&nbsp; '))}`,['Découpe chaque mot en syllabes, puis dis-le d’un seul coup.','Attention aux lettres muettes à la fin des mots (on ne les dit pas).'])}
+const PHR2=PHR.concat(['Le chat joue avec une balle','Il fait beau ce matin','Mon frère a un vélo bleu','La lune brille dans le ciel','Nous allons à la piscine','Le poisson rouge nage vite','Ma sœur dessine un dragon','Le petit lapin mange une carotte','Papi lit le journal','Il y a un oiseau sur le toit']);
+function genLPhr(){const n=QLV===0?4:QLV===2?99:6,pool=PHR2.filter(p=>p.split(' ').length<=n),p=P(pool.length?pool:PHR2);
+  return AD('Lire des phrases',`Lis cette phrase à voix haute :${lire(p+'.')}`,['Lis mot par mot, puis relis toute la phrase d’un coup.','Au point, on fait une petite pause.'])}
+function genFluence(){const src=MIX(QLV===0?PHR2.filter(p=>p.split(' ').length<=4):PHR2),out=[];let k=0;while(out.length<95){out.push(...(src[k%src.length]+'.').split(' '));k++}
+  return{title:'Défi lecture 1 minute',html:'Lis le texte à voix haute pendant 1 minute, le mieux possible. 👤 L’adulte démarre le chrono.',kind:'fluence',words:out,answer:'ok',mute:1,hints:[]}}
+const TA=(id,label,ic,gen,d,x)=>Object.assign(T(id,label,ic,gen,d),{adult:1},x||{});
+
 window.CP=window.CP||{};
 window.CP.francais=[
  T('sons','Les sons','👂',genSons,'Entendre un son dans un mot (a, i, o, ou, on, an, in, oi, ch, l, r, m…)'),
@@ -197,6 +214,10 @@ window.CP.francais=[
  T('etreavoir','Être et avoir','📝',genEtreAvoir,'Conjuguer être et avoir au présent'),
  T('vocab','Les mots','🗂️',genVocab,'Ranger les mots par familles (fruits, animaux…), les contraires'),
  T('comprendre','Comprendre','💭',genComprendre,'Lire une phrase et répondre à une question'),
- T('alphabet','L’alphabet','🔤',genAlphabet,'La lettre avant, la lettre après')
+ T('alphabet','L’alphabet','🔤',genAlphabet,'La lettre avant, la lettre après'),
+ TA('lsyll','👤 Lire des syllabes','🗣️',genLSyll,'AVEC UN ADULTE : l’enfant lit à voix haute, l’adulte valide'),
+ TA('lmots','👤 Lire des mots','🗣️',genLMots,'AVEC UN ADULTE : lire des mots à voix haute'),
+ TA('lphr','👤 Lire des phrases','🗣️',genLPhr,'AVEC UN ADULTE : lire une phrase à voix haute'),
+ TA('flu','👤 Défi lecture 1 minute','⏱️',genFluence,'AVEC UN ADULTE : mots lus en 1 minute (objectif fin de CP : 30)',{n:1,fixN:1})
 ];
 })();

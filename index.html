@@ -172,6 +172,10 @@ h1{font-size:34px;margin:0 0 12px}h2{font-size:26px;margin:0 0 12px}
 .choices{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
 .choice{background:#fff;border-radius:22px;padding:22px 14px;font-size:28px;font-weight:800;box-shadow:0 5px 0 rgba(90,60,140,.15)}
 .choice.emo{font-size:58px;padding:12px 10px;line-height:1.1}
+.lire{font-size:46px;font-weight:800;line-height:1.5;margin:14px 0;letter-spacing:1px;font-family:'Comic Sans MS','Chalkboard SE','Andika',sans-serif}
+.fltext{font-size:30px;line-height:1.9;background:#fff;border-radius:18px;padding:14px 18px;margin:8px 0;font-family:'Chalkboard SE','Comic Sans MS',sans-serif}
+.flw{padding:2px 3px;border-radius:8px;cursor:pointer}.flw.ok{background:#dcf7e8}
+.adultbar{background:#fff;border-radius:22px;padding:14px;margin-top:8px;text-align:center}
 .choice:active:not(:disabled){transform:translateY(3px)}
 .choice.bad{background:#ffe1e1;color:#b33;opacity:.6}
 .choice.good{background:var(--green);color:#fff;opacity:1}
@@ -321,13 +325,13 @@ label.lbl{display:block;font-weight:800;margin:12px 0 6px}
 <body>
 <div id="app"></div>
 <div id="toast"></div>
-<script src="lecons/lecons.js?v=2026-12-17f"></script>
-<script src="exercices.js?v=2026-12-17f"></script>
-<script src="programme.js?v=2026-12-17f"></script>
-<script src="cp.js?v=2026-12-17f"></script>
-<script src="cp-francais.js?v=2026-12-17f"></script>
-<script src="illus.js?v=2026-12-17f"></script>
-<script src="histgeo.js?v=2026-12-17f"></script>
+<script src="lecons/lecons.js?v=2026-12-17g"></script>
+<script src="exercices.js?v=2026-12-17g"></script>
+<script src="programme.js?v=2026-12-17g"></script>
+<script src="cp.js?v=2026-12-17g"></script>
+<script src="cp-francais.js?v=2026-12-17g"></script>
+<script src="illus.js?v=2026-12-17g"></script>
+<script src="histgeo.js?v=2026-12-17g"></script>
 <script>
 'use strict';
 /* =============== Utilitaires =============== */
@@ -370,7 +374,7 @@ const KID=()=>REG.list.find(k=>k.id===REG.cur)||REG.list[0];
 const LV=()=>KID().level||'CE2';
 let KEY=KID().key;
 /* Mise à jour automatique : si une nouvelle version est en ligne, on recharge (sauf en plein exercice) */
-const APP_V='2026-12-17f';
+const APP_V='2026-12-17g';
 function checkUpdate(){if(location.protocol==='file:')return;fetch('index.html?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const APP_V='([^']+)'/.exec(t);
   if(m&&m[1]!==APP_V&&!['quiz','flash'].includes(VIEW.name)&&sessionStorage.getItem('etoilia-upd')!==m[1]){sessionStorage.setItem('etoilia-upd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setTimeout(checkUpdate,4000);
@@ -995,7 +999,7 @@ function mixWrite(qs,tp){const ok=qs.filter(q=>q.kind==='choice'&&(!tp.canWrite|
 /* =============== Rattrapage : questions ratées + réussite sur les 10 dernières réponses =============== */
 const hsh=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33+s.charCodeAt(i))|0;return(h>>>0).toString(36)};
 const mKey=q=>hsh((q.html||'')+'|'+(q.speak||'')+'|'+q.answer);
-function recordQ(){const q=curQ(),key=Q.k+'.'+Q.id,r=Q.res[Q.i];if(!q||!r)return;const good=r==='ok';
+function recordQ(){const q=curQ(),key=Q.k+'.'+Q.id,r=Q.res[Q.i];if(!q||!r||q.kind==='adult'||q.kind==='fluence')return;const good=r==='ok';
   const rc=S.rec[key]=S.rec[key]||[];rc.push(good?1:0);if(rc.length>10)rc.shift();
   const L=S.miss[key]=S.miss[key]||[],k=mKey(q),e=L.find(m=>m.k===k);
   if(!good){if(e){e.n++;e.ok=[]}else{L.push({k,q:clone(q),n:1,ok:[],d:today()});if(L.length>15){L.sort((a,b)=>b.n-a.n);L.pop()}}}
@@ -1121,7 +1125,7 @@ async function showEvolution(st){const STAGES=STG();const hk=S.cycle+':'+S.cycle
 let VIEW={name:sessionStorage.getItem('etoilia-who')?'home':'who'};
 function go(name,arg){hush();if(typeof stopGame==='function')stopGame();if(typeof WALK!=='undefined'&&WALK)clearTimeout(WALK.t);VIEW={name,arg};window.scrollTo(0,0);render();if(name==='home')setTimeout(()=>xmasGift25(),700)}
 function render(){if(VIEW.name!=='who'&&VIEW.name!=='parent'&&!S.setup&&VIEW.name!=='setup')VIEW={name:'setup',step:0};
-  ({home:rHome,lessons:rLessons,lesson:rLesson,subject:rSubject,exam:rExam,quiz:rQuiz,result:rResult,decks:rDecks,flash:rFlash,badges:rBadges,sanct:rSanct,hab:rHab,walk:rWalk,game:rGame,repas:rRepas,panier:rPanier,cache:rCache,shop:rShop,egg:rEgg,rattr:rRattr,rappel:rRappel,fiche:rFiche,setup:rSetup,parent:rParent,who:rWho})[VIEW.name]()}
+  ({adulte:rAdulte,home:rHome,lessons:rLessons,lesson:rLesson,subject:rSubject,exam:rExam,quiz:rQuiz,result:rResult,decks:rDecks,flash:rFlash,badges:rBadges,sanct:rSanct,hab:rHab,walk:rWalk,game:rGame,repas:rRepas,panier:rPanier,cache:rCache,shop:rShop,egg:rEgg,rattr:rRattr,rappel:rRappel,fiche:rFiche,setup:rSetup,parent:rParent,who:rWho})[VIEW.name]()}
 const backBtn=(to='home',arg)=>`<button class="pill" onclick="go('${to}'${arg?`,'${arg}'`:''})">⬅ Retour</button>`;
 
 /* ---------- Comptes des enfants ---------- */
@@ -1234,15 +1238,44 @@ function rSubject(){const k=VIEW.arg,s=SUBJECTS[k];
 let Q=null;
 function startQuiz(k,id){const tp=SUBJECTS[k].topics.find(t=>t.id===id);if(!tp||isLocked(k,tp)||(k!=='lecons'&&!inLv(tp)))return;
   const key=k+'.'+id,lv=k==='lecons'?0:doneToday(key);if(lv>=3){toast('🌙 Tu as fini ce thème pour aujourd’hui ! Choisis-en un autre, ou reviens demain.');return}
-  const N=tp.n||N_Q,nq=lv?N+(N<8?1:2):N,ad=k==='lecons'?0:adaptOf(key);QLV=Math.max(0,Math.min(2,(lv===2?2:1)+ad));
+  if(tp.adult&&!adultOK())return startAdult(k,id);
+  const N=tp.n||N_Q,nq=lv&&!tp.fixN?N+(N<8?1:2):N,ad=k==='lecons'?0:adaptOf(key);QLV=Math.max(0,Math.min(2,(lv===2?2:1)+ad));
   const tp2=tp.ecrit&&ad?Object.assign({},tp,{ecrit:ad>0?Math.min(1,tp.ecrit+0.3):0}):tp;let qs;try{qs=makeQuestions(tp2,key,nq)}finally{QLV=1}if(ad<0)easeChoices(qs);
   Q={k,id,label:tp.label,qs,i:0,stars:0,res:[],wb:weakTopics(),lv:k==='lecons'?null:lv,ad,t0:Date.now()};resetQ();VIEW={name:'quiz'};render();autoSpeak()}
 function resetQ(){Object.assign(Q,{tries:0,hints:0,wrong:[],input:'',state:'ask',msg:'',mt:'',tA:Date.now(),lock:0});const q=Q.qs[Q.i];Q.pz=q&&q.kind==='posee'?{v:{},sel:'r0',bad:[],n:pzCols(q)}:null;Q.w=q&&q.kind==='widget'?clone(q.w0):null}
 const curQ=()=>Q.qs[Q.i];
+/* =============== Lire avec un adulte : l'enfant lit à voix haute, l'adulte valide ===============
+   Thèmes « adult:1 » : au lancement, l'adulte prouve sa présence (une multiplication) ; valable 20 minutes. */
+let ADULT_T=0,AG=null;
+const adultOK=()=>Date.now()-ADULT_T<20*60*1000;
+function startAdult(k,id){AG={k,id,a:rand(4,9),b:rand(4,9)};VIEW={name:'adulte'};render();say('Ce jeu se fait avec un adulte. Va chercher papa, maman, ou un grand !')}
+function rAdulte(){$app.innerHTML=`<div class="card center"><h1>📖 Lire avec un adulte</h1>
+  <p style="font-size:21px">Ce jeu se fait à deux 👧👨 : <b>tu lis à voix haute</b>, et l’adulte écoute et dit si c’est bien lu.</p>
+  <div class="sect" style="background:#f3f0ff;border-radius:18px;padding:14px;margin:14px auto;max-width:460px"><b>👤 Pour l’adulte</b><br>Pour commencer, combien font <b>${AG.a} × ${AG.b}</b> ?
+  <div class="row" style="justify-content:center;margin-top:10px"><input id="ag" class="field center" style="width:130px;font-size:26px" inputmode="numeric" autocomplete="off" onkeydown="if(event.key==='Enter')agCheck()"></div></div>
+  <div class="actions"><button class="btn light" onclick="go('subject','${AG.k}')">⬅ Retour</button><button class="btn pink" onclick="agCheck()">C’est parti ! ✨</button></div></div>`}
+function agCheck(){const v=+((document.getElementById('ag')||{}).value||0);if(v===AG.a*AG.b){ADULT_T=Date.now();startQuiz(AG.k,AG.id)}else toast('Ce n’est pas le bon résultat. Il faut un adulte 🙂')}
+function adultRes(ok){if(Q.state!=='ask')return;if(ok)return check(Q.qs[Q.i].answer);const q=curQ();Q.tries++;stat(false);
+  if(Q.tries>=2){Q.res[Q.i]='help';Q.state='help';Q.msg='Ce n’est pas grave 💜 On le relira une autre fois.';Q.mt='help'}
+  else{if(Q.hints<maxHints(q))Q.hints++;Q.msg='Essaie encore, doucement 💪';Q.mt='ko'}rQuiz()}
+/* Défi lecture 1 minute (fluence) : chrono, puis l'adulte touche le dernier mot bien lu */
+function flHTML(q){const F=Q.fl||(Q.fl={on:0,left:60,end:0,pick:null});
+  const words=q.words.map((w,i)=>`<span class="flw ${F.pick!=null&&i<=F.pick?'ok':''}" ${F.end&&F.pick==null?`onclick="flPick(${i})"`:''}>${esc(w)}</span>`).join(' ');
+  if(!F.on&&!F.end)return `<div class="center"><button class="btn pink" style="font-size:26px" onclick="flStart()">▶️ Démarrer le chrono (1 minute)</button></div>`;
+  return `<div class="pill" style="display:inline-block;font-size:22px;margin:6px 0">⏱️ ${F.end?'Terminé !':F.left+' s'}</div>
+   ${F.end&&F.pick==null?'<div class="fb help">👤 <b>Adulte</b> : touchez le <b>dernier mot bien lu</b>.</div>':''}
+   <div class="fltext">${words}</div>${F.on?'<div class="actions"><button class="btn light" onclick="flStop()">⏹ Tout est lu / Arrêter</button></div>':''}`}
+function flStart(){const F=Q.fl;F.on=1;F.t0=Date.now();rQuiz();const q=curQ();F.timer=setInterval(()=>{if(VIEW.name!=='quiz'||curQ()!==q){clearInterval(F.timer);return}F.left=Math.max(0,60-Math.floor((Date.now()-F.t0)/1000));if(!F.left)flStop();else rQuiz()},1000)}
+function flStop(){const F=Q.fl;clearInterval(F.timer);F.on=0;F.end=1;F.sec=Math.max(5,Math.min(60,Math.round((Date.now()-F.t0)/1000)));rQuiz();say('Bravo ! L’adulte va toucher le dernier mot bien lu.')}
+function flPick(i){const F=Q.fl;F.pick=i;const m=Math.round((i+1)*60/F.sec);S.fluence=(S.fluence||[]).concat({d:today(),m,n:i+1,s:F.sec}).slice(-60);save();
+  check(curQ().answer);Q.stars+=4;Q.msg=`📖 <b>${m} mots par minute</b> ! <span class="small">(objectif de fin de CP : 30 mots sans préparation)</span>`;rQuiz();say(`Bravo ! ${m} mots par minute !`)}
+function fluBlock(){const L=S.fluence||[];if(!L.length)return '';const last=L.slice(-6).reverse();
+  return `<div class="sect"><h2 style="margin-top:6px">📖 Lecture à voix haute (défi 1 minute)</h2><p class="small">Objectif du programme : 30 mots par minute sans préparation en fin de CP (15 à 30 en milieu d’année).</p>
+   <ul>${last.map(x=>`<li>${frDate(x.d)} : <b>${x.m} mots/minute</b> <span class="small">(${x.n} mots en ${x.s} s)</span></li>`).join('')}</ul></div>`}
 /* Texte lu par la voix : la question, puis les réponses proposées (« Est-ce : … ? … ? ou … ? »).
    Pas lu si la question les cite déjà, ou si q.nosay (lire les réponses donnerait la solution, ex. nombres en lettres). */
 const SYM={'<':'plus petit que','>':'plus grand que','=':'égal à','🚗':'la voiture','🚌':'le bus','🚲':'le vélo','🚚':'le camion','🚜':'le tracteur','🛵':'le scooter','🚓':'la voiture de police','🚑':'l’ambulance','🔴':'rond rouge','🔵':'rond bleu','⭐':'étoile','🌙':'lune','☀️':'soleil'};
-function qSpeech(q){let t=q.speak||plain(q.html);if(q.kind==='choice'&&!q.nosay&&q.choices&&q.choices.length>1&&Q.state==='ask'&&!q.choices.every(x=>norm(t).includes(norm(x)))){const c=q.choices.map(x=>(q.say&&q.say[x])||SYM[x]||plain(String(x)));t=t.replace(/\s*$/,'')+' … Est-ce : '+c.slice(0,-1).join(' ? ')+' ? ou '+c[c.length-1]+' ?'}return t}
+function qSpeech(q){if(q.mute)return q.speak||'';let t=q.speak||plain(q.html);if(q.kind==='choice'&&!q.nosay&&q.choices&&q.choices.length>1&&Q.state==='ask'&&!q.choices.every(x=>norm(t).includes(norm(x)))){const c=q.choices.map(x=>(q.say&&q.say[x])||SYM[x]||plain(String(x)));t=t.replace(/\s*$/,'')+' … Est-ce : '+c.slice(0,-1).join(' ? ')+' ? ou '+c[c.length-1]+' ?'}return t}
 function autoSpeak(){if(S.autoRead)say(qSpeech(curQ()))}
 function sayQ(){say(qSpeech(curQ()))}
 function stat(ok){const key=Q.k+'.'+Q.id;S.stats[key]=S.stats[key]||{ok:0,ko:0};S.stats[key][ok?'ok':'ko']++}
@@ -1292,14 +1325,16 @@ function rQuiz(){const q=curQ();
   const dots=Q.qs.map((_,k)=>`<span class="dot ${k<Q.i||(k===Q.i&&Q.state!=='ask')?(Q.res[k]||''):''} ${k===Q.i?'cur':''}"></span>`).join('');
   let ans;if(q.kind==='posee')ans=rPosee(q);else if(q.kind==='widget')ans=`<div class="wbox" id="wbox">${wHTML(q)}</div>${Q.state==='ask'?`<div class="actions"><button class="btn pink" style="font-size:24px" onclick="wCheck()">${Q.w&&Q.w.t==='robot'&&Q.w.mode==='write'?'▶️ Lancer le robot':'✓ Valider'}</button></div>`:''}`;else if(q.kind==='choice')ans=`<div class="choices">${q.choices.map((c,k)=>{const good=Q.state==='ok'&&norm(c)===norm(q.answer),bad=Q.wrong.includes(k);
      return `<button class="choice ${bad?'bad':''} ${good?'good':''} ${/^[\p{Extended_Pictographic}\u200d\ufe0f ]+$/u.test(c)?'emo':''}" ${bad||Q.state!=='ask'?'disabled':''} onclick="pickChoice(${k})">${esc(c)}</button>`}).join('')}</div>`;
+  else if(q.kind==='adult')ans=Q.state==='ask'?`<div class="adultbar"><div class="small" style="font-size:17px">👤 <b>Pour l’adulte</b> : l’enfant a-t-il bien lu ?</div><div class="row" style="justify-content:center;gap:14px;margin-top:8px"><button class="btn green" style="font-size:24px" onclick="adultRes(1)">✅ Bien lu</button><button class="btn light" style="font-size:24px" onclick="adultRes(0)">🔁 À revoir</button></div></div>`:'';
+  else if(q.kind==='fluence')ans=flHTML(q);
   else if(q.kind==='text')ans=Q.state==='ask'?`<div class="txtwrap"><div class="small">✏️ Écris ta réponse :</div><input id="tin" class="field center" value="${esc(Q.input)}" oninput="Q.input=this.value" onkeydown="if(event.key==='Enter')tcheck()" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" maxlength="40"><button class="btn pink" onclick="tcheck()">✓ Valider</button></div>`
     :`<div class="numwrap"><div class="numbox ${Q.state==='ok'?'good':''}" style="font-size:32px">${esc(Q.state==='ok'?q.answer:Q.input)}</div></div>`;
   else ans=`<div class="numwrap"><div class="numbox ${Q.state==='ok'?'good':''}">${Q.state==='ok'?fmtN(q.answer):(Q.input?esc(Q.input):'<span class="ph">?</span>')}</div>${Q.state==='ask'?keypad():''}</div>`;
   const hints=q.hints.slice(0,Q.hints).map(h=>`<div class="hint">💡 ${esc(h)}</div>`).join('');
-  const acts=Q.state==='ask'?`${maxHints(q)?`<button class="btn light" onclick="showHint()" ${Q.hints>=maxHints(q)?'disabled':''}>💡 Un indice</button>`:''}<button class="btn light" onclick="askHelp()">🙋 Je demande à un adulte</button>`
+  const acts=Q.state==='ask'?`${maxHints(q)?`<button class="btn light" onclick="showHint()" ${Q.hints>=maxHints(q)?'disabled':''}>💡 Un indice</button>`:''}${q.mute?'':'<button class="btn light" onclick="askHelp()">🙋 Je demande à un adulte</button>'}`
     :`<button class="btn pink" onclick="nextQ()">${Q.i===Q.qs.length-1?'Voir mes étoiles ⭐':'Suivant ➜'}</button>`;
   $app.innerHTML=`<div class="qhead"><button class="pill" onclick="if(confirm('Arrêter la session ? Les étoiles de cette session seront perdues.'))go('home')">✕</button><div class="dots">${dots}</div>${Q.lv!=null?`<div class="pill lvpill">${LVS[Q.lv].ic} ${LVS[Q.lv].n}${Q.ad>0?' · 🚀':''}</div>`:''}<div class="pill">⭐ ${Math.round(Q.stars)}</div></div>
-  <div class="card qcard"><div class="qtitle">${esc(q.title)} <button class="speak" onclick="sayQ()" aria-label="Écouter">🔊</button></div><div class="qtext">${q.html}</div>
+  <div class="card qcard"><div class="qtitle">${esc(q.title)} ${q.mute?'':'<button class="speak" onclick="sayQ()" aria-label="Écouter">🔊</button>'}</div><div class="qtext">${q.html}</div>
    <div class="qmini mascot">${myMascot(Q.state==='ok'?'joie':'')}</div></div>
   ${Q.lock>Date.now()?`<div class="tlock">${ans}</div>`:ans}${Q.msg?`<div class="fb ${Q.mt}">${Q.msg}</div>`:''}${hints}<div class="actions">${acts}</div>`;if(q.kind==='widget')wBind(q)}
 
@@ -1848,7 +1883,7 @@ function pWeek(){const t=today(),W=weekStats(t),P7=weekStats(addDays(t,-7)),H=W.
   const cmp=P7.H.length?(H.length>P7.H.length?`📈 Plus que la semaine d’avant (${P7.H.length} sessions).`:H.length<P7.H.length?`📉 Moins que la semaine d’avant (${P7.H.length} sessions).`:`Autant que la semaine d’avant.`):'';
   return `<h2>Bilan des 7 derniers jours <span class="small">(du ${frDate(W.start)} au ${frDate(t)})</span></h2>
   <div class="row" style="flex-wrap:wrap;margin-bottom:6px"><div class="pill">📚 ${H.length} session${H.length>1?'s':''}</div><div class="pill">⏱️ ${W.sec?fmtMin(W.sec):'—'}</div><div class="pill">📆 ${act}/7 jours</div><div class="pill">🃏 ${W.cards} cartes réussies</div></div>
-  ${cmp?`<p class="small">${cmp}</p>`:''}
+  ${cmp?`<p class="small">${cmp}</p>`:''}${fluBlock()}
   <div class="days7">${days.map(d=>`<div class="${d.n?'on':''}">${JOURS[new Date(d.d+'T12:00:00').getDay()].slice(0,3)}<b>${d.n?(d.s?Math.max(1,Math.round(d.s/60))+' min':'✓'):'·'}</b></div>`).join('')}</div>
   <p class="small">Le temps n’est compté que depuis cette mise à jour (sessions d’exercices uniquement).</p>
   ${bySubj.length?`<div class="sect"><h2>Par matière</h2><table><tr><th>Matière</th><th>Sessions</th><th>Du 1er coup</th></tr>${bySubj.map(x=>`<tr><td>${x.s.ic} ${x.s.label}</td><td>${x.c}</td><td>${x.p===null?'—':pctTag(x.p)}</td></tr>`).join('')}</table></div>`:'<p class="small">Aucune session cette semaine.</p>'}
