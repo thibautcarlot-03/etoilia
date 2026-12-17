@@ -320,12 +320,12 @@ label.lbl{display:block;font-weight:800;margin:12px 0 6px}
 <body>
 <div id="app"></div>
 <div id="toast"></div>
-<script src="lecons/lecons.js?v=2026-12-17b"></script>
-<script src="exercices.js?v=2026-12-17b"></script>
-<script src="programme.js?v=2026-12-17b"></script>
-<script src="cp.js?v=2026-12-17b"></script>
-<script src="illus.js?v=2026-12-17b"></script>
-<script src="histgeo.js?v=2026-12-17b"></script>
+<script src="lecons/lecons.js?v=2026-12-17c"></script>
+<script src="exercices.js?v=2026-12-17c"></script>
+<script src="programme.js?v=2026-12-17c"></script>
+<script src="cp.js?v=2026-12-17c"></script>
+<script src="illus.js?v=2026-12-17c"></script>
+<script src="histgeo.js?v=2026-12-17c"></script>
 <script>
 'use strict';
 /* =============== Utilitaires =============== */
@@ -368,7 +368,7 @@ const KID=()=>REG.list.find(k=>k.id===REG.cur)||REG.list[0];
 const LV=()=>KID().level||'CE2';
 let KEY=KID().key;
 /* Mise à jour automatique : si une nouvelle version est en ligne, on recharge (sauf en plein exercice) */
-const APP_V='2026-12-17b';
+const APP_V='2026-12-17c';
 function checkUpdate(){if(location.protocol==='file:')return;fetch('index.html?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const APP_V='([^']+)'/.exec(t);
   if(m&&m[1]!==APP_V&&!['quiz','flash'].includes(VIEW.name)&&sessionStorage.getItem('etoilia-upd')!==m[1]){sessionStorage.setItem('etoilia-upd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setTimeout(checkUpdate,4000);
@@ -1234,8 +1234,12 @@ function startQuiz(k,id){const tp=SUBJECTS[k].topics.find(t=>t.id===id);if(!tp||
   Q={k,id,label:tp.label,qs,i:0,stars:0,res:[],wb:weakTopics(),lv:k==='lecons'?null:lv,ad,t0:Date.now()};resetQ();VIEW={name:'quiz'};render();autoSpeak()}
 function resetQ(){Object.assign(Q,{tries:0,hints:0,wrong:[],input:'',state:'ask',msg:'',mt:'',tA:Date.now(),lock:0});const q=Q.qs[Q.i];Q.pz=q&&q.kind==='posee'?{v:{},sel:'r0',bad:[],n:pzCols(q)}:null;Q.w=q&&q.kind==='widget'?clone(q.w0):null}
 const curQ=()=>Q.qs[Q.i];
-function autoSpeak(){if(S.autoRead){const q=curQ();say(q.speak||plain(q.html))}}
-function sayQ(){const q=curQ();say(q.speak||plain(q.html))}
+/* Texte lu par la voix : la question, puis les réponses proposées (« Est-ce : … ? … ? ou … ? »).
+   Pas lu si la question les cite déjà, ou si q.nosay (lire les réponses donnerait la solution, ex. nombres en lettres). */
+const SYM={'<':'plus petit que','>':'plus grand que','=':'égal à','🚗':'la voiture','🚌':'le bus','🚲':'le vélo','🚚':'le camion','🚜':'le tracteur','🛵':'le scooter','🚓':'la voiture de police','🚑':'l’ambulance','🔴':'rond rouge','🔵':'rond bleu','⭐':'étoile','🌙':'lune','☀️':'soleil'};
+function qSpeech(q){let t=q.speak||plain(q.html);if(q.kind==='choice'&&!q.nosay&&q.choices&&q.choices.length>1&&Q.state==='ask'&&!q.choices.every(x=>norm(t).includes(norm(x)))){const c=q.choices.map(x=>SYM[x]||plain(String(x)));t=t.replace(/\s*$/,'')+' … Est-ce : '+c.slice(0,-1).join(' ? ')+' ? ou '+c[c.length-1]+' ?'}return t}
+function autoSpeak(){if(S.autoRead)say(qSpeech(curQ()))}
+function sayQ(){say(qSpeech(curQ()))}
 function stat(ok){const key=Q.k+'.'+Q.id;S.stats[key]=S.stats[key]||{ok:0,ko:0};S.stats[key][ok?'ok':'ko']++}
 /* Réponses écrites : on tolère majuscules, accents, petits mots du début ; une lettre de travers = presque juste */
 const ART=/^(?:l'\s*|d'\s*|(?:a|au|aux|en|dans|vers|sur|avec|autour|le|la|les|un|une|des|du|de)\s+)+/;
@@ -1258,7 +1262,7 @@ function check(val){if(Q.state!=='ask')return;const q=curQ(),now=Date.now();if(Q
   if(tm){Q.fastW=0;const b=Q.lv===2?(Q.tries===0&&Q.hints===0?2:0):Q.tries>=2?0:(Q.tries===0&&Q.hints===0&&tm<3)?2:1,g=STAR_GAIN[b];Q.stars+=g;Q.res[Q.i]=b===2?'ok':'mid';stat(true);Q.state='ok';const p=g===0?(Q.lv===2&&Q.tries<2?'Tu as trouvé ! Au Défi, seules les réponses du premier coup rapportent des étoiles 🌳':'Tu as trouvé ! La prochaine fois, prends le temps de réfléchir 🐢'):tm===3?'Presque parfait ! 👍':pick(PRAISE);Q.msg=g?p:p+(tm>1&&q.kind==='text'?`<br><span class="small">On écrit : « <b>${esc(q.answer)}</b> »</span>`:'');Q.mt='ok';say(p.replace(/[^\p{L}\s!]/gu,''));rQuiz();
     const m=document.querySelector('.qmini');if(m){m.classList.add('happy')}return true}
   Q.tries++;stat(false);Q.fastW=now-(Q.tA||0)<FAST_MS?(Q.fastW||0)+1:0;Q.tA=now;
-  if(Q.fastW>=2){Q.fastW=0;Q.lock=now+TORTUE_MS;Q.msg='🐢 Doucement ! Relis bien la question…';Q.mt='ko';rQuiz();say('Doucement ! Relis bien la question. '+(q.speak||plain(q.html)));
+  if(Q.fastW>=2){Q.fastW=0;Q.lock=now+TORTUE_MS;Q.msg='🐢 Doucement ! Relis bien la question…';Q.mt='ko';rQuiz();say('Doucement ! Relis bien la question. '+qSpeech(q));
     setTimeout(()=>{Q.lock=0;Q.tA=Date.now();if(VIEW.name==='quiz'&&Q.state==='ask'&&curQ()===q){Q.msg='À toi ! Prends ton temps 💜';Q.mt='';rQuiz()}},TORTUE_MS);return false}
   if(Q.hints<maxHints(q)){Q.hints++;Q.msg='Pas tout à fait… Lis l’indice et réessaie ! 💪'}else Q.msg=Q.tries>=3?'Ce n’est pas grave ! Tu peux demander à un adulte de t’aider 🙋':'Pas tout à fait… Réessaie ! 💪';
   Q.mt='ko';rQuiz();return false}

@@ -72,7 +72,7 @@ function genLettres(){const max=QLV===0?20:QLV===2?69:50,n=R(QLV===0?1:11,max),w
   const near=[n+1,n-1,n+10,n-10,(n%10)*10+Math.floor(n/10),n+2].filter(x=>x>0&&x<=99&&x!==n);
   if(Math.random()<0.5)return{title:'Les nombres en lettres',html:`Comment s’écrit en chiffres : <b>${w}</b> ?`,speak:`Comment s’écrit en chiffres : ${w} ?`,kind:'number',answer:n,
    hints:['Cherche d’abord la dizaine : vingt, trente, quarante…','Puis écris le chiffre des unités.']};
-  return{title:'Les nombres en lettres',html:`Comment s’écrit <b>${n}</b> en lettres ?`,speak:`Comment s’écrit ${n} en lettres ?`,kind:'choice',choices:four(w,near.map(enLettres)),answer:w,
+  return{title:'Les nombres en lettres',html:`Comment s’écrit <b>${n}</b> en lettres ?`,speak:`Comment s’écrit ${n} en lettres ?`,nosay:1,kind:'choice',choices:four(w,near.map(enLettres)),answer:w,
    hints:[`${n}, c’est ${n<20?'un nombre spécial à connaître par cœur':Math.floor(n/10)*10+' + '+n%10}.`,'Attention à ne pas inverser les dizaines et les unités.']}}
 
 /* ================= 5. Comparer et ranger ================= */
