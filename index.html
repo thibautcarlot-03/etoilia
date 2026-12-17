@@ -325,13 +325,13 @@ label.lbl{display:block;font-weight:800;margin:12px 0 6px}
 <body>
 <div id="app"></div>
 <div id="toast"></div>
-<script src="lecons/lecons.js?v=2026-12-17g"></script>
-<script src="exercices.js?v=2026-12-17g"></script>
-<script src="programme.js?v=2026-12-17g"></script>
-<script src="cp.js?v=2026-12-17g"></script>
-<script src="cp-francais.js?v=2026-12-17g"></script>
-<script src="illus.js?v=2026-12-17g"></script>
-<script src="histgeo.js?v=2026-12-17g"></script>
+<script src="lecons/lecons.js?v=2026-12-17h"></script>
+<script src="exercices.js?v=2026-12-17h"></script>
+<script src="programme.js?v=2026-12-17h"></script>
+<script src="cp.js?v=2026-12-17h"></script>
+<script src="cp-francais.js?v=2026-12-17h"></script>
+<script src="illus.js?v=2026-12-17h"></script>
+<script src="histgeo.js?v=2026-12-17h"></script>
 <script>
 'use strict';
 /* =============== Utilitaires =============== */
@@ -374,7 +374,7 @@ const KID=()=>REG.list.find(k=>k.id===REG.cur)||REG.list[0];
 const LV=()=>KID().level||'CE2';
 let KEY=KID().key;
 /* Mise à jour automatique : si une nouvelle version est en ligne, on recharge (sauf en plein exercice) */
-const APP_V='2026-12-17g';
+const APP_V='2026-12-17h';
 function checkUpdate(){if(location.protocol==='file:')return;fetch('index.html?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const APP_V='([^']+)'/.exec(t);
   if(m&&m[1]!==APP_V&&!['quiz','flash'].includes(VIEW.name)&&sessionStorage.getItem('etoilia-upd')!==m[1]){sessionStorage.setItem('etoilia-upd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setTimeout(checkUpdate,4000);
@@ -1238,23 +1238,22 @@ function rSubject(){const k=VIEW.arg,s=SUBJECTS[k];
 let Q=null;
 function startQuiz(k,id){const tp=SUBJECTS[k].topics.find(t=>t.id===id);if(!tp||isLocked(k,tp)||(k!=='lecons'&&!inLv(tp)))return;
   const key=k+'.'+id,lv=k==='lecons'?0:doneToday(key);if(lv>=3){toast('🌙 Tu as fini ce thème pour aujourd’hui ! Choisis-en un autre, ou reviens demain.');return}
-  if(tp.adult&&!adultOK())return startAdult(k,id);
+  if(tp.adult&&!ADULT_PASS)return startAdult(k,id);ADULT_PASS=0;
   const N=tp.n||N_Q,nq=lv&&!tp.fixN?N+(N<8?1:2):N,ad=k==='lecons'?0:adaptOf(key);QLV=Math.max(0,Math.min(2,(lv===2?2:1)+ad));
   const tp2=tp.ecrit&&ad?Object.assign({},tp,{ecrit:ad>0?Math.min(1,tp.ecrit+0.3):0}):tp;let qs;try{qs=makeQuestions(tp2,key,nq)}finally{QLV=1}if(ad<0)easeChoices(qs);
   Q={k,id,label:tp.label,qs,i:0,stars:0,res:[],wb:weakTopics(),lv:k==='lecons'?null:lv,ad,t0:Date.now()};resetQ();VIEW={name:'quiz'};render();autoSpeak()}
 function resetQ(){Object.assign(Q,{tries:0,hints:0,wrong:[],input:'',state:'ask',msg:'',mt:'',tA:Date.now(),lock:0});const q=Q.qs[Q.i];Q.pz=q&&q.kind==='posee'?{v:{},sel:'r0',bad:[],n:pzCols(q)}:null;Q.w=q&&q.kind==='widget'?clone(q.w0):null}
 const curQ=()=>Q.qs[Q.i];
 /* =============== Lire avec un adulte : l'enfant lit à voix haute, l'adulte valide ===============
-   Thèmes « adult:1 » : au lancement, l'adulte prouve sa présence (une multiplication) ; valable 20 minutes. */
-let ADULT_T=0,AG=null;
-const adultOK=()=>Date.now()-ADULT_T<20*60*1000;
+   Thèmes « adult:1 » : au lancement, l'adulte prouve sa présence (une multiplication)  ; à refaire à chaque jeu. */
+let ADULT_PASS=0,AG=null; /* la multiplication de l'adulte vaut pour UN seul jeu */
 function startAdult(k,id){AG={k,id,a:rand(4,9),b:rand(4,9)};VIEW={name:'adulte'};render();say('Ce jeu se fait avec un adulte. Va chercher papa, maman, ou un grand !')}
 function rAdulte(){$app.innerHTML=`<div class="card center"><h1>📖 Lire avec un adulte</h1>
   <p style="font-size:21px">Ce jeu se fait à deux 👧👨 : <b>tu lis à voix haute</b>, et l’adulte écoute et dit si c’est bien lu.</p>
   <div class="sect" style="background:#f3f0ff;border-radius:18px;padding:14px;margin:14px auto;max-width:460px"><b>👤 Pour l’adulte</b><br>Pour commencer, combien font <b>${AG.a} × ${AG.b}</b> ?
   <div class="row" style="justify-content:center;margin-top:10px"><input id="ag" class="field center" style="width:130px;font-size:26px" inputmode="numeric" autocomplete="off" onkeydown="if(event.key==='Enter')agCheck()"></div></div>
   <div class="actions"><button class="btn light" onclick="go('subject','${AG.k}')">⬅ Retour</button><button class="btn pink" onclick="agCheck()">C’est parti ! ✨</button></div></div>`}
-function agCheck(){const v=+((document.getElementById('ag')||{}).value||0);if(v===AG.a*AG.b){ADULT_T=Date.now();startQuiz(AG.k,AG.id)}else toast('Ce n’est pas le bon résultat. Il faut un adulte 🙂')}
+function agCheck(){const v=+((document.getElementById('ag')||{}).value||0);if(v===AG.a*AG.b){ADULT_PASS=1;startQuiz(AG.k,AG.id);ADULT_PASS=0}else toast('Ce n’est pas le bon résultat. Il faut un adulte 🙂')}
 function adultRes(ok){if(Q.state!=='ask')return;if(ok)return check(Q.qs[Q.i].answer);const q=curQ();Q.tries++;stat(false);
   if(Q.tries>=2){Q.res[Q.i]='help';Q.state='help';Q.msg='Ce n’est pas grave 💜 On le relira une autre fois.';Q.mt='help'}
   else{if(Q.hints<maxHints(q))Q.hints++;Q.msg='Essaie encore, doucement 💪';Q.mt='ko'}rQuiz()}
@@ -1267,10 +1266,12 @@ function flHTML(q){const F=Q.fl||(Q.fl={on:0,left:60,end:0,pick:null});
    <div class="fltext">${words}</div>${F.on?'<div class="actions"><button class="btn light" onclick="flStop()">⏹ Tout est lu / Arrêter</button></div>':''}`}
 function flStart(){const F=Q.fl;F.on=1;F.t0=Date.now();rQuiz();const q=curQ();F.timer=setInterval(()=>{if(VIEW.name!=='quiz'||curQ()!==q){clearInterval(F.timer);return}F.left=Math.max(0,60-Math.floor((Date.now()-F.t0)/1000));if(!F.left)flStop();else rQuiz()},1000)}
 function flStop(){const F=Q.fl;clearInterval(F.timer);F.on=0;F.end=1;F.sec=Math.max(5,Math.min(60,Math.round((Date.now()-F.t0)/1000)));rQuiz();say('Bravo ! L’adulte va toucher le dernier mot bien lu.')}
-function flPick(i){const F=Q.fl;F.pick=i;const m=Math.round((i+1)*60/F.sec);S.fluence=(S.fluence||[]).concat({d:today(),m,n:i+1,s:F.sec}).slice(-60);save();
-  check(curQ().answer);Q.stars+=4;Q.msg=`📖 <b>${m} mots par minute</b> ! <span class="small">(objectif de fin de CP : 30 mots sans préparation)</span>`;rQuiz();say(`Bravo ! ${m} mots par minute !`)}
+/* Objectifs du programme (2024) : 30 mots/min en fin de CP, 70 en fin de CE1, 90 en fin de CE2 */
+const FLU_OBJ={CP:30,CE1:70,CE2:90};
+function flPick(i){const F=Q.fl;F.pick=i;const m=Math.round((i+1)*60/F.sec);S.fluence=(S.fluence||[]).concat({d:today(),m,n:i+1,s:F.sec,lv:LV()}).slice(-60);save();
+  check(curQ().answer);Q.stars+=4;Q.msg=`📖 <b>${m} mots par minute</b> ! <span class="small">(objectif de fin de ${LV()} : ${FLU_OBJ[LV()]||90} mots par minute)</span>`;rQuiz();say(`Bravo ! ${m} mots par minute !`)}
 function fluBlock(){const L=S.fluence||[];if(!L.length)return '';const last=L.slice(-6).reverse();
-  return `<div class="sect"><h2 style="margin-top:6px">📖 Lecture à voix haute (défi 1 minute)</h2><p class="small">Objectif du programme : 30 mots par minute sans préparation en fin de CP (15 à 30 en milieu d’année).</p>
+  return `<div class="sect"><h2 style="margin-top:6px">📖 Lecture à voix haute (défi 1 minute)</h2><p class="small">Objectif du programme : ${LV()==='CP'?'30 mots par minute sans préparation en fin de CP (15 à 30 en milieu d’année)':(FLU_OBJ[LV()]||90)+' mots par minute en fin de '+LV()}.</p>
    <ul>${last.map(x=>`<li>${frDate(x.d)} : <b>${x.m} mots/minute</b> <span class="small">(${x.n} mots en ${x.s} s)</span></li>`).join('')}</ul></div>`}
 /* Texte lu par la voix : la question, puis les réponses proposées (« Est-ce : … ? … ? ou … ? »).
    Pas lu si la question les cite déjà, ou si q.nosay (lire les réponses donnerait la solution, ex. nombres en lettres). */
