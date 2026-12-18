@@ -336,13 +336,13 @@ label.lbl{display:block;font-weight:800;margin:12px 0 6px}
 <body>
 <div id="app"></div>
 <div id="toast"></div>
-<script src="lecons/lecons.js?v=2026-12-18e"></script>
-<script src="exercices.js?v=2026-12-18e"></script>
-<script src="programme.js?v=2026-12-18e"></script>
-<script src="cp.js?v=2026-12-18e"></script>
-<script src="cp-francais.js?v=2026-12-18e"></script>
-<script src="illus.js?v=2026-12-18e"></script>
-<script src="histgeo.js?v=2026-12-18e"></script>
+<script src="lecons/lecons.js?v=2026-12-18f"></script>
+<script src="exercices.js?v=2026-12-18f"></script>
+<script src="programme.js?v=2026-12-18f"></script>
+<script src="cp.js?v=2026-12-18f"></script>
+<script src="cp-francais.js?v=2026-12-18f"></script>
+<script src="illus.js?v=2026-12-18f"></script>
+<script src="histgeo.js?v=2026-12-18f"></script>
 <script>
 'use strict';
 /* =============== Utilitaires =============== */
@@ -385,7 +385,7 @@ const KID=()=>REG.list.find(k=>k.id===REG.cur)||REG.list[0];
 const LV=()=>KID().level||'CE2';
 let KEY=KID().key;
 /* Mise à jour automatique : si une nouvelle version est en ligne, on recharge (sauf en plein exercice) */
-const APP_V='2026-12-18e';
+const APP_V='2026-12-18f';
 function checkUpdate(){if(location.protocol==='file:')return;fetch('index.html?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const APP_V='([^']+)'/.exec(t);
   if(m&&m[1]!==APP_V&&!['quiz','flash'].includes(VIEW.name)&&sessionStorage.getItem('etoilia-upd')!==m[1]){sessionStorage.setItem('etoilia-upd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setTimeout(checkUpdate,4000);
@@ -1370,7 +1370,8 @@ const CARDS={alicorne:['Son repas préféré','Sa friandise','Son jouet','Son me
  fee:['Son repas préféré','Sa friandise','Son jouet','Son meilleur ami','Son lit douillet','Son trésor','Son lieu secret','Sa plante magique','Son attrape-rêves','Son souvenir'],
  phenix:['Son repas préféré','Sa friandise','Son jouet','Son meilleur ami','Son nid douillet','Son trésor','Son lieu secret','Sa plante magique','Son médaillon','Son souvenir'],
  sirene:['Son repas préféré','Sa friandise','Son jouet','Son meilleur ami','Son lit douillet','Son trésor','Son lieu secret','Sa plante magique','Son coquillage','Son souvenir'],
- hippogriffe:['Son repas préféré','Sa friandise','Son jouet','Son meilleur ami','Son nid douillet','Son trésor','Son lieu secret','Sa plante magique','Sa boussole','Son souvenir']};
+ hippogriffe:['Son repas préféré','Sa friandise','Son jouet','Son meilleur ami','Son nid douillet','Son trésor','Son lieu secret','Sa plante magique','Sa boussole','Son souvenir'],
+ lapin:['Son repas préféré','Sa friandise','Son jouet','Son meilleur ami','Son lit douillet','Son trésor','Son lieu secret','Sa plante magique','Sa longue-vue','Son souvenir']};
 const cardImg=id=>'img/cartes/'+id+'.jpg';
 const cardsOf=cid=>(CARDS[cid]||[]).map((n,i)=>({id:cid+'-'+String(i+1).padStart(2,'0'),n,cid}));
 const met=()=>[...new Set([CUR().id].concat(S.sanctuary.map(x=>(CREATURES[x.c]||CREATURES[0]).id)))];
