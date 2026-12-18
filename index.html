@@ -340,13 +340,13 @@ label.lbl{display:block;font-weight:800;margin:12px 0 6px}
 <body>
 <div id="app"></div>
 <div id="toast"></div>
-<script src="lecons/lecons.js?v=2026-12-18k"></script>
-<script src="exercices.js?v=2026-12-18k"></script>
-<script src="programme.js?v=2026-12-18k"></script>
-<script src="cp.js?v=2026-12-18k"></script>
-<script src="cp-francais.js?v=2026-12-18k"></script>
-<script src="illus.js?v=2026-12-18k"></script>
-<script src="histgeo.js?v=2026-12-18k"></script>
+<script src="lecons/lecons.js?v=2026-12-18l"></script>
+<script src="exercices.js?v=2026-12-18l"></script>
+<script src="programme.js?v=2026-12-18l"></script>
+<script src="cp.js?v=2026-12-18l"></script>
+<script src="cp-francais.js?v=2026-12-18l"></script>
+<script src="illus.js?v=2026-12-18l"></script>
+<script src="histgeo.js?v=2026-12-18l"></script>
 <script>
 'use strict';
 /* =============== Utilitaires =============== */
@@ -389,7 +389,7 @@ const KID=()=>REG.list.find(k=>k.id===REG.cur)||REG.list[0];
 const LV=()=>KID().level||'CE2';
 let KEY=KID().key;
 /* Mise à jour automatique : si une nouvelle version est en ligne, on recharge (sauf en plein exercice) */
-const APP_V='2026-12-18k';
+const APP_V='2026-12-18l';
 function checkUpdate(){if(location.protocol==='file:')return;fetch('index.html?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const APP_V='([^']+)'/.exec(t);
   if(m&&m[1]!==APP_V&&!['quiz','flash'].includes(VIEW.name)&&sessionStorage.getItem('etoilia-upd')!==m[1]){sessionStorage.setItem('etoilia-upd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setTimeout(checkUpdate,4000);
@@ -1113,7 +1113,7 @@ const BADGES=[
 function checkBadges(ctx){const got=BADGES.filter(b=>!S.badges.includes(b.id)&&b.t(ctx));got.forEach(b=>S.badges.push(b.id));if(got.length){save();got.forEach((b,i)=>setTimeout(()=>toast(`${b.ic} Nouveau badge : ${b.n} !`),800+i*2600))}}
 
 /* =============== Petits effets =============== */
-let toastT;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2400)}
+let toastT;function toast(m,ms){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),ms||2400)}
 function confetti(n=30){const em=['⭐','✨','💜','🌸','🌈','💫'];for(let i=0;i<n;i++){const s=document.createElement('span');s.className='confetti';s.textContent=pick(em);s.style.left=Math.random()*100+'vw';s.style.animationDuration=(2+Math.random()*2)+'s';s.style.animationDelay=Math.random()*0.6+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),5000)}}
 function touchStreak(){const t=today();if(S.streak.last===t)return;S.streak.count=S.streak.last===addDays(t,-1)?S.streak.count+1:1;S.streak.last=t}
 function addStars(n){const before=stageOf(S.stars);S.stars+=n;S.play.peps+=n;const after=stageOf(S.stars);return after>before?after:null}
@@ -1219,7 +1219,7 @@ function rExam(){const e=examOf(VIEW.arg);if(!e)return go('home');const L=exLess
 function examBanner(){return upcomingExams(7).map(e=>{const o=e.key&&topicOf(e.key),ok=o&&!isLocked(o.k,o.t)&&inLv(o.t),L=exLessons(e).length;
   const btn=L?`go('exam','${e.id}')`:ok?`startQuiz('${o.k}','${o.id}')`:'';
   return `<div class="exb">📅 Évaluation ${whenTxt(e.date)} : ${esc(examLabel(e))}${examNote(e)?` <span class="small">(${esc(examNote(e))})</span>`:''}${btn?`<button class="btn pink" style="padding:8px 16px;font-size:17px" onclick="${btn}">💪 Je ${L?'révise':'m’entraîne'}</button>`:''}</div>`}).join('')}
-function rHome(){const STAGES=STG(),st=stageOf(S.stars),nx=STAGES[st+1],pct=Math.round(stageProgress()*100);if(st===LST()&&NEXT_C())preloadEggs();
+function rHome(){grantMax();const STAGES=STG(),st=stageOf(S.stars),nx=STAGES[st+1],pct=Math.round(stageProgress()*100);if(st===LST()&&NEXT_C())preloadEggs();
   const msgs=asleep()?[`Zzz… ${esc(S.name)} fait la sieste. Termine une session pour réveiller ${esc(S.name)} ! 😴`,`Zzz… Zzz… (${esc(S.name)} rêve d’étoiles ✨)`]:st<HATCH()?[`Quelque chose se prépare… Gagne des étoiles pour faire naître ${esc(S.name)} !`,'Il se passe quelque chose de magique… ✨']
    :[`Coucou ! C’est ${esc(S.name)} ! On révise ensemble ?`,'Chaque étoile me fait grandir ! ⭐','Tu es vraiment douée, tu sais ? 💜',(CUR().id==='lapin'?'J’ai hâte de bondir jusqu’à la lune ! 🌙':CUR().id==='chat'?'J’ai hâte de voir mes cristaux briller ! 💎':CUR().id==='kitsune'?'J’ai hâte d’avoir neuf queues et neuf lanternes ! 🦊':CUR().id==='tortue'?'J’ai hâte de nager jusqu’aux grandes cascades ! 💧':'J’ai hâte de voir mes ailes grandir ! 🪽'),'Une petite session et je brille encore plus ✨'];
   const doneToday=S.streak.last===today();const due=DECKS.reduce((a,d)=>a+deckQueue(d.id).length,0);
@@ -1392,6 +1392,10 @@ function cardTick(){S.coll=S.coll||{};S.collP=(S.collP||0)+1;if(S.collP<CARD_EVE
   const sets=CARDS[CUR().id]?[CUR().id]:albumSets();for(const cid of sets){const L=cardsOf(cid),nw=L.filter(c=>!S.coll[c.id]),gd=L.filter(c=>S.coll[c.id]===1),pool=nw.length?nw:gd;
     if(pool.length){const c=pick(pool);S.coll[c.id]=nw.length?1:2;S.collP=0;return {id:c.id,n:c.n,cid,gold:!nw.length}}}
   S.collP=CARD_EVERY;return null}
+/* Les créatures déjà au maximum (sanctuaire, ou créature en cours au dernier stade) reçoivent leur série complète d’un coup. */
+function grantMax(){S.coll=S.coll||{};const L=S.sanctuary.map(x=>x.c);if(stageOf(S.stars)===LST())L.push(S.cycle);const out=[];
+  [...new Set(L)].forEach(c=>{const C=CREATURES[c];if(!C||!CARDS[C.id])return;let n=0;cardsOf(C.id).forEach(k=>{if(!S.coll[k.id]){S.coll[k.id]=1;n++}});if(n)out.push(C.nom)});
+  if(out.length){save();setTimeout(()=>{confetti(30);const t=out.length>1?out.slice(0,-1).join(', ')+' et '+out.at(-1):out[0];const pl=out.length>1;toast(`🎁 ${t} t’offre${pl?'nt':''} toutes ${pl?'leurs':'ses'} cartes ! Va voir ton album 🎴`,6000);say(`Surprise ! ${t} t’offre${pl?'nt':''} toutes ${pl?'leurs':'ses'} cartes à collectionner !`)},600)}}
 function cardHint(){if(!albumSets().length)return '';const left=CARD_EVERY-(S.collP||0);return `<p class="small">🎴 Encore ${left} session${left>1?'s':''} avant ta prochaine carte à collectionner.</p>`}
 const cardHTML=(c,gold,big)=>`<div class="ccard ${gold?'gold':''} ${big?'big':''}" onclick="flipCard(this,'${c.id}')"><img src="${cardImg(c.id)}" alt=""><div class="cback"><span>💡 Le savais-tu ?</span><p>${esc(factOf(c.id))}</p></div><b>${esc(c.n)}</b>${gold?'<span class="cgold">✨ dorée</span>':''}</div>`;
 const revealHTML=c=>`<div class="reveal">${cardHTML(c,c.gold,1)}</div><p style="font-size:20px;margin:8px 0 0"><b>${c.gold?'Une carte dorée ! ✨':'Nouvelle carte !'}</b> ${esc(CREATURES.find(x=>x.id===c.cid).nom)} — ${esc(c.n)}</p><p class="small">Touche ta carte pour découvrir son secret 💡</p>`;
