@@ -340,13 +340,14 @@ label.lbl{display:block;font-weight:800;margin:12px 0 6px}
 <body>
 <div id="app"></div>
 <div id="toast"></div>
-<script src="lecons/lecons.js?v=2026-12-18l"></script>
-<script src="exercices.js?v=2026-12-18l"></script>
-<script src="programme.js?v=2026-12-18l"></script>
-<script src="cp.js?v=2026-12-18l"></script>
-<script src="cp-francais.js?v=2026-12-18l"></script>
-<script src="illus.js?v=2026-12-18l"></script>
-<script src="histgeo.js?v=2026-12-18l"></script>
+<script src="lecons/lecons.js?v=2026-12-20a"></script>
+<script src="exercices.js?v=2026-12-20a"></script>
+<script src="programme.js?v=2026-12-20a"></script>
+<script src="cp.js?v=2026-12-20a"></script>
+<script src="cp-francais.js?v=2026-12-20a"></script>
+<script src="illus.js?v=2026-12-20a"></script>
+<script src="histgeo.js?v=2026-12-20a"></script>
+<script src="anglais.js?v=2026-12-20a"></script>
 <script>
 'use strict';
 /* =============== Utilitaires =============== */
@@ -389,7 +390,7 @@ const KID=()=>REG.list.find(k=>k.id===REG.cur)||REG.list[0];
 const LV=()=>KID().level||'CE2';
 let KEY=KID().key;
 /* Mise à jour automatique : si une nouvelle version est en ligne, on recharge (sauf en plein exercice) */
-const APP_V='2026-12-18l';
+const APP_V='2026-12-20a';
 function checkUpdate(){if(location.protocol==='file:')return;fetch('index.html?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const APP_V='([^']+)'/.exec(t);
   if(m&&m[1]!==APP_V&&!['quiz','flash'].includes(VIEW.name)&&sessionStorage.getItem('etoilia-upd')!==m[1]){sessionStorage.setItem('etoilia-upd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setTimeout(checkUpdate,4000);
@@ -415,6 +416,16 @@ const vScore=v=>{const u=(v.voiceURI+' '+v.name).toLowerCase();let s=0;if(/premi
 function pickVoice(){const vs=frVoices();VOICE=vs.find(v=>v.voiceURI===S.voice)||vs.sort((a,b)=>vScore(b)-vScore(a))[0]||null}
 if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
 function say(t){if(!('speechSynthesis' in window)||!t)return;speechSynthesis.cancel();pickVoice();const u=new SpeechSynthesisUtterance(t);if(VOICE){u.voice=VOICE;u.lang=VOICE.lang}else u.lang='fr-FR';u.rate=S.rate;u.pitch=1.1;speechSynthesis.speak(u)}
+/* Voix anglaise : Samantha (écoutée et choisie sur l'iPad), sinon une autre voix anglaise correcte.
+   saySeq lit à la suite des morceaux en français et en anglais : [['fr','…'],['en','…']]. */
+const EN_RATE=0.7,EN_SLOW=0.4;let SEQ=[]; /* SEQ garde les morceaux en mémoire, sinon Safari peut couper la lecture */
+function enVoice(){const sc=v=>{const n=v.name.toLowerCase(),l=(v.lang||'').toLowerCase().replace('_','-');return (/samantha/.test(n)?100:0)+(/premium|enhanced|natural|online/.test((v.voiceURI+' '+n).toLowerCase())?5:0)+(/daniel|karen|zira|google/.test(n)?20:0)+(l==='en-us'||l==='en-gb'?10:0)-(/albert|bad news|bahh|bells|boing|bubbles|cellos|fred|good news|jester|junior|kathy|organ|ralph|superstar|trinoids|whisper|wobble|zarvox|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley/.test(n)?50:0)};
+  return speechSynthesis.getVoices().filter(v=>(v.lang||'').toLowerCase().startsWith('en')).sort((a,b)=>sc(b)-sc(a))[0]||null}
+function saySeq(L,slow){if(!('speechSynthesis' in window))return;speechSynthesis.cancel();pickVoice();const ev=enVoice();
+  SEQ=L.filter(x=>x[1]).map(([l,t])=>{const u=new SpeechSynthesisUtterance(t),v=l==='en'?ev:VOICE;if(v){u.voice=v;u.lang=v.lang}else u.lang=l==='en'?'en-US':'fr-FR';u.rate=l==='en'?(slow?EN_SLOW:EN_RATE):S.rate;u.pitch=l==='en'?1:1.1;return u});SEQ.forEach(u=>speechSynthesis.speak(u))}
+/* Ce qu'il faut lire pour une question d'anglais ; ['ch'] = les réponses proposées, en anglais */
+const enSeq=q=>Q.state==='ask'?q.voix.flatMap(x=>x[0]==='ch'?q.choices.map(c=>['en',c+'.']):[x]):[['en',q.en]];
+const saySlow=()=>{const q=curQ();saySeq(enSeq(q).filter(x=>x[0]==='en'),1)};
 function hush(){if('speechSynthesis' in window)speechSynthesis.cancel()}
 const plain=h=>String(h).replace(/<[^>]+>/g,'').replace(/_{2,}/g,' … ').replace(/×/g,' fois ').replace(/ − /g,' moins ').replace(/ = \?/g,' ?').replace(/ /g,'');
 
@@ -969,6 +980,7 @@ const SUBJECTS={
   {id:'nature',label:'Nom, verbe, adjectif…',ic:'🏷️',bank:NATURE_BANK,build:buildNature},{id:'plur',label:'Le pluriel',ic:'👯',bank:PLURAL_BANK,build:buildPlural,ecrit:0.5,strict:true},
   {id:'fem',label:'Le féminin',ic:'👧',bank:FEM_BANK,build:buildFem,ecrit:0.5,strict:true},{id:'syn',label:'Synonymes et contraires',ic:'🔁',bank:EX.syn||[],build:buildSyn},{id:'alpha',label:'L’ordre alphabétique',ic:'🔠',gen:genAlpha}]},
  histgeo:{label:'Histoire-Géo',ic:'🏰',color:'#f59f00',topics:[]},
+ anglais:{label:'Anglais',ic:'🇬🇧',color:'#7950f2',topics:[]},
  sciences:{label:'Sciences',ic:'🔬',color:'#2fb36b',topics:[
   {id:'vivant',label:'Les animaux et les plantes',ic:'🐞',bank:SCI.vivant||[],build:buildSci,ecrit:0.5,canWrite:sciWritable},{id:'corps',label:'Le corps humain',ic:'🫀',bank:SCI.corps||[],build:buildSci,ecrit:0.5,canWrite:sciWritable},
   {id:'matiere',label:'L’eau et la matière',ic:'💧',bank:SCI.matiere||[],build:buildSci,ecrit:0.5,canWrite:sciWritable},{id:'ciel',label:'Le ciel et la Terre',ic:'🪐',bank:SCI.ciel||[],build:buildSci,ecrit:0.5,canWrite:sciWritable},
@@ -1032,7 +1044,7 @@ function startRattr(key){const o=topicOf(key);if(!o)return go('rattr');
   Q={k:o.k,id:o.id,label:'Rattrapage — '+o.t.label,rattr:true,qs:rattrQs(key),i:0,stars:0,res:[],wb:weakTopics(),t0:Date.now()};resetQ();VIEW={name:'quiz'};render();autoSpeak()}
 function rappelOf(key){const o=topicOf(key);if(o&&o.k==='lecons'){const l=S.lessons.find(l=>l.id===o.id);if(l&&l.fiche.length)return l.fiche}
   const h=[];(S.miss[key]||[]).forEach(m=>(m.q.hints||[]).forEach(x=>{if(!h.includes(x))h.push(x)}));return h.slice(0,6)}
-const qText=q=>q.title==='Dictée de nombres'?'Dictée : '+q.speak:plain(q.html).replace(/\s+/g,' ').trim()+(q.kind==='posee'?' (à poser)':'');
+const qText=q=>q.ecoute?'Écouter : « '+q.en+' »':q.title==='Dictée de nombres'?'Dictée : '+q.speak:plain(q.html).replace(/\s+/g,' ').trim()+(q.kind==='posee'?' (à poser)':'');
 function rRattr(){const W=weakTopics();
   $app.innerHTML=`<div class="top">${backBtn()}<h1 style="margin:0">🩹 Rattrapage</h1></div>
   ${W.length?`<p class="center" style="font-size:19px">Ces thèmes sont encore un peu difficiles. On s’entraîne pour les rattraper !<br>Repasse au-dessus de 80 % et gagne <b>5 ⭐ bonus</b>.</p><div class="topics">${W.map(key=>{const o=topicOf(key),n=(S.miss[key]||[]).length;
@@ -1046,14 +1058,14 @@ function rRappel(){const key=VIEW.arg,o=topicOf(key);if(!o)return go('rattr');co
   <div class="actions"><button class="btn pink" onclick="startRattr('${key}')">🩹 C’est parti !</button></div>`}
 
 /* Fiche à imprimer (espace parents) */
-function printQ(q,n){const h=q.title==='Dictée de nombres'?'Écris le nombre que l’adulte te dicte :':q.kind==='posee'?'Pose et calcule : <b>'+q.html+'</b>':q.html;
+function printQ(q,n){const h=q.ecoute?(q.kind==='number'?'Écris en chiffres le nombre que l’adulte te dit en anglais :':'Coche ce que l’adulte te dit en anglais :'):q.title==='Dictée de nombres'?'Écris le nombre que l’adulte te dicte :':q.kind==='posee'?'Pose et calcule : <b>'+q.html+'</b>':q.html;
   let a='';if(q.kind==='choice')a=`<div>${q.choices.map(c=>`<span class="ch">☐ ${esc(c)}</span>`).join('')}</div>`;
   else if(q.kind==='posee')a='<div class="pbox"></div>';else a='<div><span class="line"></span></div>';
   return `<div class="pq"><b>${n}.</b> ${h}${a}</div>`}
 function buildSheet(){const W=weakTopics();let keys=W.length?W:Object.keys(S.miss).filter(topicOf);keys=keys.slice(0,6);let n=0;const cor=[];
   const body=keys.map(key=>{const o=topicOf(key),R=rappelOf(key).filter(f=>!/🔊|Appuie|bouton/.test(f)).map(f=>f.replace(/ dans la petite case orange/,'').replace(/ \(petite case\)/,'')).slice(0,4),qs=rattrQs(key,o.t.gen&&o.t.n&&o.t.n<6?4:6,true);
     return `<div class="ptopic"><h2>${o.t.ic} ${esc(o.t.label)}</h2>${R.length?`<div class="prap"><b>Je retiens :</b><ul>${R.map(f=>`<li>${esc(f)}</li>`).join('')}</ul></div>`:''}
-    ${qs.map(q=>{n++;cor.push(`<li><b>${esc(o.t.label)}</b> : ${q.title==='Dictée de nombres'?`à dicter « ${esc(q.speak)} » → `:''}${esc(q.kind==='number'||q.kind==='posee'?fmtN(q.answer):q.answer)}</li>`);return printQ(q,n)}).join('')}</div>`}).join('');
+    ${qs.map(q=>{n++;cor.push(`<li><b>${esc(o.t.label)}</b> : ${q.ecoute?`à dire « ${esc(q.en)} » → `:q.title==='Dictée de nombres'?`à dicter « ${esc(q.speak)} » → `:''}${esc(q.kind==='number'||q.kind==='posee'?fmtN(q.answer):q.answer)}</li>`);return printQ(q,n)}).join('')}</div>`}).join('');
   return `<div class="sheet"><div class="phead"><h1>🩹 Fiche de rattrapage</h1><div>Prénom : ____________ &nbsp; Date : ${frDate(today())}</div></div>${body||'<p>Rien à rattraper pour l’instant.</p>'}
    ${n?`<div class="pagebreak"></div><h1>✅ Corrigé (pour l’adulte)</h1><ol class="pcor">${cor.join('')}</ol>`:''}</div>`}
 function rFiche(){if(!P.unlocked)return go('parent');if(!VIEW.sheet)VIEW.sheet=buildSheet();
@@ -1293,8 +1305,8 @@ function fluBlock(){const L=S.fluence||[];if(!L.length)return '';const last=L.sl
    Pas lu si la question les cite déjà, ou si q.nosay (lire les réponses donnerait la solution, ex. nombres en lettres). */
 const SYM={'<':'plus petit que','>':'plus grand que','=':'égal à','🚗':'la voiture','🚌':'le bus','🚲':'le vélo','🚚':'le camion','🚜':'le tracteur','🛵':'le scooter','🚓':'la voiture de police','🚑':'l’ambulance','🔴':'rond rouge','🔵':'rond bleu','⭐':'étoile','🌙':'lune','☀️':'soleil'};
 function qSpeech(q){if(q.mute)return q.speak||'';let t=q.speak||plain(q.html);if(q.kind==='choice'&&!q.nosay&&q.choices&&q.choices.length>1&&Q.state==='ask'&&!q.choices.every(x=>norm(t).includes(norm(x)))){const c=q.choices.map(x=>(q.say&&q.say[x])||SYM[x]||plain(String(x)));t=t.replace(/\s*$/,'')+' … Est-ce : '+c.slice(0,-1).join(' ? ')+' ? ou '+c[c.length-1]+' ?'}return t}
-function autoSpeak(){if(S.autoRead)say(qSpeech(curQ()))}
-function sayQ(){say(qSpeech(curQ()))}
+function autoSpeak(){const q=curQ();if(q.voix){if(S.autoRead||q.ecoute)saySeq(enSeq(q))}else if(S.autoRead)say(qSpeech(q))}
+function sayQ(){const q=curQ();if(q.voix)saySeq(enSeq(q));else say(qSpeech(q))}
 function stat(ok){const key=Q.k+'.'+Q.id;S.stats[key]=S.stats[key]||{ok:0,ko:0};S.stats[key][ok?'ok':'ko']++}
 /* Réponses écrites : on tolère majuscules, accents, petits mots du début ; une lettre de travers = presque juste */
 const ART=/^(?:l'\s*|d'\s*|(?:a|au|aux|en|dans|vers|sur|avec|autour|le|la|les|un|une|des|du|de)\s+)+/;
@@ -1314,10 +1326,10 @@ const PRAISE=['Bravo ! 🎉','Super ! ⭐','Génial ! ✨','Excellent ! 💜','T
    - « pause tortue » : 2 mauvaises réponses de suite données en moins de 2 s chacune → réponses bloquées 5 s et question relue. */
 const FAST_MS=2000,TORTUE_MS=5000;
 function check(val){if(Q.state!=='ask')return;const q=curQ(),now=Date.now();if(Q.lock&&now<Q.lock){toast('🐢 Attends un peu, relis bien la question…');return null}const tm=q.kind==='text'?textMatch(val,q):(norm(val)===norm(q.answer)?1:0);
-  if(tm){Q.fastW=0;const b=Q.lv===2?(Q.tries===0&&Q.hints===0?2:0):Q.tries>=2?0:(Q.tries===0&&Q.hints===0&&tm<3)?2:1,g=STAR_GAIN[b];Q.stars+=g;Q.res[Q.i]=b===2?'ok':'mid';stat(true);Q.state='ok';const p=g===0?(Q.lv===2&&Q.tries<2?'Tu as trouvé ! Au Défi, seules les réponses du premier coup rapportent des étoiles 🌳':'Tu as trouvé ! La prochaine fois, prends le temps de réfléchir 🐢'):tm===3?'Presque parfait ! 👍':pick(PRAISE);Q.msg=g?p:p+(tm>1&&q.kind==='text'?`<br><span class="small">On écrit : « <b>${esc(q.answer)}</b> »</span>`:'');Q.mt='ok';say(p.replace(/[^\p{L}\s!]/gu,''));rQuiz();
+  if(tm){Q.fastW=0;const b=Q.lv===2?(Q.tries===0&&Q.hints===0?2:0):Q.tries>=2?0:(Q.tries===0&&Q.hints===0&&tm<3)?2:1,g=STAR_GAIN[b];Q.stars+=g;Q.res[Q.i]=b===2?'ok':'mid';stat(true);Q.state='ok';const p=g===0?(Q.lv===2&&Q.tries<2?'Tu as trouvé ! Au Défi, seules les réponses du premier coup rapportent des étoiles 🌳':'Tu as trouvé ! La prochaine fois, prends le temps de réfléchir 🐢'):tm===3?'Presque parfait ! 👍':pick(PRAISE);Q.msg=g?p:p+(tm>1&&q.kind==='text'?`<br><span class="small">On écrit : « <b>${esc(q.answer)}</b> »</span>`:'');if(q.mem)Q.msg+=`<br><b>${esc(q.mem)}</b>`;Q.mt='ok';if(q.voix)saySeq([['en',q.en]]);else say(p.replace(/[^\p{L}\s!]/gu,''));rQuiz();
     const m=document.querySelector('.qmini');if(m){m.classList.add('happy')}return true}
   Q.tries++;stat(false);Q.fastW=now-(Q.tA||0)<FAST_MS?(Q.fastW||0)+1:0;Q.tA=now;
-  if(Q.fastW>=2){Q.fastW=0;Q.lock=now+TORTUE_MS;Q.msg='🐢 Doucement ! Relis bien la question…';Q.mt='ko';rQuiz();say('Doucement ! Relis bien la question. '+qSpeech(q));
+  if(Q.fastW>=2){Q.fastW=0;Q.lock=now+TORTUE_MS;Q.msg='🐢 Doucement ! Relis bien la question…';Q.mt='ko';rQuiz();if(q.voix)saySeq([['fr','Doucement ! Écoute bien.'],...enSeq(q)]);else say('Doucement ! Relis bien la question. '+qSpeech(q));
     setTimeout(()=>{Q.lock=0;Q.tA=Date.now();if(VIEW.name==='quiz'&&Q.state==='ask'&&curQ()===q){Q.msg='À toi ! Prends ton temps 💜';Q.mt='';rQuiz()}},TORTUE_MS);return false}
   if(Q.hints<maxHints(q)){Q.hints++;Q.msg='Pas tout à fait… Lis l’indice et réessaie ! 💪'}else Q.msg=Q.tries>=3?'Ce n’est pas grave ! Tu peux demander à un adulte de t’aider 🙋':'Pas tout à fait… Réessaie ! 💪';
   Q.mt='ko';rQuiz();return false}
@@ -1325,7 +1337,7 @@ function pickChoice(i){const q=curQ();if(check(q.choices[i])===false){if(!Q.wron
 function kp(k){if(Q.state!=='ask')return;if(k==='del')Q.input=Q.input.slice(0,-1);else if(k==='ok'){if(Q.input){if(check(Q.input)===false){Q.input='';rQuiz()}}return}else if(Q.input.length<6)Q.input+=k;rQuiz()}
 function tcheck(){if(Q.state!=='ask')return;const el=document.getElementById('tin');if(el)Q.input=el.value;if(!Q.input.trim()){toast('Écris ta réponse ✏️');return}check(Q.input)}
 function showHint(){const q=curQ();if(Q.hints<maxHints(q)){Q.hints++;rQuiz();say(q.hints[Q.hints-1])}}
-function askHelp(){const q=curQ();S.help.push({date:today(),topic:SUBJECTS[Q.k].label+' — '+Q.label,q:plain(q.html)});Q.res[Q.i]='help';Q.state='help';
+function askHelp(){const q=curQ();S.help.push({date:today(),topic:SUBJECTS[Q.k].label+' — '+Q.label,q:q.ecoute?qText(q):plain(q.html)});Q.res[Q.i]='help';Q.state='help';
   Q.msg='Pas de souci 💜 Demande à papa ou maman de t’expliquer. Je garde cette question pour plus tard.';Q.mt='help';save();rQuiz();say('Pas de souci. Demande à papa ou maman de t’expliquer.')}
 function nextQ(){recordQ();Q.i++;if(Q.i>=Q.qs.length)return finishQuiz();resetQ();rQuiz();autoSpeak()}
 function finishQuiz(){const ok=Q.res.filter(r=>r==='ok').length,perfect=ok===Q.qs.length;Q.defiB=Q.lv===2&&ok>=Q.qs.length*0.8?5:0;const bonus=(perfect?3:0)+Q.defiB;
@@ -1351,7 +1363,7 @@ function rQuiz(){const q=curQ();
   const acts=Q.state==='ask'?`${maxHints(q)?`<button class="btn light" onclick="showHint()" ${Q.hints>=maxHints(q)?'disabled':''}>💡 Un indice</button>`:''}${q.mute?'':'<button class="btn light" onclick="askHelp()">🙋 Je demande à un adulte</button>'}`
     :`<button class="btn pink" onclick="nextQ()">${Q.i===Q.qs.length-1?'Voir mes étoiles ⭐':'Suivant ➜'}</button>`;
   $app.innerHTML=`<div class="qhead"><button class="pill" onclick="if(confirm('Arrêter la session ? Les étoiles de cette session seront perdues.'))go('home')">✕</button><div class="dots">${dots}</div>${Q.lv!=null?`<div class="pill lvpill">${LVS[Q.lv].ic} ${LVS[Q.lv].n}${Q.ad>0?' · 🚀':''}</div>`:''}<div class="pill">⭐ ${Math.round(Q.stars)}</div></div>
-  <div class="card qcard"><div class="qtitle">${esc(q.title)} ${q.mute?'':'<button class="speak" onclick="sayQ()" aria-label="Écouter">🔊</button>'}</div><div class="qtext">${q.html}</div>
+  <div class="card qcard"><div class="qtitle">${esc(q.title)} ${q.mute?'':'<button class="speak" onclick="sayQ()" aria-label="Écouter">🔊</button>'}${q.voix?'<button class="speak" onclick="saySlow()" aria-label="Écouter très lentement">🐢</button>':''}</div><div class="qtext">${q.html}</div>
    <div class="qmini mascot">${myMascot(Q.state==='ok'?'joie':'')}</div></div>
   ${Q.lock>Date.now()?`<div class="tlock">${ans}</div>`:ans}${Q.msg?`<div class="fb ${Q.mt}">${Q.msg}</div>`:''}${hints}<div class="actions">${acts}</div>`;if(q.kind==='widget')wBind(q)}
 
