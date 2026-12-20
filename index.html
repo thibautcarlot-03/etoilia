@@ -340,14 +340,14 @@ label.lbl{display:block;font-weight:800;margin:12px 0 6px}
 <body>
 <div id="app"></div>
 <div id="toast"></div>
-<script src="lecons/lecons.js?v=2026-12-20c"></script>
-<script src="exercices.js?v=2026-12-20c"></script>
-<script src="programme.js?v=2026-12-20c"></script>
-<script src="cp.js?v=2026-12-20c"></script>
-<script src="cp-francais.js?v=2026-12-20c"></script>
-<script src="illus.js?v=2026-12-20c"></script>
-<script src="histgeo.js?v=2026-12-20c"></script>
-<script src="anglais.js?v=2026-12-20c"></script>
+<script src="lecons/lecons.js?v=2026-12-20d"></script>
+<script src="exercices.js?v=2026-12-20d"></script>
+<script src="programme.js?v=2026-12-20d"></script>
+<script src="cp.js?v=2026-12-20d"></script>
+<script src="cp-francais.js?v=2026-12-20d"></script>
+<script src="illus.js?v=2026-12-20d"></script>
+<script src="histgeo.js?v=2026-12-20d"></script>
+<script src="anglais.js?v=2026-12-20d"></script>
 <script>
 'use strict';
 /* =============== Utilitaires =============== */
@@ -390,7 +390,7 @@ const KID=()=>REG.list.find(k=>k.id===REG.cur)||REG.list[0];
 const LV=()=>KID().level||'CE2';
 let KEY=KID().key;
 /* Mise à jour automatique : si une nouvelle version est en ligne, on recharge (sauf en plein exercice) */
-const APP_V='2026-12-20c';
+const APP_V='2026-12-20d';
 function checkUpdate(){if(location.protocol==='file:')return;fetch('index.html?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const APP_V='([^']+)'/.exec(t);
   if(m&&m[1]!==APP_V&&!['quiz','flash'].includes(VIEW.name)&&sessionStorage.getItem('etoilia-upd')!==m[1]){sessionStorage.setItem('etoilia-upd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setTimeout(checkUpdate,4000);
@@ -423,8 +423,8 @@ function enVoice(){const sc=v=>{const n=v.name.toLowerCase(),l=(v.lang||'').toLo
   return speechSynthesis.getVoices().filter(v=>(v.lang||'').toLowerCase().startsWith('en')).sort((a,b)=>sc(b)-sc(a))[0]||null}
 function saySeq(L,slow){if(!('speechSynthesis' in window))return;speechSynthesis.cancel();pickVoice();const ev=enVoice();
   SEQ=L.filter(x=>x[1]).map(([l,t])=>{const u=new SpeechSynthesisUtterance(t),v=l==='en'?ev:VOICE;if(v){u.voice=v;u.lang=v.lang}else u.lang=l==='en'?'en-US':'fr-FR';u.rate=l==='en'?(slow?EN_SLOW:EN_RATE):S.rate;u.pitch=l==='en'?1:1.1;return u});SEQ.forEach(u=>speechSynthesis.speak(u))}
-/* Ce qu'il faut lire pour une question d'anglais ; ['ch'] = les réponses proposées, en anglais */
-const enSeq=q=>Q.state==='ask'?q.voix.flatMap(x=>x[0]==='ch'?q.choices.map(c=>['en',c+'.']):[x]):[['en',q.en]];
+/* Ce qu'il faut lire pour une question d'anglais ; ['ch'] = les réponses proposées, en anglais ; ['chf'] = en français */
+const enSeq=q=>Q.state==='ask'?q.voix.flatMap(x=>x[0]==='ch'?q.choices.map(c=>['en',c+'.']):x[0]==='chf'?[['fr','Est-ce : '+q.choices.slice(0,-1).join(' … ')+' … ou : '+q.choices[q.choices.length-1]]]:[x]):[['en',q.fin||q.en]];
 const saySlow=()=>{const q=curQ();saySeq(enSeq(q).filter(x=>x[0]==='en'),1)};
 function hush(){if('speechSynthesis' in window)speechSynthesis.cancel()}
 const plain=h=>String(h).replace(/<[^>]+>/g,'').replace(/_{2,}/g,' … ').replace(/×/g,' fois ').replace(/ − /g,' moins ').replace(/ = \?/g,' ?').replace(/ /g,'');
@@ -1058,7 +1058,7 @@ function rRappel(){const key=VIEW.arg,o=topicOf(key);if(!o)return go('rattr');co
   <div class="actions"><button class="btn pink" onclick="startRattr('${key}')">🩹 C’est parti !</button></div>`}
 
 /* Fiche à imprimer (espace parents) */
-function printQ(q,n){const h=q.ecoute?(q.kind==='number'?'Écris en chiffres le nombre que l’adulte te dit en anglais :':'Coche ce que l’adulte te dit en anglais :'):q.title==='Dictée de nombres'?'Écris le nombre que l’adulte te dicte :':q.kind==='posee'?'Pose et calcule : <b>'+q.html+'</b>':q.html;
+function printQ(q,n){const h=q.ecoute?(q.kind==='number'?'Écris en chiffres le nombre que l’adulte te dit en anglais :':q.img?'L’adulte te dit une phrase en anglais. '+q.html:'Coche ce que l’adulte te dit en anglais :'):q.title==='Dictée de nombres'?'Écris le nombre que l’adulte te dicte :':q.kind==='posee'?'Pose et calcule : <b>'+q.html+'</b>':q.html;
   let a='';if(q.kind==='choice')a=`<div>${q.choices.map(c=>`<span class="ch">☐ ${esc(c)}</span>`).join('')}</div>`;
   else if(q.kind==='posee')a='<div class="pbox"></div>';else a='<div><span class="line"></span></div>';
   return `<div class="pq"><b>${n}.</b> ${h}${a}</div>`}
@@ -1326,7 +1326,7 @@ const PRAISE=['Bravo ! 🎉','Super ! ⭐','Génial ! ✨','Excellent ! 💜','T
    - « pause tortue » : 2 mauvaises réponses de suite données en moins de 2 s chacune → réponses bloquées 5 s et question relue. */
 const FAST_MS=2000,TORTUE_MS=5000;
 function check(val){if(Q.state!=='ask')return;const q=curQ(),now=Date.now();if(Q.lock&&now<Q.lock){toast('🐢 Attends un peu, relis bien la question…');return null}const tm=q.kind==='text'?textMatch(val,q):(norm(val)===norm(q.answer)?1:0);
-  if(tm){Q.fastW=0;const b=Q.lv===2?(Q.tries===0&&Q.hints===0?2:0):Q.tries>=2?0:(Q.tries===0&&Q.hints===0&&tm<3)?2:1,g=STAR_GAIN[b];Q.stars+=g;Q.res[Q.i]=b===2?'ok':'mid';stat(true);Q.state='ok';const p=g===0?(Q.lv===2&&Q.tries<2?'Tu as trouvé ! Au Défi, seules les réponses du premier coup rapportent des étoiles 🌳':'Tu as trouvé ! La prochaine fois, prends le temps de réfléchir 🐢'):tm===3?'Presque parfait ! 👍':pick(PRAISE);Q.msg=g?p:p+(tm>1&&q.kind==='text'?`<br><span class="small">On écrit : « <b>${esc(q.answer)}</b> »</span>`:'');if(q.mem)Q.msg+=`<br><b>${esc(q.mem)}</b>`;Q.mt='ok';if(q.voix)saySeq([['en',q.en]]);else say(p.replace(/[^\p{L}\s!]/gu,''));rQuiz();
+  if(tm){Q.fastW=0;const b=Q.lv===2?(Q.tries===0&&Q.hints===0?2:0):Q.tries>=2?0:(Q.tries===0&&Q.hints===0&&tm<3)?2:1,g=STAR_GAIN[b];Q.stars+=g;Q.res[Q.i]=b===2?'ok':'mid';stat(true);Q.state='ok';const p=g===0?(Q.lv===2&&Q.tries<2?'Tu as trouvé ! Au Défi, seules les réponses du premier coup rapportent des étoiles 🌳':'Tu as trouvé ! La prochaine fois, prends le temps de réfléchir 🐢'):tm===3?'Presque parfait ! 👍':pick(PRAISE);Q.msg=g?p:p+(tm>1&&q.kind==='text'?`<br><span class="small">On écrit : « <b>${esc(q.answer)}</b> »</span>`:'');if(q.mem)Q.msg+=`<br><b>${esc(q.mem)}</b>`;Q.mt='ok';if(q.voix)saySeq([['en',q.fin||q.en]]);else say(p.replace(/[^\p{L}\s!]/gu,''));rQuiz();
     const m=document.querySelector('.qmini');if(m){m.classList.add('happy')}return true}
   Q.tries++;stat(false);Q.fastW=now-(Q.tA||0)<FAST_MS?(Q.fastW||0)+1:0;Q.tA=now;
   if(Q.fastW>=2){Q.fastW=0;Q.lock=now+TORTUE_MS;Q.msg='🐢 Doucement ! Relis bien la question…';Q.mt='ko';rQuiz();if(q.voix)saySeq([['fr','Doucement ! Écoute bien.'],...enSeq(q)]);else say('Doucement ! Relis bien la question. '+qSpeech(q));

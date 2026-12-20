@@ -1,4 +1,4 @@
-/* Exercices d'anglais (CE2) : vocabulaire, puis thèmes du programme officiel (langues vivantes, cycle 2), verrouillés au départ.
+/* Exercices d'anglais (CE2, puis CP plus bas ; ex. CP : ids « cp-… ») : vocabulaire, puis thèmes du programme officiel (langues vivantes, cycle 2), verrouillés au départ.
    Surtout de l'oral : la voix anglaise dit le mot, l'enfant reconnaît.
    Chaque question a :
    - en    : le mot ou la phrase en anglais (redit quand la réponse est juste) ;
@@ -95,7 +95,7 @@ const FOOD=[['apple','la pomme','🍎','apples'],['banana','la banane','🍌','b
  ['tomato','la tomate','🍅','tomatoes'],['potato','la pomme de terre','🥔','potatoes'],['chicken','le poulet','🍗','chicken'],['rice','le riz','🍚','rice'],['pasta','les pâtes','🍝','pasta'],['ice cream','la glace','🍦','ice cream'],['grapes','le raisin','🍇','grapes'],['cherry','la cerise','🍒','cherries']];
 const genFood=()=>vocab('La nourriture',FOOD,{n:12,duo:(a,[b,c,d])=>{const oui=Math.random()<0.5,r=oui?a:b,en=`I like ${a[3]}, but I don't like ${b[3]}.`;
   return Object.assign(listen('La nourriture',en,r[2],[(oui?b:a)[2],c[2],d[2]],'I like = j’aime, I don’t like = je n’aime pas','Dans la phrase, il y a un aliment aimé et un aliment pas aimé. Entre les deux, le petit mot anglais veut dire « mais ».'),
-    {html:`👂 Écoute bien. Qu’est-ce que cet enfant <b>${oui?'aime':'n’aime pas'}</b> ?`,voix:[['fr',`Qu’est-ce que cet enfant ${oui?'aime':'n’aime pas'} ?`],['en',en]]})}});
+    {html:`👂 Écoute bien. Qu’est-ce que cet enfant <b>${oui?'aime':'n’aime pas'}</b> ?`,img:1,voix:[['fr',`Qu’est-ce que cet enfant ${oui?'aime':'n’aime pas'} ?`],['en',en]]})}});
 
 /* ================= PROGRAMME OFFICIEL DU CE2 (cycle 2, langues vivantes) ================= */
 /* Saluer, être poli, se présenter, dire qu'on n'a pas compris */
@@ -187,6 +187,73 @@ const CULT=[['Quelle est la capitale de l’Angleterre ?','Londres',['New York',
  ['Quelle monnaie utilise-t-on aux États-Unis ?','le dollar',['l’euro','la livre sterling','le yen'],'Son signe est un S barré.'],['Combien y a-t-il d’étoiles sur le drapeau des États-Unis ?','50',['10','13','100'],'Il y en a une pour chaque État du pays.'],
  ['Dans lequel de ces pays parle-t-on surtout anglais ?','en Irlande',['en Espagne','en Italie','au Portugal'],'C’est une île voisine du Royaume-Uni.'],['Quel plat mange-t-on souvent à Thanksgiving, aux États-Unis ?','de la dinde',['des crêpes','du poisson','une galette des rois'],'C’est une grosse volaille.']];
 const buildCult=x=>[{title:'Les pays où l’on parle anglais',html:x[0],speak:x[0],kind:'choice',choices:MIX([x[1],...x[2]]),answer:x[1],hints:[x[3],'Élimine d’abord les réponses qui te paraissent impossibles.']}];
+
+/* ================= ANGLAIS DU CP (programme du cycle 2 : à l'oral seulement) =================
+   Rien à lire : on répond avec des images ou des chiffres, ou bien la voix lit les réponses en français (['chf']).
+   3 réponses proposées, 4 au Défi ; le mot anglais est dit deux fois. Dans une question « vrai ou faux », « fin » est la phrase juste, redite à la fin. */
+const AUTRES=(L,x)=>MIX(L.filter(y=>y!==x)).slice(0,QLV>=2?3:2);
+const REGARDE='Regarde bien chaque réponse. Commence par enlever celles que tu sais déjà dire en anglais.';
+const ecoute=(T,dit,bon,faux,mem,lu)=>({title:T,html:'👂 Écoute bien, puis touche la bonne réponse.',speak:dit,kind:'choice',choices:MIX([bon,...faux]),answer:bon,hints:[LENT,REGARDE],en:dit,mem,ecoute:1,
+  voix:[['fr','Écoute bien.'],['en',dit],['en',dit],...(lu?[['chf']]:[])]});
+const OUI='👍 Oui',NON='👎 Non';
+const vraiFaux=(T,image,dit,juste,vrai,mem)=>({title:T,html:`${image}<br>👂 Est-ce que c’est vrai ?`,speak:dit,kind:'choice',choices:[OUI,NON],answer:vrai?OUI:NON,hints:[LENT,'Dis d’abord en français ce que tu vois sur l’image, puis réécoute.'],en:dit,fin:juste,mem,ecoute:1,img:1,
+  voix:[['fr','Regarde l’image. Est-ce que c’est vrai ?'],['en',dit],['en',dit]]});
+const gros=ic=>`<span style="font-size:72px;line-height:1.15">${ic}</span>`;
+/* Moteur commun : L = [anglais, français, image] ; dire(mot) = la phrase entendue ; montre(mot) = la phrase du « vrai ou faux » */
+function jeuCP(T,L,n,dire,montre){if(QLV<2)L=L.slice(0,n);const a=P(L),m=`${a[0]} = ${a[1]}`;
+  if(montre&&R(0,3)===0){const vrai=R(0,1)===1,b=vrai?a:P(L.filter(x=>x!==a));return vraiFaux(T,gros(a[2]),montre(b),montre(a),vrai,m)}
+  return ecoute(T,dire&&R(0,1)?dire(a):a[0],a[2],AUTRES(L,a).map(x=>x[2]),m)}
+const cpTrouve=(L,...mots)=>mots.map(m=>L.find(x=>x[0]===m));
+const cEst=x=>`It's ${art(x[0])}.`;
+
+const CP_COUL=cpTrouve(COUL,'red','blue','yellow','green','orange','black','white','brown','purple');
+const CP_ANIM=[...cpTrouve(ANIM,'cat','dog','bird','fish','rabbit','horse','cow','duck','frog','elephant','pig','mouse','lion','monkey'),['koala','le koala','🐨'],['kangaroo','le kangourou','🦘']];
+const CP_CORPS=cpTrouve(CORPS,'nose','mouth','eye','ear','hand','foot','leg','arm','tooth');
+const CP_FAM=FAM.slice(0,7);
+const CP_FOOD=cpTrouve(FOOD,'apple','banana','carrot','egg','cake','bread','cheese','milk','pear','strawberry','tomato','chocolate');
+const CP_EMO=cpTrouve(EMO,'happy','sad','angry','tired','scared','surprised','sick');
+const CP_ECOLE=cpTrouve(ECOLE,'book','pen','pencil','ruler','scissors','school bag','chair');
+const CP_CONS=[['Clap your hands.','Tape dans tes mains.','👏'],['Listen.','Écoute.','👂'],['Look.','Regarde.','👀'],['Be quiet.','Ne fais pas de bruit.','🤫'],['Write.','Écris.','✍️'],['Run.','Cours.','🏃'],['Open your book.','Ouvre ton livre.','📖'],['Dance.','Danse.','💃'],['Swim.','Nage.','🏊'],['Wash your hands.','Lave-toi les mains.','🧼']];
+const CP_MOTS=[['Hello!','Bonjour !'],['Goodbye!','Au revoir !'],['Thank you!','Merci !'],['Yes!','Oui !'],['No!','Non !'],['Please.','S’il te plaît.'],['Happy birthday!','Joyeux anniversaire !'],['Good night!','Bonne nuit !'],['Well done!','Bravo !'],['Let\'s play!','On joue !']];
+
+const cpCoul=()=>jeuCP('Les couleurs',CP_COUL,6,null,x=>`It's ${x[0]}.`);
+const cpAnim=()=>jeuCP('Les animaux',CP_ANIM,10,x=>`This is ${art(x[0])}.`,cEst);
+const cpCorps=()=>jeuCP('Le corps',CP_CORPS,6,x=>`Touch your ${x[0]}.`);
+const cpFam=()=>jeuCP('La famille',CP_FAM,7,x=>`This is my ${x[0]}.`);
+const cpEmo=()=>jeuCP('Les émotions',CP_EMO,5,x=>`I'm ${x[0]}.`,x=>`I'm ${x[0]}.`);
+const cpEcole=()=>jeuCP('Les affaires d’école',CP_ECOLE,6,x=>`Take your ${x[0]}, please.`);
+const cpCons=()=>jeuCP('Écoute et agis',CP_CONS,7);
+function cpFood(){const T='La nourriture';if(R(0,2))return jeuCP(T,CP_FOOD,8,x=>`In my lunch box, I have ${['bread','cheese','milk','chocolate'].includes(x[0])?'some '+x[0]:art(x[0])}.`);
+  /* I like / I don't like : le visage dit si on aime */
+  const L=CP_FOOD.slice(0,QLV>=2?12:8),a=P(L),b=P(L.filter(x=>x!==a)),aime=R(0,1),f=(o,x)=>(o?'😋':'🤢')+x[2];
+  return ecoute(T,`I ${aime?'like':'don\'t like'} ${a[3]}.`,f(aime,a),[f(!aime,a),f(aime,b),...(QLV>=2?[f(!aime,b)]:[])],aime?'I like = j’aime':'I don’t like = je n’aime pas')}
+function cpNb(){const T='Les nombres jusqu’à 10',max=QLV===0?5:10,n=R(1,max),mem=`${NB[n]} = ${n}`,w=MIX([...Array(max)].map((_,i)=>i+1).filter(x=>x!==n)).sort((x,y)=>Math.abs(x-n)-Math.abs(y-n)).slice(0,QLV>=2?3:2).map(String);
+  const v=R(0,3);if(v<2)return ecoute(T,NB[n],String(n),w,mem);
+  const a=P(ANIM.slice(0,9).filter(x=>x[3])),k=R(1,QLV===0?5:8),u=R(0,1)===1,d=u?k:Math.max(1,k+(R(0,1)?1:-1)),dit=x=>`${NB[x]} ${x>1?a[3]:a[0]}`;
+  if(v===2)return vraiFaux(T,`<span style="font-size:40px;line-height:1.25">${a[2].repeat(k)}</span>`,dit(d),dit(k),d===k,`${NB[k]} = ${k}`);
+  return {title:T,html:'👂 Écoute bien, puis écris le nombre.',speak:NB[n],kind:'number',answer:n,hints:[LENT,'Compte sur tes doigts en anglais, en partant de 1.'],en:NB[n],mem,ecoute:1,voix:[['fr','Écris le nombre que tu entends.'],['en',NB[n]],['en',NB[n]]]}}
+const luCP=(T,L)=>{const a=P(L);return ecoute(T,a[0],a[1],AUTRES(L,a).map(x=>x[1]),`${a[0]} = ${a[1]}`,1)};
+const cpMots=()=>luCP('Bonjour, merci, au revoir',QLV>=2?CP_MOTS:CP_MOTS.slice(0,7));
+const cpJours=()=>luCP('Les jours de la semaine',JRS);
+function cpOu(){const T='Où est-il ?',p=P(PREP),a=P([['cat','🐱'],['dog','🐶'],['mouse','🐭'],['rabbit','🐰'],['bird','🐦'],['frog','🐸']]),dit=x=>`The ${a[0]} is ${x[0]} the box.`,m=`${p[0]} = ${p[1]}`;
+  if(R(0,1)){const u=R(0,1)===1,q=u?p:P(PREP.filter(x=>x!==p));return vraiFaux(T,boite(p[2],a[1],p[0]==='in'),dit(q),dit(p),u,m)}
+  return ecoute(T,dit(p),p[1]+' la boîte',AUTRES(PREP,p).map(x=>x[1]+' la boîte'),m,1)}
+
+const TCP=(id,label,ic,gen,d)=>({id:'cp-'+id,label,ic,gen,n:5,lock:1,lv:['CP'],d});
+window.CP=window.CP||{};
+window.CP.anglais=[
+ TCP('mots','Bonjour, merci, au revoir','👋',cpMots,'Hello, Goodbye, Thank you, Yes, No… Les réponses sont lues en français'),
+ TCP('coul','Les couleurs','🎨',cpCoul,'6 couleurs, 9 au Défi'),
+ TCP('nb','Les nombres jusqu’à 10','🔢',cpNb,'Reconnaître un nombre entendu, compter des animaux'),
+ TCP('anim','Les animaux','🐶',cpAnim,'10 animaux, 16 au Défi'),
+ TCP('corps','Le corps','👃',cpCorps,'Touch your nose… comme dans le jeu « Simon says »'),
+ TCP('fam','La famille','👪',cpFam,'This is my mother…'),
+ TCP('emo','Les émotions','😀',cpEmo,'I’m happy, I’m sad…'),
+ TCP('food','La nourriture','🍎',cpFood,'In my lunch box, I have an apple ; I like / I don’t like'),
+ TCP('ecole','Les affaires d’école','✏️',cpEcole,'Take your scissors, please'),
+ TCP('cons','Écoute et agis','👏',cpCons,'Clap your hands, Be quiet, Open your book…'),
+ TCP('ou','Où est-il ?','📦',cpOu,'In, on, under, next to'),
+ TCP('jours','Les jours de la semaine','📅',cpJours,'Reconnaître les 7 jours. Les réponses sont lues en français')];
 
 window.CE2=window.CE2||{};
 window.CE2.anglais=[
