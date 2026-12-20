@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Test de la voix anglaise</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px 16px 60px;font:18px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:#2d2350;background:#f3ecff}
+main{max-width:720px;margin:auto}
+h1{font-size:26px;margin:0 0 6px}
+h2{font-size:20px;margin:26px 0 10px}
+p{margin:0 0 12px}
+.card{background:#fff;border-radius:18px;padding:16px;margin:14px 0}
+label{display:block;font-weight:700;margin-bottom:6px}
+select{width:100%;font:inherit;padding:12px;border-radius:12px;border:2px solid #cdbdf0;background:#fff;color:inherit}
+button{font:inherit;font-weight:700;border:0;border-radius:14px;min-height:48px;padding:10px 14px;background:#e6dafc;color:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#5b3fb0;color:#fff}
+.row{display:flex;gap:10px;margin-top:12px}
+.row button{flex:1}
+.mot{display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:10px;margin:8px 0}
+.mot .dire{flex:1;min-width:0;text-align:left;display:flex;gap:12px;align-items:center}
+.mot .ic{font-size:26px}
+.mot small{display:block;font-weight:400}
+.mot .ko{background:#f1eef7;font-size:15px}
+.mot .ko[aria-pressed=true]{background:#b3261e;color:#fff}
+#bilan{font-size:19px}
+</style>
+</head>
+<body>
+<main>
+<h1>🇬🇧 Test de la voix anglaise</h1>
+<p>Choisis une voix, puis touche chaque mot pour l’écouter. Si un mot est mal dit, touche « Mal dit ». Monte le son et vérifie que la tablette n’est pas en silencieux.</p>
+
+<div class="card">
+  <label for="voix">Voix</label>
+  <select id="voix"></select>
+  <div class="row" id="vit">
+    <button data-r="0.7" aria-pressed="false">🐢 Lente</button>
+    <button data-r="0.85" aria-pressed="true">Moyenne</button>
+    <button data-r="1" aria-pressed="false">Normale</button>
+  </div>
+</div>
+
+<h2>Les mots</h2><div id="mots"></div>
+<h2>Les phrases</h2><div id="phrases"></div>
+
+<h2>Ton bilan</h2>
+<div class="card" id="bilan"></div>
+</main>
+<script>
+const MOTS=[['🐱','cat','chat'],['🐦','bird','oiseau'],['🐭','mouse','souris'],['🔴','red','rouge'],['🟡','yellow','jaune'],['🟠','orange','orange'],
+ ['3️⃣','three','trois'],['8️⃣','eight','huit'],['🔢','thirteen','treize'],['🍎','apple','pomme'],['👩','mother','mère'],['📅','Thursday','jeudi']];
+const PHRASES=[['👋','Hello! What’s your name?','Bonjour ! Comment t’appelles-tu ?'],['🎂','How old are you?','Quel âge as-tu ?'],
+ ['🍏','I like apples.','J’aime les pommes.'],['⭐','Touch the blue star.','Touche l’étoile bleue.']];
+/* Voix fantaisie d’Apple (robots, cloches…), inutiles ici */
+const DROLES=/^(albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|fred|good news|hysterical|jester|junior|kathy|organ|pipe organ|ralph|superstar|trinoids|whisper|wobble|zarvox|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley)\b/i;
+const PAYS={'en-gb':'britannique','en-us':'américaine','en-au':'australienne','en-ie':'irlandaise','en-za':'sud-africaine','en-in':'indienne','en-ca':'canadienne'};
+const $=id=>document.getElementById(id),ok='speechSynthesis' in window;
+const lg=v=>v.lang.toLowerCase().replace('_','-');
+let V=[],voix=null,rate=.85;const mal=new Set();
+
+function charger(){
+  if(!ok)return bilan();
+  const ordre=v=>lg(v)==='en-gb'?0:lg(v)==='en-us'?1:2;
+  V=speechSynthesis.getVoices().filter(v=>lg(v).startsWith('en')&&!DROLES.test(v.name)).sort((a,b)=>ordre(a)-ordre(b)||a.name.localeCompare(b.name));
+  const garde=voix&&V.find(v=>v.voiceURI===voix.voiceURI);voix=garde||V[0]||null;
+  $('voix').replaceChildren(...V.map((v,i)=>new Option(`${v.name} — ${PAYS[lg(v)]||v.lang}${v.localService?'':' (a besoin d’Internet)'}`,i,false,v===voix)));
+  bilan();
+}
+function dire(t){if(!ok||!voix)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=voix;u.lang=voix.lang;u.rate=rate;speechSynthesis.speak(u)}
+function ligne([ic,en,fr]){
+  const d=document.createElement('div');d.className='mot';
+  d.innerHTML=`<button class="dire"><span class="ic">${ic}</span><span>${en}<small>${fr}</small></span></button><button class="ko" aria-pressed="false">Mal dit</button>`;
+  const [a,b]=d.children;b.setAttribute('aria-label','Mal dit : '+en);
+  a.onclick=()=>dire(en);
+  b.onclick=()=>{mal.has(en)?mal.delete(en):mal.add(en);b.setAttribute('aria-pressed',mal.has(en));bilan()};
+  return d;
+}
+function raz(){mal.clear();document.querySelectorAll('.ko').forEach(b=>b.setAttribute('aria-pressed','false'))}
+function bilan(){
+  const b=$('bilan');
+  if(!ok)b.textContent='Ce navigateur ne sait pas lire à voix haute.';
+  else if(!voix)b.textContent='Aucune voix anglaise trouvée sur cet appareil.';
+  else b.textContent=`Voix : ${voix.name} (${PAYS[lg(voix)]||voix.lang}). Mal dits : ${mal.size?[...mal].join(', '):'aucun pour l’instant'}.`;
+}
+$('mots').append(...MOTS.map(ligne));$('phrases').append(...PHRASES.map(ligne));
+$('voix').onchange=e=>{voix=V[+e.target.value];raz();bilan();dire('Hello! I like apples.')};
+$('vit').onclick=e=>{const b=e.target.closest('button');if(!b)return;rate=+b.dataset.r;$('vit').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+charger();if(ok)speechSynthesis.onvoiceschanged=charger;
+</script>
+</body>
+</html>
